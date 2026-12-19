@@ -31,6 +31,18 @@ What we've learned from takes we actually ran, and where each lesson now lives (
 - **Complicated paths break geography.** "Runs wide around Bog" let the attacker get behind him and flipped the sides. Keep movement along the line between the sides, and give anyone who must stay put a rule ("Tilly stays at the far left edge"). *(Part `rules`; reference/kling-prompts.md.)*
 - **Kling copies what it sees on the sheet.** Name the panels a part doesn't use, and say exactly when each entrance happens. *(Input map.)*
 
+## From the ITOKIRI prompts (second read)
+- **Say what kind of film it is.** Their prompts open with genre and audience ("made for adults; not a comedy, not a children's cartoon"). Without it, faces slide toward generic cute anime. *(OVERALL block; scene `genre`, `audience`; checker warns when missing.)*
+- **Name the scene's device** in a few words ("the camera gets there before she does") and say what each part exists for. *(Scene `device`; each part's purpose goes into its CONTEXT.)*
+- **Take the design only.** From a character reference take the design, not the pose and not the background. *(Sheet block.)*
+- **Storyboard frames can drive individual shots,** not just a part's first frame; a shot that names one is framed, staged and lit like it. Kling followed eleven storyboard frames almost shot for shot. *(Shot `storyboard`.)*
+- **Acting register:** "the performances of film actors, not cartoon acting; nobody pulls faces" for grounded shows. *(Preset `acting_style`; ACTING block.)*
+- **Composition:** the subject is the brightest, sharpest thing; keep open space where the action goes. *(COMPOSITION block; part `composition`.)*
+- **Say "no dialogue" when there is none,** or the model may add mumbling. *(DIALOGUE block.)*
+- **Variety in repeated things:** stones, sparks and snowflakes differ in size, spacing and direction. *(Constraints.)*
+- **Impact frames** are another scoped effect: one two-tone frame exactly on a hit. *(allow: [impact_frames]; shot `impact_frame`.)*
+- **Every take note says what to look at.** *(plan.md now lists a review checklist per take, plus the take's own `watch` items.)*
+
 ## Process
 - **Change one thing when you can.** When several change at once, we can't tell which mattered. The second generator test changed style text and prompt length together, and faces got worse; the style text was the likely cause.
 - **Log every review** (`animegen.py log`), so tuning learns from real takes.

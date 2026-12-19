@@ -56,12 +56,15 @@ check("hit that doesn't touch the place", lambda d: P(d, 0, 0)["shots"][1].updat
 check("weak cut (same angle, one size apart)", lambda d: P(d, 0, 1)["shots"][1].update(size="wide", angle="three-quarter"), "weak cut")
 check("action shot without a camera move", lambda d: P(d, 0, 2)["shots"][1].pop("camera"), "no camera move", "WARN")
 check("two bodies without blocking", lambda d: P(d, 0, 2)["shots"][1].pop("blocking"), "no blocking", "WARN")
+check("impact frame without allow", lambda d: P(d, 0, 0)["shots"][1].update(impact_frame=True), "allow: [impact_frames]")
+check("unknown shot storyboard", lambda d: P(d, 0, 0)["shots"][0].update(storyboard="nope"), "not a sheet panel key")
+check("no audience warns", lambda d: d["scene"].pop("audience"), "no 'audience'", "WARN")
 check("no height warns", lambda d: d["characters"]["bog"].pop("height"), "no 'height'", "WARN")
 check("no age warns", lambda d: d["characters"]["tilly"].pop("age"), "no 'age'", "WARN")
 
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
-for must in ("SIZE LINE-UP", "COLOUR UNDER LIGHT", "COMPOSITING", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
+for must in ("OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "COMPOSITING", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
     ok = must in p1
     fails += not ok

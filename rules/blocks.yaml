@@ -9,8 +9,19 @@ sheet: >-
   morphs out of it. The film is full-frame {aspect} hand-drawn animation: no panels, borders, numbers, collage,
   split screen or lettering anywhere. The panels are design reference only: every person, object and place looks
   exactly like its own character and face panels (faces, age, hair, clothes, colours, line, drawing style); poses,
-  framing and action come only from this text. Storyboard panels show framing, positions, place and light only: no
-  face, age or design is ever taken from the figures in a storyboard panel. A panel not named in a part's INPUT MAP is not used in that part. All times count from the hard cut.
+  framing and action come only from this text. From the character references take the design only, not the pose and
+  not the background; every design stays locked to its own reference. Storyboard panels show framing, positions, place
+  and light only: no face, age or design is ever taken from the figures in a storyboard panel, and storyboard frames
+  are never shown as pictures. Nothing morphs out of the sheet and no panel comes to life: the cut is a cut. No
+  picture-in-picture. A panel not named in a part's INPUT MAP is not used in that part. All times count from the hard cut.
+
+overall: >-
+  OVERALL: {overall}
+
+storyboards: >-
+  STORYBOARD PANELS: {panels} are not design sheets. They are storyboard frames of this scene. A shot that names a
+  storyboard frame is framed, staged and lit exactly like that frame: the same camera position, the same sizes and
+  places of the figures, the same background and light; the characters in it look as in their own design and face panels.
 
 faces: >-
   FACES: {face_list}. In every shot, and above all in close-ups, they have exactly these faces: {face_descriptions}.
@@ -52,6 +63,21 @@ colour_light: >-
 
 compositing: >-
   COMPOSITING: {compositing}
+
+acting:
+  film: >-
+    ACTING: the performances of film actors, not cartoon acting. Micro-expressions and eyes carry the feeling: brows,
+    the corners of the mouth, a clenched jaw, a swallow, visible breath. Nobody pulls faces, mugs or flails.
+  broad: >-
+    ACTING: big, readable anime acting: whole-body reactions and expressive faces that snap back to the character's
+    design; faces stay recognizable at their wildest.
+
+composition: >-
+  COMPOSITION: in every frame the subject is the brightest, sharpest and most contrasting thing, and the eye lands on
+  it at once; open space is kept where the action is about to go.
+
+no_dialogue: >-
+  DIALOGUE: none. No dialogue, narration, voice-over or words of any kind; cries, gasps and grunts are wordless sounds only.
 
 holds: >-
   HOLDS AND SMALL MOTION, as in TV anime: in held and quiet shots only a few things move (a blink, breath in the
@@ -148,6 +174,9 @@ rhythm:
 motion: "MOTION: animated on twos; the fastest strikes on ones."
 
 allow:
+  impact_frames: >-
+    IMPACT FRAMES: one stark two-tone impact frame (black and white, or the scene's energy colour) appears only on the
+    exact frame a blow lands, where the shot list says IMPACT, and nowhere else.
   smears: "The fastest movements are never shown clearly: the pose before, a smear across two drawings, the pose after."
   speed_lines: "Drawn speed lines only on the fastest movements."
   flash_frames: >-
@@ -156,6 +185,7 @@ allow:
   silhouettes: "Figures become dark shapes only where the shot list says SILHOUETTE."
 
 disallowed:
+  impact_frames: "No impact frames."
   smears: "No smears."
   speed_lines: "No speed lines."
   flash_frames: "No flash frames anywhere."
@@ -171,4 +201,5 @@ audio: >-
 constraints: >-
   POSITIVE CONSTRAINTS: lines are stable from frame to frame, never flickering, boiling or wobbling; frames are asymmetric; subjects stand on the side thirds, not in the centre; the camera
   is 30 degrees or more off the line of the action; every character appears once per shot; hands have the right
-  number of fingers; {props}; no subtitles, captions or written words on screen.
+  number of fingers; things of one kind differ in size, spacing and direction (stones, grass blades, sparks, debris,
+  snowflakes); {props}; no subtitles, captions or written words on screen.

@@ -40,6 +40,9 @@ scene:
   - each mercenary has exactly one plain steel longsword
   - Tilly is always on foot
   - no animals, no mounts
+  genre: a grounded high-fantasy adventure with real danger, in the quiet, melancholy register of a modern fantasy anime
+  audience: teens and adults; not a comedy and not a children's cartoon
+  device: the small one holds the line until the nervous one finds her fire
 places:
   plateau:
     line: a high mountain plateau in clear daylight with green-gold grass, pale grey boulders, a winding gravel path, a cliff edge on
@@ -452,6 +455,10 @@ takes:
     cut_to_next:
       reason: reaction
       why: we cut to Tilly's face as it lands on her
+  watch:
+  - 'part 3: Bog stays between the mercenary and Tilly'
+  - Tilly's closing close-up matches panels 7 and 8, freckles visible
+  - Bog's dagger stays forearm-length
 - id: 2
   title: The breath
   status: planned

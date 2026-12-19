@@ -20,11 +20,11 @@ Never submit image or video generation jobs. Read-only Kling calls (who_am_i, el
 2. **Start the spec:** from an episode stub (`build episode.yaml --stubs`), or `animegen.py new scene <id> --dir <folder>`.
 3. **Interview** what isn't settled, in rounds (AskUserQuestion where choices help):
    - Presets (one look; quiet, action and effects direction), exaggeration (subtle, strong, extreme), allowed effects (smears, speed lines, flash frames).
-   - Story: goal, conflict, hook in the first second, turn, climax, outcome, ending image.
+   - Story: genre and audience ("not a children's cartoon" matters for faces), the scene's device in a few words, goal, conflict, hook in the first second, turn, climax, outcome, ending image.
    - Characters: reference images (full body and a face close-up for every main character), age, colours, face in words, physicality (mass, build, how they move, land and get thrown), who they are in action, voice.
    - Format: phone (9:16) or desktop (16:9).
 4. **Write the spec:**
-   - **Sheet:** character and face panels for everyone; storyboard panels for the first frames that need exact staging, with `make:` blocks for any not made yet (static, at most three characters).
+   - **Sheet:** character and face panels for everyone; storyboard panels for first frames or individual shots that need exact staging (a shot's `storyboard:` key), with `make:` blocks for any not made yet (static, at most three characters).
    - **Takes:** group parts that must match into one take (up to 45 s including a 3 s sheet handle). Split takes at natural breaks: a new place, a time jump, a total change of angle.
    - **Parts:** job and purpose, register and 2+ devices, context, who is in frame and who enters, positions, first frame with its meaning, wounds gained.
    - **Characters:** an `age`, a `face` that says what the face is never (eye size, cuteness), two face panels for main characters when there's an expression sheet (neutral and the key emotion), and props with a size relative to the body.

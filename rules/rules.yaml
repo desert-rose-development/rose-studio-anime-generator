@@ -20,6 +20,7 @@ banned_everywhere:
 # Restricted words: banned in spec text unless the scene allows the category (scene.allow).
 # When allowed, the generator adds a sentence that limits them to the exact moment.
 restricted:
+  impact_frames: 'impact frame'
   smears: '\bsmears?\b'
   speed_lines: 'speed[- ]lines?'
   flash_frames: 'flash(es| frames?)?\b'
