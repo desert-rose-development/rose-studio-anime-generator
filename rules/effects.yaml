@@ -13,6 +13,10 @@ damage:
       DAMAGE, drawn the way TV anime draws it: torn and slashed cloth, dents in armour, dirt, scrapes and bruises,
       and blood drawn as flat, clean shapes of dark red with one shadow tone: a thin line from a cut, drops flicked
       from a blade, a small spatter on the ground. Wounds are suggested, never anatomical; no gore.
+  creature: >-
+    CREATURE DAMAGE: {name} is not human: {nature}. When cut or struck it is damaged as its own material, never as
+    flesh: {damage}. What runs out of it is {blood}, never blood. It can lose limbs or its head, drawn cleanly as
+    {material} coming apart, with no bones, flesh or organs.
   persist: "Damage never heals or vanishes between shots: every tear, mark and stain stays where it was made."
   materials:
     cloth: "cloth tears along the line of the cut, edges fraying and flapping loose"

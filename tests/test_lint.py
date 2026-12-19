@@ -67,6 +67,10 @@ check("no audience warns", lambda d: d["scene"].pop("audience"), "no 'audience'"
 check("no height warns", lambda d: d["characters"]["bog"].pop("height"), "no 'height'", "WARN")
 check("no age warns", lambda d: d["characters"]["tilly"].pop("age"), "no 'age'", "WARN")
 
+scc = scene(lambda d: d["characters"]["bald"].update(creature={"nature": "a demon made of paper and ink", "material": "thick paper", "blood": "black ink", "damage": "it tears like thick paper"}))
+ok = "CREATURE DAMAGE: the bald mercenary is not human" in T.take_prompt(scc, 0, RULES)
+fails += not ok
+print(("PASS" if ok else "FAIL") + " creature damage block")
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
 for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",

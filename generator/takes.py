@@ -333,6 +333,13 @@ def take_prompt(sc, ti, rules):
         if mats:
             dm += " " + "; ".join(FX["damage"]["materials"][m] for m in mats if m in FX["damage"]["materials"]) + "."
         out.append(dm)
+        for ck in present:
+            cr = sc.chars[ck].get("creature")
+            if cr:
+                out.append(FX["damage"]["creature"].format(
+                    name=sc.name(ck), nature=cr.get("nature", "a creature").rstrip("."),
+                    damage=cr.get("damage", "it tears, cracks or splits").rstrip("."),
+                    blood=cr.get("blood", "dark ichor"), material=cr.get("material", "its body")))
     garments, mats_used = [], []
     for ck in present:
         for g in sc.chars[ck].get("outfit", []):
@@ -587,6 +594,8 @@ def lint(sc, rules):
         if c.get("main", True):
             if not c.get("colors"):
                 r.warn(f"character {ck}", "no 'colors' (the plain colour list that keeps one hand, one line)")
+            if c.get("creature") and not c["creature"].get("blood"):
+                r.warn(f"character {ck}", "creature has no 'blood' (ink, ichor, sap, sparks...); say what runs out of it")
             if not c.get("body"):
                 r.warn(f"character {ck}", "no 'body' (build, proportions, head-to-body ratio); bodies drift between shots without it")
             if not c.get("outfit"):

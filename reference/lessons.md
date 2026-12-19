@@ -47,6 +47,8 @@ What we've learned from takes we actually ran, and where each lesson now lives (
 - **Kling is PG-13 with zero tolerance for nudity and graphic gore,** and some testers see false positives on swimwear or dramatic scenes. Keep damage stylized (scene `damage`: none, light, stylized), keep everyone fully clothed (BODY FORM), and let the checker flag words that often trip the filter.
 - **The prompt budget fills up fast** with five characters and every library on. Above 31,800 characters the generator drops optional blocks in `prompt.drop_order` and says so in plan.md; if too much gets dropped, split the take.
 
+- **Creatures can take damage humans can't.** ITOKIRI's first scene strikes a head off a paper-and-ink demon and ink sprays the room, and it passed on Kling 4.5. It works because the world rule comes first: what the creature is made of, how it tears, and that ink runs out, never blood. *(Character `creature`; CREATURE DAMAGE block.)* It's a pattern, not a guarantee; if a scene keeps getting blocked, tone it down rather than rewording until it slips through.
+
 ## Process
 - **Change one thing when you can.** When several change at once, we can't tell which mattered. The second generator test changed style text and prompt length together, and faces got worse; the style text was the likely cause.
 - **Log every review** (`animegen.py log`), so tuning learns from real takes.

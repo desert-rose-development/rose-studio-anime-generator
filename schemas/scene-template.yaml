@@ -41,6 +41,8 @@ characters:
     who: ""                        # acting: posture, how they move, how they show effort and feeling, what they never do
     voice: ""                      # voice profile, if they speak
     silent: ""                     # or how they sound without words
+    # creature: {nature: "a demon made of paper and ink", material: "thick paper", blood: "black ink",
+    #            damage: "it tears like thick paper and curls at the cut edges"}   # non-human damage
 
 sheet:
   panels:                          # numbered per take in this order; storyboard and place panels go large on top
