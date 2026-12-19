@@ -244,6 +244,7 @@ def take_prompt(sc, ti, rules):
     palette += [pl.get("colors") for pl in sc.places.values() if pl.get("colors")]
     if palette:
         out.append(sc.block("one_hand").format(palette="; ".join(palette)))
+    out.append(sc.block("detail"))
     world = sc.scene.get("world") or (place.get("line") and f"{place['line']}.")
     if world:
         pn = [str(n) for n in (sc.place_panel(p.get("place", sc.scene.get("place"))) for p in parts) if n]
@@ -369,7 +370,8 @@ def take_prompt(sc, ti, rules):
                     fp = sc.face_panels(ck)
                     n = " and ".join(map(str, fp))
                     if fp and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", s.get("framing", "") + " " + body, re.I):
-                        body += f" {sc.name(ck)}'s face is drawn exactly as PANEL{'S' if len(fp) > 1 else ''} {n}: the same proportions, eye size and features."
+                        body += (f" Close-up detail: {sc.name(ck)}'s face is drawn with full detail exactly as PANEL{'S' if len(fp) > 1 else ''} {n}: "
+                                 "the same proportions, eye shape and size, every feature and mark.")
             shots.append(f"{fmt(tt)}-{fmt(tt + dd)} | {label}{framing}{body}")
             tt += dd
         L.append("SHOTS: " + " ".join(shots))

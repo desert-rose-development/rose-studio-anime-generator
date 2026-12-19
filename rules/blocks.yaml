@@ -29,9 +29,15 @@ look: >-
   Light: {light}, drawn as flat shapes; faces always lit and readable.
 
 one_hand: >-
-  ONE HAND, ONE LINE: every shot is drawn by the same hand as the panels: the same line, the same flat fills,
-  the same simple faces, the same small set of colours: {palette}. Close-ups are drawn as flat as the wide shots:
-  no extra rendering, no glossy highlights, no change of proportions between shots.
+  ONE HAND, ONE LINE: every shot is drawn by the same hand as the panels: the same line colour, the same fills, the
+  same small set of colours: {palette}. No change of proportions between shots.
+
+detail: >-
+  DETAIL BY DISTANCE, as in TV anime: in wide shots and fast action, faces and bodies are simplified to a few clean
+  lines and flat shapes. In close-ups the drawing gets much more detailed, exactly like the face panels: fine strands
+  of hair, detailed eyes with their full shape, lashes and highlights, every freckle and mark, soft shading on the
+  face, the texture of cloth at the collar. A close-up is the most carefully drawn shot in the film, never a blown-up
+  simple face.
 
 world: "THE WORLD: {world}"
 

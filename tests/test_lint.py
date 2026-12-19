@@ -62,7 +62,7 @@ for must in ("START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY",
     ok = must in p1
     fails += not ok
     print(("PASS" if ok else "FAIL") + f" take prompt contains '{must}'")
-ok = "Tilly's face is drawn exactly as PANEL" in p1 and "FACES:" in p1
+ok = "Tilly's face is drawn with full detail exactly as PANEL" in p1 and "DETAIL BY DISTANCE" in p1
 import yaml as _y
 ok = ok and not any("noses" in _y.safe_load(open(f))[r]["style_detail"] for f in (ROOT / "presets").glob("*.yaml") for r in ("quiet", "action"))
 fails += not ok

@@ -20,7 +20,8 @@ What we've learned from takes we actually ran, and where each lesson now lives (
 - **Storyboard frames leak their faces.** Tilly came out younger and more generic when storyboard frames showed a slightly different Tilly. Storyboards give staging only. *(Sheet block; input map.)*
 - **Close-ups drift most.** Every close-up now points at the face panel, every part repeats the face lock, and face descriptions say what the face is never (eye size, age, cuteness). *(Automatic close-up lock; FACES IN THIS PART; character `age` and `face`.)*
 - **Two face panels beat one:** a neutral face and the key expression (e.g. her fierce face).
-- **Every panel must be drawn in the target style.** Tilly's face panel is a detailed, textured illustration, while the prompt asks for flat TV cel animation. Kling can't match both, so it redraws her in the generic cel style and loses her freckles and her narrower, older features. Restyle the reference panels into the look first (Flow, with an approved frame as the style anchor), so the panels and the prompt agree. Small details that must survive simplification get written as drawn marks ("freckles drawn as small brown dots"). *(Hypothesis from test 3; checker reminder.)*
+- **Detail scales with distance, like real anime.** We copied a rule saying close-ups are "drawn as flat as the wide shots," and it stripped the detail out of Tilly's close-ups, so she came out generic every time. TV anime simplifies faces in wide shots and fast action, and draws close-ups with much more care. The face panels are the close-up target. *(Detail-by-distance block; close-up shots call for full detail from the face panel.)*
+- **Small details need saying as drawn marks** ("freckles drawn as small brown dots"), so they survive in mid shots too.
 - **Props grow.** Bog's dagger became sword-length. Give props a size relative to the body ("no longer than his forearm, never a sword"). *(Scene `props`.)*
 
 ## Choreography
