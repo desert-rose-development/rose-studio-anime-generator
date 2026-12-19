@@ -53,11 +53,14 @@ check("missing cut reason", lambda d: P(d, 0, 0).pop("cut_to_next"), "cut_to_nex
 check("take too long", lambda d: [s.update(dur=6) for p in d["takes"][0]["parts"] for s in p["shots"]], "split it into two takes")
 check("voice by someone absent", lambda d: P(d, 1, 0)["shots"][0].update(voice={"who": "bog", "how": "calm", "line": "Hi"}), "isn't in this part")
 check("hit that doesn't touch the place", lambda d: P(d, 0, 0)["shots"][1].update(reaction="Bog is pushed back", follow_through="he resets", impact="steel meets steel", anticipation="he winds up"), "place doesn't react", "WARN")
+check("weak cut (same angle, one size apart)", lambda d: P(d, 0, 1)["shots"][1].update(size="wide", angle="three-quarter"), "weak cut")
+check("action shot without a camera move", lambda d: P(d, 0, 2)["shots"][1].pop("camera"), "no camera move", "WARN")
+check("two bodies without blocking", lambda d: P(d, 0, 2)["shots"][1].pop("blocking"), "no blocking", "WARN")
 check("no age warns", lambda d: d["characters"]["tilly"].pop("age"), "no 'age'", "WARN")
 
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
-for must in ("START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
+for must in ("CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
     ok = must in p1
     fails += not ok

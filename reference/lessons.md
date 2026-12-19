@@ -25,6 +25,9 @@ What we've learned from takes we actually ran, and where each lesson now lives (
 - **Props grow.** Bog's dagger became sword-length. Give props a size relative to the body ("no longer than his forearm, never a sword"). *(Scene `props`.)*
 
 ## Choreography
+- **Weak cuts look like mistakes.** Cutting from the second mercenary's reveal to the third at a slightly different angle read as a glitch. Every hard cut must jump two shot sizes or move the camera 45 degrees or more. *(Cuts block; the checker errors on a same-angle cut of less than two sizes.)*
+- **Positioning is the most awkward part.** Write blocking for every body in every shot: third, depth, facing, distance in body lengths, stance. *(Positioning block; per-shot `blocking`; checker warns when two or more bodies have none.)*
+- **A static camera kills action.** Use named moves with speed, path and end: follow, track, lead, ride-in, orbit, crane, push-in, crash-in, pull-out, whip, low-sweep. *(rules/camera.yaml; checker warns on action shots without one.)*
 - **Complicated paths break geography.** "Runs wide around Bog" let the attacker get behind him and flipped the sides. Keep movement along the line between the sides, and give anyone who must stay put a rule ("Tilly stays at the far left edge"). *(Part `rules`; reference/kling-prompts.md.)*
 - **Kling copies what it sees on the sheet.** Name the panels a part doesn't use, and say exactly when each entrance happens. *(Input map.)*
 

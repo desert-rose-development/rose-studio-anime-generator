@@ -97,11 +97,25 @@ impacts: >-
 
 camera:
   action: >-
-    CAMERA: in the action shots the camera moves close and low with the fighters: it rides in with an attack, jolts
-    once on each impact, and pulls back to show both fighters; never the same angle twice in a row; a close-up is
-    followed by a wider shot. Shots marked HELD are still, with a very slight drift.
+    CAMERA: the camera is a participant, never a spectator. It follows runners at their speed, tracks alongside
+    charges, rides in behind an attack and arrives at the target with it, orbits standoffs, cranes up on reveals,
+    pushes in on decisions and pulls back to show how far a body was thrown. Perspective is dynamic: wide lenses close
+    to the action so limbs and blades coming toward the lens are strongly foreshortened, low angles for power, high
+    angles for defeat, foreground grass, stones and cloaks sweeping past the lens. It jolts once on each impact. It
+    always stays on one side of the line between the sides. Shots marked HELD are still, with a very slight drift.
   quiet: >-
     CAMERA: still or drifting very slowly; long holds; the camera often arrives before the characters do.
+
+cuts: >-
+  CUTS: every hard cut changes the perspective decisively: a jump of at least two shot sizes (wide to close, close
+  to wide) or a camera position at least 45 degrees around the action, often both. Never cut to a slightly different
+  version of the same angle. The eye lands on the subject instantly after each cut.
+
+positioning: >-
+  POSITIONING: every shot states where each body is: which third of the frame, which depth (foreground, midground,
+  background), which way it faces, how far it is from the others in body lengths, and its stance (feet planted,
+  weight on which foot, crouched, sitting, sprawled). Feet are always on the ground unless a jump is written; bodies
+  never float, slide without cause or swap places between shots.
 
 rhythm:
   action: >-

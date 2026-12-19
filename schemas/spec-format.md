@@ -60,7 +60,7 @@ A take is one Kling generation. Its parts are hard cuts inside it.
 | `holding`, `wounds` | What characters carry; damage gained in this part (carried forward into later parts and takes) |
 | `positions`, `camera_rule` | Where everyone stands; any special camera rule |
 | `first_frame` | `storyboard` (a panel key), `text`, `meaning` |
-| `shots` | `{dur, type, label, framing, action, camera}`; hits add `anticipation, impact, reaction, follow_through`; `voice: {who, how, line}`; `flash: true` (needs `allow: [flash_frames]`) |
+| `shots` | `{dur, type, label, size, angle, framing, action, camera, blocking}` (sizes, angles and camera moves in rules/camera.yaml; `blocking`: per character, third, depth, facing, distance, stance); hits add `anticipation, impact, reaction, follow_through`; `voice: {who, how, line}`; `flash: true` (needs `allow: [flash_frames]`) |
 | `order_of_events` | A strict order, when the part only works one way |
 | `lighting`, `sound`, `rules` | Light thrown in this part; the sounds in order; musts and nevers |
 | `effects` | true when a spell or effect appears (adds the preset's effect description) |

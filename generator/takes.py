@@ -17,6 +17,29 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOCKS = yaml.safe_load((ROOT / "rules" / "blocks.yaml").read_text())
+CAMERA = yaml.safe_load((ROOT / "rules" / "camera.yaml").read_text())
+
+
+def camera_text(sc, cam):
+    """Expand a camera move key ("follow: the mercenary") into its full description."""
+    if not cam:
+        return ""
+    key, _, subj = str(cam).partition(":")
+    key = key.strip().lower()
+    if key in CAMERA["moves"]:
+        return CAMERA["moves"][key].format(subject=subj.strip() or "the action")
+    return str(cam)
+
+
+def framing_text(s):
+    bits = []
+    if s.get("size"):
+        bits.append(s["size"].replace("-", " ") + " shot")
+    if s.get("angle"):
+        bits.append(s["angle"].replace("-", " ") + " angle")
+    if s.get("framing"):
+        bits.append(s["framing"].rstrip("."))
+    return ", ".join(bits)
 HIT_TYPES = None  # set from rules at lint/build time
 
 
@@ -150,8 +173,10 @@ def shot_text(sc, s, rules):
     txt = "; ".join(bits) + "." if bits else ""
     if s.get("flash"):
         txt += " FLASH: one single flash frame of flat colour exactly as the blow lands."
+    if s.get("blocking"):
+        txt += " POSITIONS: " + "; ".join(f"{sc.name(k)} {v.rstrip('.')}" for k, v in s["blocking"].items()) + "."
     if s.get("camera"):
-        txt += " " + cap(sent(s["camera"]))
+        txt += " " + cap(sent(camera_text(sc, s["camera"])))
     v = s.get("voice")
     if v:
         who = sc.name(v.get("who", "")).upper()
@@ -269,6 +294,9 @@ def take_prompt(sc, ti, rules):
         out.append(sc.block("impacts"))
     if action:
         out.append(sc.block("epic")[sc.scene.get("intensity", rules.get("intensity_default", "epic"))])
+    out.append(sc.block("cuts"))
+    if action:
+        out.append(sc.block("positioning"))
     for reg in ("action", "quiet"):
         if reg in regs:
             out.append(sc.block("camera")[reg] if len(regs) == 1 else f"In the {reg} parts, " + sc.block("camera")[reg][0].lower() + sc.block("camera")[reg][1:])
@@ -363,13 +391,14 @@ def take_prompt(sc, ti, rules):
         for s in p.get("shots", []):
             dd = float(s.get("dur", 0))
             label = (s.get("label", "") + ". ") if s.get("label") else ""
-            framing = (cap(s["framing"].rstrip(".")) + ": ") if s.get("framing") else ""
+            ft = framing_text(s)
+            framing = (cap(ft) + ": ") if ft else ""
             body = shot_text(sc, s, rules)
-            if "close" in s.get("framing", "").lower():   # close-ups drift to generic faces: point at the face panel
+            if "close" in ft.lower():   # close-ups drift to generic faces: point at the face panel
                 for ck in here:
                     fp = sc.face_panels(ck)
                     n = " and ".join(map(str, fp))
-                    if fp and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", s.get("framing", "") + " " + body, re.I):
+                    if fp and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", ft + " " + body, re.I):
                         body += (f" Close-up detail: {sc.name(ck)}'s face is drawn with full detail exactly as PANEL{'S' if len(fp) > 1 else ''} {n}: "
                                  "the same proportions, eye shape and size, every feature and mark.")
             shots.append(f"{fmt(tt)}-{fmt(tt + dd)} | {label}{framing}{body}")
@@ -494,6 +523,8 @@ def lint(sc, rules):
     if not sc.takes:
         r.err("takes", "no takes")
     first_hit, film_so_far, prev_part = None, 0.0, None
+    prev_shot = None
+    sizes = CAMERA["sizes"]
     st = states(sc)
     for ti, take in enumerate(sc.takes):
         tw = f"take {take.get('id', ti + 1)}"
@@ -561,6 +592,25 @@ def lint(sc, rules):
             prev_framing = None
             for si, s in enumerate(p.get("shots", [])):
                 sw = f"{pw} shot {si + 1}"
+                for f, allowed in (("size", sizes), ("angle", CAMERA["angles"])):
+                    if s.get(f) and s[f] not in allowed:
+                        r.err(sw, f"{f} '{s[f]}' not one of {allowed}")
+                if prev_shot is not None and s.get("size") in sizes and prev_shot.get("size") in sizes:
+                    jump = abs(sizes.index(s["size"]) - sizes.index(prev_shot["size"]))
+                    same_angle = s.get("angle") and s.get("angle") == prev_shot.get("angle")
+                    if (same_angle or not s.get("angle")) and jump < CAMERA["min_size_jump"]:
+                        r.err(sw, f"weak cut: {prev_shot['size']} to {s['size']} at the same angle; jump {CAMERA['min_size_jump']}+ sizes or move the camera 45 degrees or more")
+                elif prev_shot is not None and not (s.get("size") and s.get("angle")):
+                    r.warn(sw, "no size and angle: the checker can't confirm the cut changes perspective")
+                if reg == "action" and not s.get("camera") and s.get("label") != "HELD":
+                    r.warn(sw, "no camera move in an action shot (follow, track, ride-in, orbit...); the camera will sit still")
+                if s.get("camera"):
+                    ck_ = str(s["camera"]).partition(":")[0].strip().lower()
+                    if ":" in str(s["camera"]) and ck_ not in CAMERA["moves"]:
+                        r.warn(sw, f"camera '{ck_}' isn't in the move library: {', '.join(CAMERA['moves'])}")
+                if reg == "action" and len(here) >= 2 and not s.get("blocking"):
+                    r.warn(sw, "no blocking: say where each body is (third, depth, facing, distance, stance)")
+                prev_shot = s
                 bt = s.get("type", "simple")
                 if bt not in rules["beat_minimums"]:
                     r.err(sw, f"type '{bt}' not one of {list(rules['beat_minimums'])}")
@@ -569,7 +619,7 @@ def lint(sc, rules):
                 mn = {**rules["beat_minimums"], **((p.get("tuning") or {}).get("beat_minimums") or {})}[bt]
                 if dd < mn:
                     r.err(sw, f"{dd:g}s is under the {mn:g}s minimum for a '{bt}' shot; the model will rush it")
-                if not s.get("framing"):
+                if not (s.get("framing") or s.get("size")):
                     r.err(sw, "no framing (size, angle, degrees off the line, which third)")
                 elif s["framing"] == prev_framing:
                     r.warn(sw, "same framing as the shot before; never the same angle twice in a row")

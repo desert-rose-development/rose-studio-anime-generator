@@ -1,0 +1,25 @@
+# Shot sizes and angles the checker understands, and the camera move library.
+# A shot's `camera:` can be a key from `moves` (optionally with words after a colon, e.g. "follow: the mercenary"),
+# which the generator expands into a full description with speed, path and end framing.
+
+sizes: [extreme-wide, wide, full, medium, medium-close, close, extreme-close, insert]
+angles: [eye-level, low, worms-eye, high, overhead, dutch, over-shoulder, pov, profile, front, behind, three-quarter]
+min_size_jump: 2          # a cut with the same angle must jump at least this many sizes
+min_angle_note: "a different camera position at least 45 degrees around the action"
+
+moves:
+  follow: "the camera follows {subject} at its speed, close and low, keeping it on the same third, and stops when it stops"
+  track: "the camera tracks sideways alongside {subject}, level with it, the background streaming past, then lets it pull ahead"
+  lead: "the camera races backward ahead of {subject}, which charges toward the lens and grows larger"
+  orbit: "the camera orbits slowly around {subject}, a quarter turn, staying on the same side of the line between the sides"
+  crane-up: "the camera rises smoothly from ground level to high above {subject}, revealing the space around it"
+  crane-down: "the camera sinks from high above to the eye level of {subject}"
+  push-in: "the camera pushes in steadily on {subject}, from wider to close"
+  crash-in: "the camera rushes in on {subject} in a fraction of a second and stops dead"
+  pull-out: "the camera pulls back steadily from {subject} to show the whole space and how far bodies were thrown"
+  whip: "the camera whips sharply toward {subject} and settles on it"
+  ride-in: "the camera rides in with the attack of {subject}, starting behind it and arriving at the target with it"
+  low-sweep: "the camera sweeps low across the ground past {subject}, gravel and grass rushing past the lens in the foreground"
+  jolt: "the camera holds on {subject} and jolts once hard on the impact"
+  drift: "the camera drifts very slightly toward {subject}"
+  locked: "the camera is locked off on {subject}"

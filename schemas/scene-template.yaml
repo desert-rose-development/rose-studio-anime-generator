@@ -75,7 +75,8 @@ takes:
         positions: ""
         first_frame: {storyboard: sb-opening, text: "", meaning: ""}
         shots:
-          - {dur: 2, type: simple, label: "", framing: "", action: "", camera: ""}
+          - {dur: 2, type: simple, label: "", size: wide, angle: low, framing: "", action: "", camera: "follow: subject",
+             blocking: {char_id: "left third, midground, facing right, two body lengths from X, crouched"}}
           # hits: {dur: 2.5, type: exchange, framing: "", anticipation: "", impact: "", reaction: "", follow_through: "", camera: ""}
           # voice: {who: char_id, how: "quiet, flat", line: "..."}
         lighting: ""
