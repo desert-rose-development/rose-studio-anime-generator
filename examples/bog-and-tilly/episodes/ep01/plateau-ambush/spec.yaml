@@ -141,6 +141,7 @@ characters:
     - garment: chain sleeves
       material: chain
     body: tall, lean and long-limbed
+    colors: the ponytailed mercenary's black hair, dark green vest and grey chain
   bearded:
     name: the bearded mercenary
     main: false
@@ -155,6 +156,7 @@ characters:
     - garment: shoulder guard
       material: plate
     body: stocky and barrel-chested, thick neck, short powerful limbs
+    colors: the bearded mercenary's brown beard, brown leather coat and steel shoulder guard
 sheet:
   panels:
   - kind: character
@@ -528,13 +530,22 @@ takes:
     - dur: 2
       type: simple
       label: HELD
-      framing: close-up, eye level, 30 degrees off, her face on the left third
+      framing: Tilly's face on the left third, sitting on the gravel
       action: Tilly's hands tremble on the scroll and her eyes dart; her breath comes fast
+      size: close
+      angle: three-quarter
+      camera: 'drift: Tilly'
+      blocking:
+        tilly: left third, midground, sitting on the gravel, hunched, clutching a scroll to her chest
     - dur: 2
       type: simple
-      framing: extreme close-up on her eyes
+      framing: Tilly's eyes
       action: her breathing slows; her eyes steady and narrow, her jaw sets, and a faint white-blue light rises in her brown eyes
-      camera: the camera pushes in slowly
+      camera: 'push-in: her eyes'
+      size: extreme-close
+      angle: front
+      blocking:
+        tilly: filling the frame, face only
     lighting: a faint white-blue glow in her eyes at the end
     sound:
     - wind
@@ -563,18 +574,29 @@ takes:
     shots:
     - dur: 4
       type: forming
-      framing: low-angle wide from behind
+      framing: low-angle wide from behind the two of them
       action: 'a spell forms: white-blue flame swirls up around Tilly''s feet and climbs into the shape of a translucent dragon coiling
         above her, taller than the boulders and still growing'
-      camera: the camera tilts up slowly with the rising dragon
+      camera: 'crane-up: the rising dragon'
+      size: wide
+      angle: behind
+      blocking:
+        tilly: centre-left, midground, standing tall facing away from us toward the mercenaries
+        bog: right of Tilly, one body length ahead, crouched low, facing away from us
     - dur: 2
       type: simple
-      framing: wide, slightly closer
+      framing: low, from the side, both of them full figure with the dragon towering above
       action: Bog raises his dagger toward the enemy and a golden glow ripples from him over Tilly
       voice:
         who: bog
         how: low, steady, one word
         line: Now.
+      size: full
+      angle: low
+      camera: 'orbit: Bog and Tilly'
+      blocking:
+        bog: right third, foreground, standing, dagger raised toward the enemy
+        tilly: left third, midground, standing tall, still
     lighting: the dragon flame throws bright white-blue light across the grass and their backs
     sound:
     - a deep rising hum
@@ -604,8 +626,13 @@ takes:
     - dur: 2
       type: pause
       label: HELD
-      framing: extreme close-up of her eyes, locked off
+      framing: Tilly's narrowed eyes
       action: everything goes still; the white-blue light flickers in her eyes as she inhales
+      size: extreme-close
+      angle: front
+      camera: 'locked: her eyes'
+      blocking:
+        tilly: filling the frame, eyes only
     lighting: white-blue light reflected in her eyes
     sound:
     - total silence except one inhale
@@ -636,16 +663,29 @@ takes:
     shots:
     - dur: 3
       type: release
-      framing: low-angle wide on the mercenaries
+      framing: low-angle wide on the mercenaries, the flame arriving from the left
       anticipation: white-blue light floods over them from the left and they brace, swords up
       impact: a torrent of white-blue spirit flame slams into them from the left
       reaction: all three are thrown backward off their feet, swords spinning away
       follow_through: the flame rolls on past them across the grass
-      camera: the camera jolts once and pulls back fast
+      camera: 'jolt: the mercenaries'
+      size: wide
+      angle: low
+      blocking:
+        bald: centre-right, front, facing left, bracing with sword raised
+        ponytail: right third, behind him, facing left
+        bearded: left of the bald mercenary, behind him, braced wide
     - dur: 2
       type: simple
-      framing: high and wide
+      framing: high and wide over the scorched plateau
       action: the flame thins away, leaving a long scorched trench in the pale rock and the three mercenaries sprawled far back
+      size: extreme-wide
+      angle: high
+      camera: 'pull-out: the scorched trench'
+      blocking:
+        bald: far back on the right, sprawled on the ground
+        ponytail: farther right, sprawled
+        bearded: left of them, sprawled
     lighting: the flame lights everything brilliant white-blue, then fades back to daylight
     sound:
     - a roaring rush of flame
@@ -678,11 +718,23 @@ takes:
       framing: low and wide from behind them
       action: far ahead the white-blue light blooms across the plateau and fades; Bog and Tilly stand their ground as wind tears at
         their cloaks
+      size: wide
+      angle: behind
+      camera: 'low-sweep: Bog and Tilly'
+      blocking:
+        bog: right of centre, midground, standing, facing away from us
+        tilly: left of centre, midground, standing tall, facing away from us
     - dur: 2
       type: hold
       label: HELD
-      framing: wider, locked off
+      framing: high, the two small figures on the plateau
       action: the light is gone; the two small figures stand on the plateau, breathing
+      size: extreme-wide
+      angle: high
+      camera: 'crane-up: the two small figures'
+      blocking:
+        bog: centre, small, standing beside Tilly
+        tilly: centre, small, standing beside Bog
     sound:
     - a deep boom rolling away
     - wind

@@ -82,6 +82,15 @@ scb = scene(lambda d: d["characters"]["bog"]["outfit"].append({"garment": "fitte
 ok = "BASE LAYER: Bog's fitted undershirt in flat pale grey" in T.take_prompt(scb, 0, RULES)
 fails += not ok
 print(("PASS" if ok else "FAIL") + " base layer")
+scs = scene(lambda d: d["sheet"]["panels"].append({"kind": "style", "key": "style", "image": d["sheet"]["panels"][0]["image"]}))
+ok = "STYLE REFERENCE: PANEL" in T.take_prompt(scs, 0, RULES)
+fails += not ok
+print(("PASS" if ok else "FAIL") + " style reference panel")
+sc0 = scene()
+p0 = T.take_prompt(sc0, 0, RULES)
+ok = p0.count("Close-up detail: Tilly") == 1 and "Close-up detail: Bog" in p0 and "spells erupt" not in p0 and "barrier" not in p0
+fails += not ok
+print(("PASS" if ok else "FAIL") + " close-up locks hit the right faces; no magic text in a take without effects")
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
 for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",

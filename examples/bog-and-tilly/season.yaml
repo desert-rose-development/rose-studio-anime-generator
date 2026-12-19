@@ -46,6 +46,15 @@ characters:
       her eyes go wide and dart. Until her nerve clicks, she never attacks.
     silent: she never speaks; her feeling is in her breath, short gasps
     face_ref: characters/tilly-face.png
+    height: an average young woman; the mercenaries stand a head taller than her
+    body: a slight young woman about seven heads tall, narrow shoulders, slim arms, an ordinary unathletic build
+    outfit:
+    - garment: hooded cloak
+      material: cloak
+    - garment: dark skirt
+      material: skirt
+    - garment: scrolls
+      moves: paper scrolls that flap, unroll and scatter when dropped
   bog:
     name: Bog
     main: true
@@ -77,6 +86,16 @@ characters:
     refs:
     - characters/bog-turnaround.png
     face_ref: characters/bog-face.png
+    height: 'small: the top of his head reaches Tilly''s waist; about a third of a mercenary''s height'
+    body: a squat, round frog body about two heads tall, a wide head with a short neck, short strong arms, short
+      thick springy legs, wide webbed feet
+    outfit:
+    - garment: hooded scarf
+      material: scarf
+    - garment: cream tunic
+      material: light-cotton
+    - garment: leather belts and satchel
+      material: leather
   hunter:
     name: the hunter
     main: false

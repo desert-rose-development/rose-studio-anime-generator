@@ -51,6 +51,10 @@ What we've learned from takes we actually ran, and where each lesson now lives (
 
 - **Creature damage has levels too** (none, light, stylized, severe), so a scene can be toned down when Kling blocks it. A mature finish (red blood, overlays) belongs in the edit, planned in each part's `post:` field.
 
+## Audit (prompt read end to end)
+- **Read the prompt as Kling will.** An audit found close-up face locks firing on characters who were out of frame or seen from behind, magic text in a take with no magic (from the preset's style lines), and acting rules that contradicted each other. *(Close-up locks use the framing and blocking; effects text is stripped when a take has no `fx`; a line says each character's own acting overrides the show's.)*
+- **A style panel beats more style words.** A clean frame from your best take, as `kind: style`, shows the look directly; the words only describe it.
+
 ## Process
 - **Change one thing when you can.** When several change at once, we can't tell which mattered. The second generator test changed style text and prompt length together, and faces got worse; the style text was the likely cause.
 - **Log every review** (`animegen.py log`), so tuning learns from real takes.

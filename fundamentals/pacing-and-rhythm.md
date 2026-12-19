@@ -45,7 +45,7 @@ Video models rush when given too little time. Minimum time per beat type:
 | Something forming (a spell, a creature) | 3-4 s |
 | Big release | 2.5-3 s |
 | Final hold | 2 s |
-| Reference-sheet handle at the start of a take | +3 s |
+| Reference-sheet handle at the start of a take | +1 s |
 
 ## Fight rhythm
 - Setup takes 5 seconds or less; the first hit lands by about 7 seconds.

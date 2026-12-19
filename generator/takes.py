@@ -93,7 +93,8 @@ class Scene:
                 boards |= {s["storyboard"] for s in p.get("shots", []) if s.get("storyboard")}
             places.add(p.get("place", self.scene.get("place")))
         self.active = [x for x in self.panels if (x.get("char") in chars) or (x.get("key") in boards)
-                       or (x.get("kind") == "place" and x.get("place") in places) or x.get("always")]
+                       or (x.get("kind") == "place" and x.get("place") in places) or x.get("always")
+                       or x.get("kind") == "style"]
         return self.active
 
     def storyboards(self, take):
@@ -259,9 +260,15 @@ def take_prompt(sc, ti, rules):
         ov.append(f"Device: {sent(dev)}")
     if ov:
         out.append(sc.block("overall").format(overall=" ".join(ov)))
+    styles = [i for i, x in enumerate(sc.plist, 1) if x.get("kind") == "style"]
+    if styles:
+        out.append(f"STYLE REFERENCE: PANEL{'S' if len(styles) > 1 else ''} {' and '.join(map(str, styles))} "
+                   f"{'are' if len(styles) > 1 else 'is'} the target look of the whole film: draw every shot in exactly its line, "
+                   "colour, shading and background painting. Nothing and nobody in it appears in the film.")
     boards_used = [i for i, x in enumerate(sc.plist, 1) if x.get("kind") == "storyboard"]
     if boards_used:
         names = ", ".join(map(str, boards_used))
+        names = names if len(boards_used) == 1 else ", ".join(map(str, boards_used[:-1])) + " and " + str(boards_used[-1])
         out.append(sc.block("storyboards").format(panels=("PANEL " if len(boards_used) == 1 else "PANELS ") + names))
     faces = [(ck, sc.face_panels(ck)) for ck in present if sc.face_panels(ck) and sc.chars[ck].get("face")]
     if faces:
@@ -289,7 +296,11 @@ def take_prompt(sc, ti, rules):
         if mark in style:
             style = style[: style.index(mark) + len(mark)]
     place = sc.places.get(parts[0].get("place", sc.scene.get("place")) if parts else sc.scene.get("place"), {})
+    has_fx = any(p.get("fx") or p.get("effects") for p in parts)
     detail = look[style_reg].get("style_detail", "")
+    if not has_fx:
+        detail = re.sub(r"\s*EFFECTS: .*?(?= [A-Z][A-Z ]+:|$)", "", detail)
+        detail = re.sub(r";?\s*when magic appears[^.]*\.", ".", detail)
     if detail:
         style = f"Reminiscent of {look['reminiscent_of']}."
     if action and "quiet" in regs and look["quiet"].get("style_detail"):
@@ -339,7 +350,7 @@ def take_prompt(sc, ti, rules):
         dm = FX["damage"]["levels"].get(dmg, FX["damage"]["levels"]["light"]) + " " + FX["damage"]["persist"]
         mats = sc.scene.get("damage_materials", [])
         if mats:
-            dm += " " + "; ".join(FX["damage"]["materials"][m] for m in mats if m in FX["damage"]["materials"]) + "."
+            dm += " " + cap("; ".join(FX["damage"]["materials"][m] for m in mats if m in FX["damage"]["materials"])) + "."
         out.append(dm)
         for ck in present:
             cr = sc.chars[ck].get("creature")
@@ -408,9 +419,13 @@ def take_prompt(sc, ti, rules):
             if dev and dev["name"] not in [x[0] for x in devs]:
                 devs.append((dev["name"], re.split(r"[;:]", dev["how"])[0].rstrip(".")))
     for reg in sorted(regs):
-        out.append(f"DIRECTION ({reg}): " + sc.preset(reg)[reg]["kling_flow"])
+        flow = sc.preset(reg)[reg]["kling_flow"]
+        if not has_fx:
+            flow = "; ".join(c for c in re.split(r";\s*", flow.rstrip(".")) if not re.search(r"spell|magic|energy|aura|psychic", c, re.I)) + "."
+        out.append(f"DIRECTION ({reg}): " + flow)
     if devs:
         out.append("SIGNATURE DEVICES: " + "; ".join(f"{n}: {h}" for n, h in devs) + ".")
+    out.append("CHARACTERS: each character's own acting below overrides the show's general acting.")
     for ck in present:
         c = sc.chars[ck]
         who = c.get("who")
@@ -427,7 +442,7 @@ def take_prompt(sc, ti, rules):
         out.append(sc.block("voices").format(voice_list=vl, silent=silent or "no one").strip())
     if not speakers:
         out.append(sc.block("no_dialogue"))
-    out.append(sc.block("audio").format(music="" if sc.scene.get("music") else "; no music", audio_extra=sent(sc.scene.get("audio", ""))))
+    out.append(sc.block("audio").format(music="" if sc.scene.get("music") else "; no music", audio_extra=(" " + sent(sc.scene["audio"])) if sc.scene.get("audio") else ""))
     for r in sc.scene.get("extra_rules", []):
         out.append(f"{r['title'].upper()}: {r['text']}")
     out.append(sc.block("constraints").format(props="; ".join(sc.scene.get("props", [])) or "every object keeps its count"))
@@ -466,7 +481,8 @@ def take_prompt(sc, ti, rules):
                    and x.get("key") not in shot_boards]
         txt = "INPUT MAP: " + ". ".join(im) + "."
         if absent:
-            txt += f" PANEL{'S' if len(absent) > 1 else ''} {', '.join(absent)} {'are' if len(absent) > 1 else 'is'} NOT used in this part."
+            al = absent[0] if len(absent) == 1 else ", ".join(absent[:-1]) + " and " + absent[-1]
+            txt += f" PANEL{'S' if len(absent) > 1 else ''} {al} {'are' if len(absent) > 1 else 'is'} NOT used in this part."
         L.append(txt)
         fl = [f"{sc.name(ck)} exactly as PANEL{'S' if len(sc.face_panels(ck)) > 1 else ''} {' and '.join(map(str, sc.face_panels(ck)))}"
               for ck in here if sc.face_panels(ck)]
@@ -504,7 +520,9 @@ def take_prompt(sc, ti, rules):
                 for ck in here:
                     fp = sc.face_panels(ck)
                     n = " and ".join(map(str, fp))
-                    if fp and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", ft + " " + body, re.I):
+                    blk = str((s.get("blocking") or {}).get(ck, "")).lower()
+                    hidden = any(x in blk for x in ("back to us", "out of frame", "from behind", "back to the camera"))
+                    if fp and not hidden and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", ft, re.I):
                         body += (f" Close-up detail: {sc.name(ck)}'s face is drawn with full detail exactly as PANEL{'S' if len(fp) > 1 else ''} {n}: "
                                  "the same proportions, eye shape and size, every feature and mark.")
             shots.append(f"{fmt(tt)}-{fmt(tt + dd)} | {label}{framing}{body}")
@@ -646,8 +664,8 @@ def lint(sc, rules):
     keys = set()
     for i, p in enumerate(sc.panels, 1):
         w = f"sheet panel {i}"
-        if p.get("kind", "character") not in ("character", "face", "place", "storyboard", "prop"):
-            r.err(w, f"kind '{p.get('kind')}' not one of character, face, place, storyboard, prop")
+        if p.get("kind", "character") not in ("character", "face", "place", "storyboard", "prop", "style"):
+            r.err(w, f"kind '{p.get('kind')}' not one of character, face, place, storyboard, prop, style")
         if p.get("char") and p["char"] not in sc.chars:
             r.err(w, f"char '{p['char']}' not defined")
         if p.get("key"):
@@ -668,6 +686,8 @@ def lint(sc, rules):
                 r.err(w, f"storyboard frame describes action ({', '.join(verbs)}); frames are static positioning shots")
             if len(mk.get("in_frame", [])) > rules["keyframe"]["max_characters"]:
                 r.err(w, f"storyboard frame has more than {rules['keyframe']['max_characters']} characters")
+    if not any(p.get("kind") == "style" for p in sc.panels):
+        r.warn("sheet", "no style panel: a clean frame from your best approved take, as `kind: style`, is the strongest way to hold the look")
     if not sc.takes:
         r.err("takes", "no takes")
     first_hit, film_so_far, prev_part = None, 0.0, None
@@ -824,6 +844,11 @@ def lint(sc, rules):
             elif p.get("shots") and p["shots"][-1].get("type") != "hold":
                 r.warn(pw, "the last shot usually ends on a 'hold' (a face, a figure or a result)")
             prev_part = p
+        if not any(p.get("fx") or p.get("effects") for p in parts):
+            mt = " ".join(" ".join(all_part_text(p)) for p in parts)
+            mm = re.search(r"\b(spell|magic|aura|beam|barrier)\b", mt, re.I)
+            if mm:
+                r.warn(tw, f"shots mention '{mm.group(0)}' but no part has fx or effects: set them so the effect is described")
         ptxt = take_prompt(sc, ti, rules)
         for w_ in rules.get("filter_words", []):
             m = re.search(w_["pattern"], ptxt, re.I)
@@ -860,7 +885,7 @@ def sheet_args(sc, ti):
     for p in sc.use_take(ti):
         img = sc.resolve(p.get("image"))
         box = f"@{','.join(map(str, p['crop']))}" if p.get("crop") else ""
-        big = p.get("kind") in ("storyboard", "place")
+        big = p.get("kind") in ("storyboard", "place", "style")
         args.append((str(img) + box if img else "MISSING", big))
     return args
 

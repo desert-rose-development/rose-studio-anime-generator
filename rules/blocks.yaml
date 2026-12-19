@@ -5,8 +5,7 @@
 sheet: >-
   START FRAME = REFERENCE SHEET. The video opens on a still image that is not part of the film: a reference
   sheet of {n_panels} numbered panels on a dark background. Show it for only the first 6 frames, a quarter of a
-  second, then HARD CUT into the film; do not linger on it; the sheet never appears again and nothing grows or
-  morphs out of it. The film is full-frame {aspect} hand-drawn animation: no panels, borders, numbers, collage,
+  second, then HARD CUT into the film; do not linger on it; the sheet never appears again. The film is full-frame {aspect} hand-drawn animation: no panels, borders, numbers, collage,
   split screen or lettering anywhere. The panels are design reference only: every person, object and place looks
   exactly like its own character and face panels (faces, age, hair, clothes, colours, line, drawing style); poses,
   framing and action come only from this text. From the character references take the design only, not the pose and
@@ -58,8 +57,8 @@ sizes: >-
 
 colour_light: >-
   COLOUR UNDER LIGHT: every character's colours shift together with the light of the scene, the same way in every shot
-  ({light}); the colours never change from shot to shot on their own. Eye highlights, hair shine and the shadow side
-  of every face sit on the same side, the side away from or toward the light as written.
+  ({light}); the colours never change from shot to shot on their own. Eye highlights and hair shine sit on the side
+  facing the light, and the shadow side of every face is the side away from it, in every shot.
 
 compositing: >-
   COMPOSITING: {compositing}
@@ -145,7 +144,7 @@ camera:
     pushes in on decisions and pulls back to show how far a body was thrown. Perspective is dynamic: wide lenses close
     to the action so limbs and blades coming toward the lens are strongly foreshortened, low angles for power, high
     angles for defeat, foreground grass, stones and cloaks sweeping past the lens. It jolts once on each impact. It
-      always stays on one side of the line between the sides. When the camera moves, the layers move at different
+    always stays on one side of the line between the sides. When the camera moves, the layers move at different
     speeds: foreground fastest, characters slower, distant mountains and sky barely at all, like multiplane anime pans.
     Shots marked HELD are still, with a very slight drift.
   quiet: >-
@@ -195,7 +194,7 @@ voices: >-
   Nobody else speaks: {silent}.
 
 audio: >-
-  AUDIO: production sound only, like a raw location recording{music}. {audio_extra}
+  AUDIO: production sound only, like a raw location recording{music}.{audio_extra}
 
 constraints: >-
   POSITIVE CONSTRAINTS: lines are stable from frame to frame, never flickering, boiling or wobbling; frames are asymmetric; subjects stand on the side thirds, not in the centre; the camera

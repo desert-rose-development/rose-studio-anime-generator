@@ -21,6 +21,9 @@ characters:
     relationships: {}              # other_id: how it changes across the season
     # visual and acting fields, copied into scene stubs:
     age: ""                        # locks the face's age
+    height: ""                     # relative to the others
+    body: ""                       # build and proportions
+    outfit: []                     # [{garment, material, layer}]
     short: ""
     look: ""
     colors: ""

@@ -31,7 +31,7 @@ Each place has a `line` (the location in one sentence with colors) and a `light`
 
 | Field | Meaning |
 |---|---|
-| `kind` | `character`, `face`, `storyboard`, `place` or `prop` |
+| `kind` | `character`, `face`, `storyboard`, `place`, `prop` or `style` (a frame of the target look; drawing style only) |
 | `char` | The character a character or face panel shows |
 | `key` | Name for storyboard panels (used by `first_frame.storyboard`) |
 | `image`, `crop` | The image (relative to the spec) and an optional crop box `[x0, y0, x1, y1]` |
