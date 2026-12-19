@@ -1,0 +1,676 @@
+"""Scene generator, take-based (the long-take method).
+
+A scene is one or more TAKES. Each take is one Kling generation that starts from a numbered reference sheet
+and holds several PARTS (hard cuts inside the take), each with timed SHOTS. Shots that must match go in one take,
+because a new take never sees the last pose of the one before.
+
+The prompt is assembled in a fixed order: sheet rule, faces, clock, hook, the whole-take rules (look, one hand,
+world, fight staging, force, exaggeration, impacts, camera, rhythm, motion, signature devices, who each character
+is, voices, audio, constraints), then every part (context, input map, bodies, positions, first frame, shots,
+lighting, sound, rules for this part).
+"""
+import math
+import re
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+BLOCKS = yaml.safe_load((ROOT / "rules" / "blocks.yaml").read_text())
+HIT_TYPES = None  # set from rules at lint/build time
+
+
+def presets():
+    return {p.stem: yaml.safe_load(p.read_text()) for p in sorted((ROOT / "presets").glob("*.yaml"))}
+
+
+PRESETS = presets()
+
+
+def sent(t):
+    t = (t or "").strip()
+    return t.rstrip(".") + "." if t else ""
+
+
+def cap(t):
+    return t[:1].upper() + t[1:] if t else t
+
+
+def fmt(x):
+    return f"{x:.1f}"
+
+
+# ---------------------------------------------------------------- spec
+class Scene:
+    def __init__(self, path, project_defaults=None):
+        self.path = Path(path).resolve()
+        self.dir = self.path.parent
+        d = yaml.safe_load(self.path.read_text()) or {}
+        self.raw = d
+        self.scene = {**(project_defaults or {}), **(d.get("scene") or {})}
+        self.places = d.get("places") or {}
+        self.chars = d.get("characters") or {}
+        self.panels = ((d.get("sheet") or {}).get("panels")) or []
+        self.takes = d.get("takes") or []
+        self.presets = self.scene.get("presets") or {}
+        self.active = None  # the panels of the take being built
+
+    def use_take(self, ti):
+        """Restrict panel numbering to the panels this take needs, in sheet order."""
+        take = self.takes[ti]
+        chars, boards, places = set(), set(), set()
+        for p in take.get("parts", []):
+            chars |= set(p.get("in_frame", []) + p.get("enters", []))
+            ff = p.get("first_frame") or {}
+            if ff.get("storyboard"):
+                boards.add(ff["storyboard"])
+            boards |= set(p.get("extra_panels", []))
+            places.add(p.get("place", self.scene.get("place")))
+        self.active = [x for x in self.panels if (x.get("char") in chars) or (x.get("key") in boards)
+                       or (x.get("kind") == "place" and x.get("place") in places) or x.get("always")]
+        return self.active
+
+    @property
+    def plist(self):
+        return self.active if self.active is not None else self.panels
+
+    def preset(self, role):
+        return PRESETS.get(self.presets.get(role) or self.presets.get("look"))
+
+    def look(self):
+        return self.preset("look")
+
+    def block(self, name):
+        """A text block with preset and scene overrides."""
+        b = BLOCKS.get(name)
+        lp = self.look() or {}
+        if name in (lp.get("blocks") or {}):
+            b = lp["blocks"][name]
+        if name in (self.scene.get("blocks") or {}):
+            b = self.scene["blocks"][name]
+        return b
+
+    def panel_num(self, key):
+        for i, p in enumerate(self.plist, 1):
+            if p.get("key") == key:
+                return i
+        return None
+
+    def char_panel(self, ck, kind="character"):
+        for i, p in enumerate(self.plist, 1):
+            if p.get("char") == ck and p.get("kind", "character") == kind:
+                return i
+        return None
+
+    def place_panel(self, pk):
+        for i, p in enumerate(self.plist, 1):
+            if p.get("kind") == "place" and p.get("place") == pk:
+                return i
+        return None
+
+    def name(self, ck):
+        return self.chars.get(ck, {}).get("name", ck)
+
+    def resolve(self, p):
+        return (self.dir / p) if p and not Path(p).is_absolute() else Path(p) if p else None
+
+
+def part_film(part):
+    return sum(float(s.get("dur", 0)) for s in part.get("shots", []))
+
+
+def take_film(take):
+    return sum(part_film(p) for p in take.get("parts", []))
+
+
+def take_seconds(take, rules):
+    t = take.get("tuning") or {}
+    handle = t.get("sheet_handle", rules["sheet_handle"])
+    tail = t.get("tail", rules["tail"])
+    return math.ceil(take_film(take) + handle + tail)
+
+
+def shot_text(sc, s, rules):
+    """The action of one shot, with the four parts of weight and a hit-stop for hits."""
+    bits = []
+    if s.get("action"):
+        bits.append(s["action"].strip().rstrip("."))
+    hit = s.get("type") in rules["hit_types"]
+    for f in rules["hit_fields"]:
+        if s.get(f):
+            bits.append(s[f].strip().rstrip("."))
+            if f == "impact" and hit and not s.get("no_hitstop"):
+                bits.append("both freeze for three drawings, then the force releases")
+    txt = "; ".join(bits) + "." if bits else ""
+    if s.get("flash"):
+        txt += " FLASH: one single flash frame of flat colour exactly as the blow lands."
+    if s.get("camera"):
+        txt += " " + cap(sent(s["camera"]))
+    v = s.get("voice")
+    if v:
+        who = sc.name(v.get("who", "")).upper()
+        txt += f' VOICE, {who}, {v.get("how", "").rstrip(".")}: "{v.get("line", "")}"'
+    return txt
+
+
+def all_part_text(part):
+    out = [str(part.get(k, "")) for k in ("context", "positions", "camera_rule", "lighting")]
+    ff = part.get("first_frame") or {}
+    out += [str(ff.get("text", "")), str(ff.get("meaning", ""))]
+    out += [str(x) for x in part.get("sound", []) + part.get("rules", []) + part.get("order_of_events", [])]
+    for s in part.get("shots", []):
+        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label")]
+        if s.get("voice"):
+            out.append(str(s["voice"].get("how", "")))
+    return [x for x in out if x and x != "None"]
+
+
+# ---------------------------------------------------------------- state across parts and takes
+def states(sc):
+    """Map (take_index, part_index) -> {char: (before, during)} with wounds carried forward."""
+    acc = {ck: [] for ck in sc.chars}
+    out = {}
+    for ti, take in enumerate(sc.takes):
+        for pi, part in enumerate(take.get("parts", [])):
+            cur = {}
+            for ck in sc.chars:
+                before = "; ".join(acc[ck]) if acc[ck] else sc.chars[ck].get("start_state", "unhurt")
+                during = (part.get("wounds") or {}).get(ck, "")
+                cur[ck] = (before, during)
+            out[(ti, pi)] = cur
+            for ck, w in (part.get("wounds") or {}).items():
+                if ck in acc:
+                    acc[ck].append(w)
+    return out
+
+
+# ---------------------------------------------------------------- prompt
+def take_prompt(sc, ti, rules):
+    sc.use_take(ti)
+    take = sc.takes[ti]
+    parts = take.get("parts", [])
+    look = sc.look()
+    regs = {p.get("register", "action") for p in parts}
+    action = "action" in regs
+    present = []
+    for p in parts:
+        for ck in p.get("in_frame", []) + p.get("enters", []):
+            if ck not in present:
+                present.append(ck)
+    film = take_film(take)
+    aspect = sc.scene.get("format", {}).get("aspect", "16:9")
+    allow = set(sc.scene.get("allow", rules.get("allow_default", [])))
+    out = []
+
+    out.append(sc.block("sheet").format(n_panels=len(sc.plist), aspect=aspect))
+    faces = [(ck, sc.char_panel(ck, "face")) for ck in present if sc.char_panel(ck, "face") and sc.chars[ck].get("face")]
+    if faces:
+        out.append(sc.block("faces").format(
+            face_list="; ".join(f"PANEL {n} is {sc.name(ck)}'s face" for ck, n in faces),
+            face_descriptions="; ".join(f"{sc.name(ck)}: " + (f"{sc.chars[ck]['age']}, " if sc.chars[ck].get('age') else "")
+                                        + sc.chars[ck]['face'].rstrip('.') for ck, _ in faces)))
+    t, plist, plen = 0.0, [], []
+    for i, p in enumerate(parts, 1):
+        d = part_film(p)
+        plist.append(f"PART {i} {p.get('title', '').upper()} {fmt(t)}-{fmt(t + d)}")
+        plen.append(f"part {i} is {d:g} s")
+        t += d
+    out.append(sc.block("clock").format(film=film, n_parts=len(parts), part_list="; ".join(plist), part_lengths=", ".join(plen)))
+    hook = take.get("hook") or (sc.scene.get("hook") if ti == 0 else "")
+    if hook:
+        out.append(sc.block("hook").format(hook=sent(hook)))
+
+    style_reg = "action" if action else "quiet"
+    style = look[style_reg]["kling_style"]
+    if not any(p.get("effects") or any("spell" in str(s).lower() for s in p.get("shots", [])) for p in parts):
+        mark = f"reminiscent of {look['reminiscent_of']}."
+        if mark in style:
+            style = style[: style.index(mark) + len(mark)]
+    place = sc.places.get(parts[0].get("place", sc.scene.get("place")) if parts else sc.scene.get("place"), {})
+    detail = look[style_reg].get("style_detail", "")
+    if action and "quiet" in regs and look["quiet"].get("style_detail"):
+        detail += " IN THE QUIET PARTS: " + look["quiet"]["style_detail"]
+    out.append(sc.block("look").format(style=style, detail=detail, grain="" if look.get("film_grain") else ", no film grain",
+                                       light=place.get("light", "clear light").rstrip(".")))
+    palette = [sc.chars[ck].get("colors") for ck in present if sc.chars[ck].get("colors")]
+    palette += [pl.get("colors") for pl in sc.places.values() if pl.get("colors")]
+    if palette:
+        out.append(sc.block("one_hand").format(palette="; ".join(palette)))
+    world = sc.scene.get("world") or (place.get("line") and f"{place['line']}.")
+    if world:
+        pn = [str(n) for n in (sc.place_panel(p.get("place", sc.scene.get("place"))) for p in parts) if n]
+        out.append(sc.block("world").format(world=sent(world) + (f" The place looks exactly like PANEL {pn[0]}." if pn else "")))
+    sides = sc.scene.get("sides", {})
+    side_txt = f"{sides.get('left', '')} on the LEFT, {sides.get('right', '')} on the RIGHT"
+    if action:
+        rules_list = list(sc.block("fight_staging")) + list(sc.scene.get("fight_rules", []))
+        out.append("HOW THE FIGHT IS STAGED: " + " ".join(f"{i}. {r.format(sides=side_txt)}" for i, r in enumerate(rules_list, 1)))
+    hits = any(s.get("type") in rules["hit_types"] for p in parts for s in p.get("shots", []))
+    if hits:
+        out.append("FORCE AND WEIGHT (every attack and every block): " + " ".join(f"{i}. {r}" for i, r in enumerate(sc.block("force"), 1)))
+    masses = [f"{sc.name(ck)}: {sc.chars[ck]['physicality'].rstrip('.')}" for ck in present if sc.chars[ck].get("physicality")]
+    if action or masses:
+        phys = list(sc.block("physicality"))
+        mass_line = phys.pop(0).format(masses="; ".join(masses)) if masses else phys.pop(0) and None
+        out.append("PHYSICALITY: " + " ".join(f"{i}. {r}" for i, r in enumerate(([mass_line] if mass_line else []) + phys, 1)))
+    ex = sc.scene.get("exaggeration") or ("extreme" if look.get("exaggerated") else rules.get("exaggeration_default", "strong"))
+    if action:
+        out.append(sc.block("exaggeration")[ex])
+    if hits:
+        out.append(sc.block("impacts"))
+    for reg in ("action", "quiet"):
+        if reg in regs:
+            out.append(sc.block("camera")[reg] if len(regs) == 1 else f"In the {reg} parts, " + sc.block("camera")[reg][0].lower() + sc.block("camera")[reg][1:])
+    rh = [sc.block("rhythm")[r] for r in ("action", "quiet") if r in regs]
+    motion_bits = [sc.block("allow")[k] for k in ("smears", "speed_lines", "flash_frames", "silhouettes") if k in allow]
+    motion_bits += [sc.block("disallowed")[k] for k in ("smears", "speed_lines", "flash_frames", "silhouettes") if k not in allow]
+    out.append(" ".join(rh + motion_bits))
+    if action:
+        out.append(sc.block("motion"))
+    devs = []
+    for p in parts:
+        pre = sc.preset(p.get("register", "action"))
+        for d in p.get("devices", []):
+            dev = next((x for x in pre[p.get("register", "action")]["devices"] if x["id"] == d), None)
+            if dev and dev["name"] not in [x[0] for x in devs]:
+                devs.append((dev["name"], dev["how"].rstrip(".")))
+    for reg in sorted(regs):
+        out.append(f"DIRECTION ({reg}): " + sc.preset(reg)[reg]["kling_flow"])
+    if devs:
+        out.append("SIGNATURE DEVICES: " + "; ".join(f"{n}: {h}" for n, h in devs) + ".")
+    for ck in present:
+        c = sc.chars[ck]
+        who = c.get("who")
+        if not who and isinstance(c.get("acting"), dict):
+            a = c["acting"]
+            who = " ".join(sent(x) for x in (a.get("posture"), a.get("moves"), a.get("emotion") and f"emotion shows as {a['emotion']}",
+                                                a.get("effort") and f"effort shows in {a['effort']}", a.get("never") and f"never {a['never']}") if x)
+        if who:
+            out.append(f"WHO {c['name'].upper()} IS: {who}")
+    speakers = {s["voice"]["who"] for p in parts for s in p.get("shots", []) if s.get("voice")}
+    if speakers or any(sc.chars[ck].get("silent") for ck in present):
+        vl = " ".join(f"{sc.name(ck).upper()}: {sc.chars[ck].get('voice', 'a clear natural voice').rstrip('.')}." for ck in speakers if ck in sc.chars)
+        silent = "; ".join(f"{sc.name(ck)} ({sc.chars[ck]['silent'].rstrip('.')})" for ck in present if ck not in speakers and sc.chars[ck].get("silent"))
+        out.append(sc.block("voices").format(voice_list=vl, silent=silent or "no one").strip())
+    out.append(sc.block("audio").format(music="" if sc.scene.get("music") else "; no music", audio_extra=sent(sc.scene.get("audio", ""))))
+    for r in sc.scene.get("extra_rules", []):
+        out.append(f"{r['title'].upper()}: {r['text']}")
+    out.append(sc.block("constraints").format(props="; ".join(sc.scene.get("props", [])) or "every object keeps its count"))
+
+    st = states(sc)
+    t = 0.0
+    for pi, p in enumerate(parts):
+        d = part_film(p)
+        L = [f"=== PART {pi + 1} of {len(parts)}: {p.get('title', '').upper()}, {fmt(t)}-{fmt(t + d)} s ==="]
+        if p.get("context"):
+            L.append("CONTEXT: " + sent(p["context"]))
+        here = p.get("in_frame", []) + p.get("enters", [])
+        im = []
+        for ck in here:
+            n = sc.char_panel(ck)
+            if n:
+                im.append(f"PANEL {n} is {sc.name(ck)}" + (", who enters during this part" if ck in p.get("enters", []) else ""))
+        for ck in here:
+            n = sc.char_panel(ck, "face")
+            if n:
+                im.append(f"PANEL {n} is {sc.name(ck)}'s face")
+        ff = p.get("first_frame") or {}
+        if ff.get("storyboard") and sc.panel_num(ff["storyboard"]):
+            im.append(f"PANEL {sc.panel_num(ff['storyboard'])} is the first frame of this part: take from it only the framing, "
+                      f"positions, place and light; every face and design comes from the character and face panels")
+        pn = sc.place_panel(p.get("place", sc.scene.get("place")))
+        if pn:
+            im.append(f"PANEL {pn} is the place: take the place only, no figures from it")
+        absent = [str(sc.char_panel(ck)) for ck in sc.chars if ck not in here and sc.char_panel(ck)]
+        absent += [str(i) for i, x in enumerate(sc.plist, 1) if x.get("kind") == "storyboard"
+                   and x.get("key") != ff.get("storyboard") and x.get("key") not in p.get("extra_panels", [])]
+        txt = "INPUT MAP: " + ". ".join(im) + "."
+        if absent:
+            txt += f" PANEL{'S' if len(absent) > 1 else ''} {', '.join(absent)} {'are' if len(absent) > 1 else 'is'} NOT used in this part."
+        L.append(txt)
+        bodies = []
+        for ck in here:
+            before, during = st[(ti, pi)][ck]
+            hold = (p.get("holding") or {}).get(ck)
+            b = f"{sc.name(ck)}: {before}" + (f", {hold}" if hold else "") + (f"; during this part: {during}" if during else "")
+            bodies.append(b)
+        L.append("BODIES IN THIS PART: " + "; ".join(bodies) + ".")
+        if p.get("positions"):
+            L.append("POSITIONS: " + sent(p["positions"]))
+        if p.get("camera_rule"):
+            L.append("CAMERA RULE: " + sent(p["camera_rule"]))
+        if ff:
+            fft = (f"exactly PANEL {sc.panel_num(ff['storyboard'])}" if ff.get("storyboard") and sc.panel_num(ff["storyboard"]) else "")
+            if ff.get("text"):
+                fft = (fft + ": " if fft else "") + ff["text"].rstrip(".")
+            L.append("FIRST FRAME: " + sent(fft) + (f" Meaning: {sent(ff['meaning'])}" if ff.get("meaning") else ""))
+        shots = []
+        tt = t
+        for s in p.get("shots", []):
+            dd = float(s.get("dur", 0))
+            label = (s.get("label", "") + ". ") if s.get("label") else ""
+            framing = (cap(s["framing"].rstrip(".")) + ": ") if s.get("framing") else ""
+            shots.append(f"{fmt(tt)}-{fmt(tt + dd)} | {label}{framing}{shot_text(sc, s, rules)}")
+            tt += dd
+        L.append("SHOTS: " + " ".join(shots))
+        if p.get("order_of_events"):
+            L.append("ORDER OF EVENTS, strict: " + " ".join(f"{i}. {sent(e)}" for i, e in enumerate(p["order_of_events"], 1)))
+        light = place.get("light", "")
+        pl = sc.places.get(p.get("place", sc.scene.get("place")), {})
+        L.append("LIGHTING: Lock: " + sent("; ".join(x for x in (pl.get("light", light).rstrip("."), p.get("lighting", "").rstrip(".")) if x)))
+        if p.get("sound"):
+            L.append("SOUND WAVE: " + sent("; ".join(p["sound"])))
+        rr = list(p.get("rules", []))
+        rr.insert(0, f"{len(here)} character{'s' if len(here) != 1 else ''}, each once per shot")
+        if d:
+            rr.append(f"this part gets its full {d:g} seconds and is never shortened")
+        L.append("IN THIS PART: " + " ".join(sent(cap(x)) for x in rr))
+        out.append("\n".join(L))
+        t += d
+    return "\n\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------- lint
+class Report:
+    def __init__(self):
+        self.items = []
+
+    def err(self, w, m):
+        self.items.append(("ERROR", w, m))
+
+    def warn(self, w, m):
+        self.items.append(("WARN", w, m))
+
+    @property
+    def errors(self):
+        return [i for i in self.items if i[0] == "ERROR"]
+
+    def text(self):
+        return "\n".join(f"{a:5} {b}: {c}" for a, b, c in self.items) or "All checks passed."
+
+
+def nulls(x, p=""):
+    out = []
+    if isinstance(x, dict):
+        for k, v in x.items():
+            out += [f"{p}.{k}"] if v is None else nulls(v, f"{p}.{k}")
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            out += nulls(v, f"{p}[{i}]")
+    return out
+
+
+def lint(sc, rules):
+    r = Report()
+    for n in nulls(sc.raw):
+        r.err("yaml", f"empty value at {n}: usually an unquoted comma inside {{...}}; quote the text")
+    if r.errors:
+        return r
+    s0 = sc.scene
+    for k in ("id", "title", "format", "presets", "sides"):
+        if k not in s0:
+            r.err("scene", f"missing '{k}'")
+    for role in ("look", "quiet", "action"):
+        key = sc.presets.get(role) or sc.presets.get("look")
+        if key not in PRESETS:
+            r.err("scene.presets", f"{role} preset '{key}' not found (have: {', '.join(PRESETS)})")
+    if r.errors:
+        return r
+    allow = set(s0.get("allow", rules.get("allow_default", [])))
+    for a in allow:
+        if a not in rules["restricted"]:
+            r.err("scene.allow", f"'{a}' is not one of {list(rules['restricted'])}")
+    if s0.get("exaggeration") and s0["exaggeration"] not in BLOCKS["exaggeration"]:
+        r.err("scene.exaggeration", f"must be one of {list(BLOCKS['exaggeration'])}")
+    for ck, c in sc.chars.items():
+        for f in ("name", "short", "look"):
+            if f not in c:
+                r.err(f"character {ck}", f"missing '{f}'")
+        if c.get("main", True):
+            if not c.get("colors"):
+                r.warn(f"character {ck}", "no 'colors' (the plain colour list that keeps one hand, one line)")
+            if not c.get("physicality"):
+                r.warn(f"character {ck}", "no 'physicality' (weight, build, how they move and land); it drives how epic the motion feels")
+            if not (c.get("who") or c.get("acting")):
+                r.warn(f"character {ck}", "no 'who' or acting profile")
+            if not any(x.get("char") == ck and x.get("kind", "character") == "character" for x in sc.panels):
+                r.err(f"character {ck}", "no character panel on the sheet")
+            if not any(x.get("char") == ck and x.get("kind") == "face" for x in sc.panels):
+                r.warn(f"character {ck}", "no face panel; face close-ups lock the face in close shots")
+            elif not c.get("face"):
+                r.warn(f"character {ck}", "face panel but no 'face' description")
+            if not c.get("age"):
+                r.warn(f"character {ck}", "no 'age' (e.g. 'a young woman in her early twenties'); without it faces drift younger and more generic")
+    # sheet
+    keys = set()
+    for i, p in enumerate(sc.panels, 1):
+        w = f"sheet panel {i}"
+        if p.get("kind", "character") not in ("character", "face", "place", "storyboard", "prop"):
+            r.err(w, f"kind '{p.get('kind')}' not one of character, face, place, storyboard, prop")
+        if p.get("char") and p["char"] not in sc.chars:
+            r.err(w, f"char '{p['char']}' not defined")
+        if p.get("key"):
+            if p["key"] in keys:
+                r.err(w, f"duplicate key '{p['key']}'")
+            keys.add(p["key"])
+        img = sc.resolve(p.get("image"))
+        if not img or not img.exists():
+            if p.get("make"):
+                r.warn(w, "image not made yet: storyboard_frames.md has its Flow prompt")
+            else:
+                r.err(w, f"image {p.get('image')} not found and no 'make' block")
+        mk = p.get("make") or {}
+        if mk:
+            kt = " ".join(str(v) for v in mk.values()).lower()
+            verbs = [v for v in rules["keyframe_action_verbs"] if re.search(r"\b" + re.escape(v) + r"\b", kt)]
+            if verbs:
+                r.err(w, f"storyboard frame describes action ({', '.join(verbs)}); frames are static positioning shots")
+            if len(mk.get("in_frame", [])) > rules["keyframe"]["max_characters"]:
+                r.err(w, f"storyboard frame has more than {rules['keyframe']['max_characters']} characters")
+    if not sc.takes:
+        r.err("takes", "no takes")
+    first_hit, film_so_far, prev_part = None, 0.0, None
+    st = states(sc)
+    for ti, take in enumerate(sc.takes):
+        tw = f"take {take.get('id', ti + 1)}"
+        mode = take.get("mode", s0.get("mode", "kling-4.5-preview"))
+        mr = rules["modes"].get(mode)
+        if not mr:
+            r.err(tw, f"mode '{mode}' not one of {list(rules['modes'])}")
+            mr = rules["modes"]["other"]
+        tp = sc.use_take(ti)
+        if len(tp) > 16:
+            r.warn(tw, f"its sheet has {len(tp)} panels; past about 16 they get too small to read")
+        sc.active = None
+        secs = take_seconds(take, rules)
+        if secs > min(mr["max"], rules["take_max_seconds"]):
+            r.err(tw, f"{secs}s with the sheet handle; the limit is {min(mr['max'], rules['take_max_seconds'])}s: split it into two takes")
+        parts = take.get("parts", [])
+        if not parts:
+            r.err(tw, "no parts")
+        for pi, p in enumerate(parts):
+            pw = f"{tw} part {p.get('id', pi + 1)}"
+            for f in ("title", "job", "register", "in_frame", "shots", "devices", "first_frame"):
+                if f not in p:
+                    r.err(pw, f"missing '{f}'")
+            if p.get("job") and p["job"] not in rules["shot_jobs"]:
+                r.err(pw, f"job '{p['job']}' is not one of {rules['shot_jobs']}")
+            if not p.get("purpose"):
+                r.warn(pw, "no 'purpose' ('This part exists to show ...')")
+            reg = p.get("register")
+            if reg not in ("quiet", "action"):
+                r.err(pw, "register must be quiet or action")
+                continue
+            pk = p.get("place", s0.get("place"))
+            if pk not in sc.places:
+                r.err(pw, f"place '{pk}' not in places")
+            dpre = sc.preset(reg)
+            ids = {d["id"] for d in dpre[reg]["devices"]}
+            bad = [d for d in p.get("devices", []) if d not in ids]
+            if bad:
+                r.err(pw, f"unknown {reg} devices for {dpre['id']}: {bad} (have: {sorted(ids)})")
+            if len(p.get("devices", [])) < rules["min_devices_per_shot"]:
+                r.err(pw, f"needs at least {rules['min_devices_per_shot']} signature devices from the {reg} register")
+            here = p.get("in_frame", []) + p.get("enters", [])
+            for ck in here:
+                if ck not in sc.chars:
+                    r.err(pw, f"character '{ck}' not defined")
+                elif not any(x.get("char") == ck for x in sc.panels):
+                    r.err(pw, f"{sc.name(ck)} has no panel on the sheet")
+            ff = p.get("first_frame") or {}
+            if ff.get("storyboard") and not any(x.get("key") == ff["storyboard"] for x in sc.panels):
+                r.err(pw, f"first_frame.storyboard '{ff['storyboard']}' is not a sheet panel key")
+            if not ff.get("meaning"):
+                r.warn(pw, "first frame has no 'meaning' (what the opening image says)")
+            if d := part_film(p):
+                if d > rules["part_max_seconds"]:
+                    r.warn(pw, f"{d:g}s part; past {rules['part_max_seconds']}s consider splitting it")
+            txt = " ".join(all_part_text(p))
+            for b in rules["banned_everywhere"]:
+                m = re.search(b["pattern"], txt, re.I)
+                if m:
+                    r.err(pw, f"banned '{m.group(0)}': {b['why']}")
+            for cat, pat in rules["restricted"].items():
+                m = re.search(pat, txt, re.I)
+                if m and cat not in allow:
+                    r.err(pw, f"'{m.group(0)}' needs scene.allow: [{cat}] (it is limited to exact moments when allowed)")
+            prev_framing = None
+            for si, s in enumerate(p.get("shots", [])):
+                sw = f"{pw} shot {si + 1}"
+                bt = s.get("type", "simple")
+                if bt not in rules["beat_minimums"]:
+                    r.err(sw, f"type '{bt}' not one of {list(rules['beat_minimums'])}")
+                    continue
+                dd = float(s.get("dur", 0))
+                mn = {**rules["beat_minimums"], **((p.get("tuning") or {}).get("beat_minimums") or {})}[bt]
+                if dd < mn:
+                    r.err(sw, f"{dd:g}s is under the {mn:g}s minimum for a '{bt}' shot; the model will rush it")
+                if not s.get("framing"):
+                    r.err(sw, "no framing (size, angle, degrees off the line, which third)")
+                elif s["framing"] == prev_framing:
+                    r.warn(sw, "same framing as the shot before; never the same angle twice in a row")
+                prev_framing = s.get("framing")
+                if bt in rules["hit_types"]:
+                    miss = [f for f in rules["hit_fields"] if not s.get(f)]
+                    if miss:
+                        r.err(sw, f"a '{bt}' shot needs weight: missing {miss}")
+                    elif not any(re.search(r"\b" + w + r"\b", s["reaction"].lower()) for w in rules["force_words"]):
+                        r.warn(sw, "the reaction doesn't move anyone (pushed, skids, thrown, buckles...): the hit will stop dead")
+                    if first_hit is None:
+                        first_hit = film_so_far + sum(float(x.get("dur", 0)) for x in p["shots"][:si])
+                if s.get("flash") and "flash_frames" not in allow:
+                    r.err(sw, "flash: true needs scene.allow: [flash_frames]")
+                v = s.get("voice")
+                if v:
+                    if v.get("who") not in here:
+                        r.err(sw, f"VOICE by '{v.get('who')}' who isn't in this part")
+                    if len(str(v.get("line", "")).split()) > rules["prompt"]["dialogue_max_words"]:
+                        r.warn(sw, "long line; it may not fit the shot")
+            film_so_far += part_film(p)
+            btxt = " ".join(" ".join(str(v) for v in s.values()) for s in p.get("shots", []))
+            for ck, c in sc.chars.items():
+                if ck not in here and re.search(r"\b" + re.escape(c["name"]) + r"\b", btxt, re.I):
+                    r.err(pw, f"{c['name']} acts in the shots but isn't in in_frame or enters")
+            for ck in p.get("enters", []):
+                if not re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", btxt, re.I):
+                    r.warn(pw, f"{sc.name(ck)} enters but no shot says when")
+            last = (ti == len(sc.takes) - 1 and pi == len(parts) - 1)
+            if not last:
+                cut = p.get("cut_to_next") or {}
+                if cut.get("reason") not in rules["cut_reasons"]:
+                    r.err(pw, f"cut_to_next.reason must be one of {rules['cut_reasons']}")
+            elif p.get("shots") and p["shots"][-1].get("type") != "hold":
+                r.warn(pw, "the last shot usually ends on a 'hold' (a face, a figure or a result)")
+            prev_part = p
+        n = len(take_prompt(sc, ti, rules))
+        if n > rules["prompt"]["max_chars"]:
+            r.err(tw, f"prompt is {n} characters; max {rules['prompt']['max_chars']}: split the take")
+        elif n > rules["prompt"]["warn_chars"]:
+            r.warn(tw, f"prompt is {n} characters; close to the limit")
+    for f, why in (("goal", "what someone wants"), ("conflict", "what's in the way"), ("turn", "where it changes direction"),
+                   ("outcome", "how it ends"), ("hook", "what grabs the viewer in the first seconds")):
+        if not s0.get(f):
+            r.warn("engagement", f"scene has no '{f}' ({why})")
+    vs = s0.get("value_shift") or {}
+    if vs and vs.get("from") == vs.get("to"):
+        r.err("engagement", "value_shift starts and ends in the same place: the scene changes nothing")
+    fh = rules["rhythm"]["first_hit_by"]
+    if first_hit is not None and first_hit > fh:
+        r.warn("rhythm", f"first hit at about {first_hit:.1f}s of film; aim for {fh:g}s or less")
+    if not any(p.get("job") == "pause" or p.get("register") == "quiet" for t in sc.takes for p in t.get("parts", [])):
+        r.warn("rhythm", "no pause or quiet part; the stillest moment should come right before the climax")
+    return r
+
+
+# ---------------------------------------------------------------- outputs
+def sheet_args(sc, ti):
+    args = []
+    for p in sc.use_take(ti):
+        img = sc.resolve(p.get("image"))
+        box = f"@{','.join(map(str, p['crop']))}" if p.get("crop") else ""
+        big = p.get("kind") in ("storyboard", "place")
+        args.append((str(img) + box if img else "MISSING", big))
+    return args
+
+
+def storyboard_md(sc, keyframe_tpl):
+    look = sc.look()
+    L = ["# Storyboard frames and panels to make", "",
+         "Make each in Google Flow (free). They are static positioning frames: where everyone stands at a calm instant, never mid-action.", ""]
+    n = 0
+    for i, p in enumerate(sc.panels, 1):
+        mk = p.get("make")
+        if not mk:
+            continue
+        n += 1
+        reg = mk.get("register", "action")
+        place = sc.places.get(mk.get("place", sc.scene.get("place")), {})
+        chars = "; ".join(sc.chars[ck]["look"] for ck in mk.get("in_frame", []) if ck in sc.chars)
+        refs = list(dict.fromkeys(x.get("image") for x in sc.panels if x.get("char") in mk.get("in_frame", []) and x.get("image")))
+        pose = " ".join(cap(sent(f"{sc.name(k)} {v}")) for k, v in (mk.get("pose") or {}).items())
+        prompt = keyframe_tpl.format(
+            aspect=sc.scene.get("format", {}).get("aspect", "16:9"), framing=cap(mk.get("framing", "")),
+            staging=(sent(mk.get("staging", "")) + " " + pose).strip(), layers=sent(cap(mk.get("layers", ""))),
+            characters=chars or "no people", place=place.get("line", ""), light=place.get("light", ""),
+            keyframe_style=re.sub(r"^Style:\s*", "", look[reg]["keyframe_style"]),
+            grain_clause="" if look.get("film_grain") else ", no film grain").strip()
+        anchor = sc.scene.get("style_anchor")
+        L += [f"## {p.get('key', f'panel {i}')}", "", "Ingredients, in this order: " + (", ".join(f"`{x}`" for x in [anchor] + refs if x) or "none")
+              + ("" if anchor else " (no style anchor set: add scene.style_anchor, an approved frame, as the first ingredient)"),
+              "", "```", prompt, "```", f"Save it as `{p.get('image', f'panel-{i}.png')}`.", ""]
+    return "\n".join(L) + "\n" if n else ""
+
+
+def plan_md(sc, rep, rules, tuning_text):
+    s0 = sc.scene
+    L = [f"# {s0['title']}", "", s0.get("logline", ""), "", "Drafts only: run storyboard frames in Flow and takes in Kling yourself.", "",
+         "## Scene", ""]
+    for f in ("goal", "conflict", "hook", "turn", "climax", "outcome"):
+        if s0.get(f):
+            L.append(f"- **{cap(f)}:** {s0[f]}")
+    vs = s0.get("value_shift") or {}
+    if vs:
+        L.append(f"- **Value shift:** {vs.get('from')} → {vs.get('to')}")
+    pr = sc.presets
+    L += [f"- **Look:** {PRESETS[pr['look']]['reminiscent_of']}; exaggeration: {s0.get('exaggeration', rules.get('exaggeration_default'))}; "
+          f"allowed: {', '.join(s0.get('allow', rules.get('allow_default', []))) or 'none'}",
+          f"- **Screen sides:** {s0['sides'].get('left')} LEFT; {s0['sides'].get('right')} RIGHT", "", "## Sheet", "",
+          "| Panel | Kind | What | Image |", "|---|---|---|---|"]
+    for i, p in enumerate(sc.panels, 1):
+        what = sc.name(p["char"]) if p.get("char") else p.get("key", p.get("place", ""))
+        L.append(f"| {i} | {p.get('kind', 'character')} | {what} | {p.get('image', '(to make)')} |")
+    L += ["", "## Takes", ""]
+    for ti, take in enumerate(sc.takes):
+        L += [f"### Take {take.get('id', ti + 1)}: {take.get('title', '')}", "",
+              f"Film {take_film(take):g}s; generate **{take_seconds(take, rules)}s** (sheet handle and tail included).", "",
+              "| Part | Job | Purpose | Register / devices | Seconds | Cut to next |", "|---|---|---|---|---|---|"]
+        for p in take.get("parts", []):
+            cut = p.get("cut_to_next") or {}
+            L.append(f"| {p.get('id')} {p.get('title', '')} | {p.get('job')} | {p.get('purpose', '')} | {p.get('register')}: {', '.join(p.get('devices', []))} | "
+                     f"{part_film(p):g} | {cut.get('reason', 'end')}{': ' + cut['why'] if cut.get('why') else ''} |")
+        L.append("")
+    L += ["## Generation order", "", "1. Make any storyboard frames still missing (storyboard_frames.md) and rebuild the sheet.",
+          "2. Generate the hardest take first; review its contact sheet before the rest.",
+          "3. Log every reviewed take: `animegen.py log spec.yaml --take N [--part P --shot S] --verdict rushed|ok|slow|failed`.", "",
+          "## Tuning in effect", "", "```", tuning_text, "```", "", "## Checks", "", "```", rep.text(), "```", ""]
+    return "\n".join(L)

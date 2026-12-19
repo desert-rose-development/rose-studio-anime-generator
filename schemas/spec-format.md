@@ -26,37 +26,50 @@ Each place has a `line` (the location in one sentence with colors) and a `light`
 | `element_id` | Saved Kling Element, for Omni-Ref |
 | `acting` | `posture`, `moves`, `effort`, `emotion`, `never`, `arc` (see fundamentals/acting-and-body-language.md) |
 
-## shots
+## sheet
+`sheet.panels` is the list of panels, in order. Each take gets its own numbered sheet with only the panels it uses.
+
 | Field | Meaning |
 |---|---|
-| `id`, `title` | Number and name |
-| `job`, `purpose` | The shot's one job and the sentence "This shot exists to show ..." (fundamentals/purpose.md) |
-| `register`, `devices` | `quiet` or `action`; 2+ signature device ids from that register's direction preset |
-| `place`, `mode` | A place id; the Kling mode |
-| `size`, `angle`, `lens` | Framing (fundamentals/framing.md); the linter warns when two adjacent shots share size and angle |
-| `in_frame`, `enters` | Who is visible in the first frame; who arrives during the shot |
-| `start` | How the start frame is made: `method` plus its fields (below) |
-| `keyframe` | For `fresh`, `edit`, `crop`, `insert`: `framing`, `dominant`, `staging`, `pose` (per character), `layers`, or `change` for edits. Static positioning only |
-| `scene`, `first_frame`, `optics` | Prompt lines |
-| `beats` | List of `{dur, type, action, camera}`. Types and minimum seconds are in `rules/rules.yaml`. Hit types (`exchange`, `release`) need `anticipation`, `impact`, `reaction`, `follow_through` |
-| `acting` | Per character: posture, weight, intent and reaction through the shot |
-| `physics`, `lighting_effects`, `audio` | Prompt lines |
-| `state` | Per character damage or condition so far, added to their description |
-| `end_state` | Where everything is at the end; the next shot starts here |
-| `cut_to_next` | `reason` (cause-effect, match-action, reaction, eyeline, bridge, match-shape, contrast, scene-change) and `why` |
-| `final_fade` | Allows silhouette words in this shot only, for a planned final-second fade |
-| `status` | Optional: `planned`, `approved`, with `clip` path once generated |
+| `kind` | `character`, `face`, `storyboard`, `place` or `prop` |
+| `char` | The character a character or face panel shows |
+| `key` | Name for storyboard panels (used by `first_frame.storyboard`) |
+| `image`, `crop` | The image (relative to the spec) and an optional crop box `[x0, y0, x1, y1]` |
+| `make` | For a storyboard frame not made yet: `register`, `framing`, `in_frame`, `staging`, `pose`, `layers`. Static only |
+| `always` | Put this panel on every take's sheet |
 
-### start methods
-| Method | Fields | Meaning |
-|---|---|---|
-| `chain` | `from_clip` | Last frame of the previous approved clip |
-| `crop` | `from`, `box` | Crop of a master plate |
-| `insert` | `refs` | A one-subject detail close-up |
-| `edit` | `from`, keyframe `change` | A small edit of an approved image |
-| `intro-sheet` | `main`, `main_desc`, `newcomers: [{char, image, crop}]` | Hybrid sheet for characters entering |
-| `fresh` | `refs` (optional) | New generation; only for a new angle or place |
-| `sheet` | `panels`, `panel_map` | Full reference sheet |
-| `none` | | Text only (not for 4.5 Preview) |
+## takes
+A take is one Kling generation. Its parts are hard cuts inside it.
+
+| Field | Meaning |
+|---|---|
+| `id`, `title`, `status` | Number, name, and notes on how it went |
+| `mode`, `tuning` | Optional per-take mode and tuning (`sheet_handle`, `tail`) |
+| `hook` | Overrides the scene hook for this take |
+| `parts` | The parts, in order |
+
+### parts
+| Field | Meaning |
+|---|---|
+| `id`, `title` | Number and name (shown as PART n: TITLE) |
+| `job`, `purpose` | The part's one job and "This part exists to show ..." |
+| `register`, `devices` | `quiet` or `action`; 2+ signature device ids |
+| `place` | Defaults to `scene.place` |
+| `context` | One or two sentences: what is happening |
+| `in_frame`, `enters` | Who is there from the first frame; who arrives during the part |
+| `holding`, `wounds` | What characters carry; damage gained in this part (carried forward into later parts and takes) |
+| `positions`, `camera_rule` | Where everyone stands; any special camera rule |
+| `first_frame` | `storyboard` (a panel key), `text`, `meaning` |
+| `shots` | `{dur, type, label, framing, action, camera}`; hits add `anticipation, impact, reaction, follow_through`; `voice: {who, how, line}`; `flash: true` (needs `allow: [flash_frames]`) |
+| `order_of_events` | A strict order, when the part only works one way |
+| `lighting`, `sound`, `rules` | Light thrown in this part; the sounds in order; musts and nevers |
+| `effects` | true when a spell or effect appears (adds the preset's effect description) |
+| `end_state`, `cut_to_next` | Where it ends; the reason for the cut |
+
+## scene (take fields)
+`mode`, `place`, `style_anchor`, `allow` (smears, speed_lines, flash_frames, silhouettes), `exaggeration` (subtle, strong, extreme), `fight_rules`, `props`, `extra_rules`, `music`, `audio`, `blocks` (override any block in `rules/blocks.yaml`).
+
+## characters (take fields)
+`age`, `colors`, `face`, `physicality`, `who`, `voice` or `silent`, plus `name`, `short`, `look`.
 
 Paths are relative to the spec file.

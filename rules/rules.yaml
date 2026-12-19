@@ -2,29 +2,30 @@
 # anime-project.yaml (tuning:), in a spec (tuning:), or in a shot (tuning:). See TUNING.md.
 
 prompt:
-  warn_chars: 2200        # Kling follows shorter prompts better; trim beats and acting first
-  max_chars: 2500         # hard limit for a Kling prompt
+  warn_chars: 30000       # Kling 4.5 accepts 32,768; leave room
+  max_chars: 32768        # Kling 4.5 prompt limit
   camera_sentence_max_words: 12
-  dialogue_max_words: 3
+  dialogue_max_words: 14
 
 # Words that break video generation. Checked in every text field of every shot.
 banned_everywhere:
-  - {pattern: '\bsakuga\b', why: 'draws white streaks'}
-  - {pattern: '\bsmears?\b', why: 'draws white streaks'}
-  - {pattern: 'speed[- ]lines?', why: 'draws white streaks'}
+  - {pattern: '\bsakuga\b', why: 'vague; describe the motion instead'}
   - {pattern: 'motion blur', why: 'draws streaks and smudges'}
-  - {pattern: '\barcs?\b', why: 'draws white crescents; write "sweeps in a wide curve"'}
-  - {pattern: 'silhouett', why: 'turns characters into black blobs (allowed only in a shot marked final_fade)'}
-  - {pattern: '\bbacklit\b', why: 'turns characters into black blobs (allowed only in a shot marked final_fade)'}
-  - {pattern: 'in shadow', why: 'turns characters into black blobs (allowed only in a shot marked final_fade)'}
-  - {pattern: 'white[- ]?(flash|out)', why: 'gives white-out frames; flashes go in the edit'}
-  - {pattern: 'flash frame', why: 'gives white-out frames; flashes go in the edit'}
-  - {pattern: 'slow[- ]motion', why: 'the model stalls; ramp speed in the edit'}
+  - {pattern: 'white[- ]?out', why: 'gives white-out frames'}
+  - {pattern: 'slow[- ]motion', why: 'the model stalls; stillness is a held drawing'}
   - {pattern: '\bgrim\b|\bovercast\b|\bweathered\b|\bgritty\b', why: 'pushes the look toward dull Western realism'}
   - {pattern: '\brealistic\b|\bphotoreal', why: 'gives a 3D-rendered look'}
   - {pattern: 'motion multiples|multiple limbs', why: 'creates extra limbs'}
 
-fade_words: ['silhouett', 'backlit', 'in shadow']   # allowed in a shot with final_fade: true
+# Restricted words: banned in spec text unless the scene allows the category (scene.allow).
+# When allowed, the generator adds a sentence that limits them to the exact moment.
+restricted:
+  smears: '\bsmears?\b'
+  speed_lines: 'speed[- ]lines?'
+  flash_frames: 'flash(es| frames?)?\b'
+  silhouettes: 'silhouett|\bbacklit\b|in shadow'
+allow_default: [smears]
+exaggeration_default: strong     # subtle, strong or extreme
 
 # Extra words banned in keyframe prompts (characters must stay flat cel).
 banned_keyframe:
@@ -52,11 +53,15 @@ beat_minimums:
   hold: 2.0        # the final hold
   insert: 0.5      # a detail insert
   pause: 1.5       # a held beat
-sheet_handle: 1.0  # extra second at the start when the start frame is a reference sheet
+sheet_handle: 3.0  # seconds Kling may show the sheet before the cut (our tests: ~3 s); trimmed in the edit
 tail: 0.5          # extra seconds at the end of every clip, for trimming
 rhythm:
   first_hit_by: 7  # seconds into the scene
 
+# Words that show a block or hit moved someone; a hit's reaction without one 'stops dead'.
+force_words: [pushed, push, skid, skids, skidding, slide, slides, sliding, thrown, throws, knocked, knocks, drives, driven,
+  slammed, slams, buckle, buckles, stagger, staggers, stumble, stumbles, fold, folds, sent, flies, flying, reel, reels,
+  plough, ploughs, furrow, spins, spun, falls, drops, crushes, crushed, lifted, hurled, bounces, rolls]
 # Beat types that are hits must describe the four parts of weight.
 hit_types: [exchange, release]
 hit_fields: [anticipation, impact, reaction, follow_through]
@@ -71,7 +76,8 @@ modes:
   kling-motion-control: {min: 3, max: 30, needs_start_frame: true, elements: false, end_frame: false}
   other: {min: 1, max: 60, needs_start_frame: false, elements: false, end_frame: optional}
 
-max_clip_seconds_recommended: 8   # colors drift on longer clips
+take_max_seconds: 45      # Kling 4.5 take limit
+part_max_seconds: 12      # parts longer than this usually need splitting into two parts
 
 start_methods: [chain, crop, insert, edit, intro-sheet, fresh, sheet, none]
 shot_jobs: [establish, reveal, action, reaction, insert, pause, pillow, payoff, bridge]

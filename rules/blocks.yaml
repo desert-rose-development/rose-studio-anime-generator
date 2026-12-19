@@ -1,0 +1,119 @@
+# Text blocks the generator assembles into every take prompt, in this order.
+# Placeholders in {braces} are filled from the spec. A preset can override any block under `blocks:`,
+# and a scene can override any block under scene.blocks. Learned from the ITOKIRI long-take method and our tests.
+
+sheet: >-
+  START FRAME = REFERENCE SHEET. The video opens on a still image that is not part of the film: a reference
+  sheet of {n_panels} numbered panels on a dark background. Show it for only the first 6 frames, a quarter of a
+  second, then HARD CUT into the film; do not linger on it; the sheet never appears again and nothing grows or
+  morphs out of it. The film is full-frame {aspect} hand-drawn animation: no panels, borders, numbers, collage,
+  split screen or lettering anywhere. The panels are design reference only: every person, object and place looks
+  exactly like its own character and face panels (faces, age, hair, clothes, colours, line, drawing style); poses,
+  framing and action come only from this text. Storyboard panels show framing, positions, place and light only: no
+  face, age or design is ever taken from the figures in a storyboard panel. A panel not named in a part's INPUT MAP is not used in that part. All times count from the hard cut.
+
+faces: >-
+  FACES: {face_list}. In every shot, and above all in close-ups, they have exactly these faces: {face_descriptions}.
+  Never different, prettier or more realistic faces.
+
+clock: >-
+  CLOCK: one continuous sequence of {film:g} seconds in {n_parts} PARTS in story order: {part_list}. Every part
+  begins with a HARD CUT to its own first frame. Shot times are absolute; every shot keeps its written length and
+  no part is shortened or skipped. PART LENGTHS ARE FIXED: {part_lengths}.
+
+hook: "THE OPENING IS THE HOOK: {hook}"
+
+look: >-
+  LOOK: 2D TV anime in exactly the drawn look of the reference panels, from the first frame to the last.
+  {style} {detail} Everything on screen is a drawing: no 3D, no CG shading, no photographic texture, no lens blur{grain}.
+  Light: {light}, drawn as flat shapes; faces always lit and readable.
+
+one_hand: >-
+  ONE HAND, ONE LINE: every shot is drawn by the same hand as the panels: the same line, the same flat fills,
+  the same simple faces, the same small set of colours: {palette}. Close-ups are drawn as flat as the wide shots:
+  no extra rendering, no glossy highlights, no change of proportions between shots.
+
+world: "THE WORLD: {world}"
+
+fight_staging:
+  - "Geography is fixed: {sides}; the camera stays on one side of the line between them; a character changes sides only by visibly moving there inside a shot."
+  - "Every attack is aimed: it travels on a straight line from the attacker to the target's body; nobody swings at empty air."
+  - "Cause, effect, new situation: a committed attack with a readable wind-up; the answer goes into exactly the opening it leaves."
+  - "A shot begins where the last ended: same places, poses, wounds and things in hands."
+
+force:
+  - "WIND-UP: every attack starts with a big, readable wind-up: the attacker coils far back, weight sinking onto the back foot, shoulders twisting away, the weapon drawn far back, held for a beat."
+  - "COMMITMENT: the attack is thrown with the whole body: the back foot drives off the ground, hips then shoulders then arms whip through in order, the body leaning far past its own feet."
+  - "CONTACT: on the exact moment of contact both bodies FREEZE for three drawings (a hit-stop), the camera jolts once hard, then the force releases."
+  - "A BLOCK NEVER STOPS DEAD: the force goes through the blocker: the weapon is driven back into his own body, his elbows fold, his arms are slammed back, his knees buckle, his feet plough the ground and he is pushed back a full body length or more."
+  - "KNOCKBACK: whoever takes a blow is moved by it: thrown, spun, knocked off their feet, sent sliding; distances are big and clear."
+  - "FOLLOW-THROUGH: after the strike the attacker's momentum carries on: a stumble past, the weapon swinging through to the far side, cloaks and hair flying after the bodies stop."
+  - "RECOVERY: after every exchange bodies heave for breath and reset their stance; nobody snaps back to neutral."
+
+physicality:
+  - "MASS: every body has its own weight and the motion shows it: {masses}."
+  - "THE GROUND ANSWERS: feet grip, push and slide; gravel sprays from every push-off, skid and landing; grass flattens in rings around impacts and big movements; dust rises and drifts after every fall; loose stones skitter away."
+  - "THE SURROUNDINGS REACT BEFORE THE BODY: before a big blow lands, the air moves first: grass bends, dust lifts, cloaks press back."
+  - "SECONDARY MOTION: cloaks, scarves, hair, satchels, straps and scrolls lag behind the body, swing past it and settle late; nothing on a body is ever stiff."
+  - "BREATH AND EFFORT: chests heave after effort; breath shows in the shoulders; muscles and grips visibly tighten before effort."
+  - "CONTACT: hands grip hilts hard, feet plant flat or dig in, bodies lean into what they push; every touch has pressure."
+  - "SCALE: small things are quick and springy and are thrown far; big things are slow to start, slow to stop and hit like falling stone."
+
+exaggeration:
+  subtle: "MOTION SIZE: restrained and precise, true to the show; weight comes from timing and stillness."
+  strong: >-
+    EXAGGERATION: motion is bolder and more exaggerated than in the show: bodies stretch long into lunges and squash
+    low into landings; anticipation poses are extreme and held; movements sweep in big curves; impacts overshoot and
+    settle back. Faces and designs stay exactly on model; only the bodies and the motion are pushed.
+  extreme: >-
+    EXAGGERATION: motion is wildly exaggerated: elastic bodies stretch and squash hard, poses are pushed to the
+    limit, impacts throw bodies huge distances, the camera reels with every blow. Faces and designs stay recognizable;
+    colours and outfits never change.
+
+impacts: >-
+  IMPACTS: when weapons meet there are only a few small sparks and a sharp jolt of the bodies; never an explosion,
+  fireball or glowing blast unless a spell is written in the shot.
+
+camera:
+  action: >-
+    CAMERA: in the action shots the camera moves close and low with the fighters: it rides in with an attack, jolts
+    once on each impact, and pulls back to show both fighters; never the same angle twice in a row; a close-up is
+    followed by a wider shot. Shots marked HELD are still, with a very slight drift.
+  quiet: >-
+    CAMERA: still or drifting very slowly; long holds; the camera often arrives before the characters do.
+
+rhythm:
+  action: >-
+    RHYTHM: stillness, charge, release, stillness. Key poses are held half a second with only cloth, hair and breath
+    moving, then change in a sudden snap. The quietest moment comes right before the peak. Normal speed throughout:
+    stillness is a held drawing, never slow motion.
+  quiet: >-
+    RHYTHM: one long slow line: poses are held; only wind, hair, cloth and breath move.
+
+motion: "MOTION: animated on twos; the fastest strikes on ones."
+
+allow:
+  smears: "The fastest movements are never shown clearly: the pose before, a smear across two drawings, the pose after."
+  speed_lines: "Drawn speed lines only on the fastest movements."
+  flash_frames: >-
+    FLASH FRAMES: a single flash frame of flat colour appears only on the exact frame where a blow lands, where the
+    shot list says FLASH, and nowhere else: never before a strike, between shots or as a transition.
+  silhouettes: "Figures become dark shapes only where the shot list says SILHOUETTE."
+
+disallowed:
+  smears: "No smears."
+  speed_lines: "No speed lines."
+  flash_frames: "No flash frames anywhere."
+  silhouettes: "Figures are never dark shapes; faces stay lit."
+
+voices: >-
+  VOICES: only where VOICE is written, exactly the words in quotes and nothing else; no narrator. {voice_list}
+  Nobody else speaks: {silent}.
+
+audio: >-
+  AUDIO: production sound only, like a raw location recording{music}. {audio_extra}
+
+constraints: >-
+  POSITIVE CONSTRAINTS: frames are asymmetric; subjects stand on the side thirds, not in the centre; the camera
+  is 30 degrees or more off the line of the action; every character appears once per shot; hands have the right
+  number of fingers; {props}; no subtitles, captions or written words on screen.

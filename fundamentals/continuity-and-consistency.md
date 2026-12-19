@@ -26,6 +26,7 @@ The last frame of shot N is the first frame of shot N+1 in everything except ang
 Write one **place line** (the location in one sentence, with colors) and one **light line** (direction, quality, color, sky) per location. Paste them word for word into every prompt there. Changing wording changes the place.
 
 ## AI consistency methods (cheapest and most consistent first)
+0. **One take:** shots that must match go in one long take as parts with hard cuts, from one numbered sheet with face panels. A new generation never sees the last pose of the one before, so this beats every method below for continuity.
 1. **Chain from the previous clip:** the last good frame of the approved clip becomes the next start frame. Perfect continuity, no image generation.
 2. **Crop a master plate:** one wide static image per location with everyone in position; crop it for medium and close shots.
 3. **Detail inserts and references:** one-subject close-ups made from crops or from the character's face sheet on the scene's background.

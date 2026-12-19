@@ -1,77 +1,49 @@
-# Kling 4.5 shots: frames, timing, prompts and known failures
+# Kling 4.5 takes: the long-take method
 
-Block structure and many phrasing rules are adapted from the manga-to-anime skill's tested runs.
+This replaced our earlier "one short clip per shot" method after a side-by-side test: the same three shots made as one take, from a numbered sheet, with a long structured prompt, came out far more consistent and more anime. The structure follows the ITOKIRI short (Kling 4.5, prompts written by Claude), adapted and extended with our own rules.
 
-## Start and end frames
-- **Start only:** single shots and big physical action (strikes, explosions, breath attacks). Kling invents better motion than a forced end frame, which often causes morphing.
-- **Start + end (A→B):** camera moves and character moves within one continuous place. A→B timing is unpredictable: clips often hold still and then rush, so always check the contact sheet.
-- **Never** use an end frame across a cut or a location change.
+## Why takes
+- **A new generation never sees the last pose of the one before.** Shots that must match (positions, wounds, things in hands) go in **one take**, as **parts** with hard cuts between them.
+- A take runs up to **45 seconds**, and a prompt up to **32,768 characters**. Detailed prompts are fine; the old 1,500-character advice doesn't apply here.
+- Generate long and use what works: a 30-second take may give you 8 great seconds. That's normal.
 
-## Timing
-Kling cuts and paces close to the scripted beat times, so budget by what each shot must show, then add ~1 s of handle and trim in the edit. Keep clips at 8 s or less (colors drift on long clips).
+## The start frame is always a numbered sheet
+Kling 4.5 can't combine reference assets with a start frame, so every reference goes on one sheet that **is** the start frame.
+- **Character panels:** each character full body (turnarounds work; crop off any text labels).
+- **Face panels:** a face close-up for every main character. They lock the face in close shots.
+- **Storyboard panels:** frames that set the framing, positions, place and light of a part's first frame. They are **never** a source of faces or designs: say so (the generator does), or characters drift toward the storyboard's version. (Seen in our test: Tilly came out younger and more generic.)
+- **Place panels:** an empty establishing view; "take the place only, no figures from it."
+- Each take gets its own sheet with only what it needs; numbers follow the panel list. Keep it to about 16 panels.
+- **Kling copies what it sees:** name the panels a part doesn't use ("PANELS 4, 5 are NOT used in this part"), or characters appear early.
+- **The sheet lingers.** ITOKIRI reported a quarter second; our test showed about 3 seconds. Budget a 3-second handle (`sheet_handle`) and trim it in the edit, or Kling squeezes the film into what's left.
 
-| Shot | Used | Generate |
-|---|---|---|
-| Establishing / atmosphere | 3-5 s | 5-6 s |
-| Reaction / stare-down / dialogue | 2-4 s | 4-5 s |
-| Camera-move shot (A→B) | 3-6 s | 5-7 s |
-| Hit, impact, insert | 1-2 s | 3-4 s |
-| Exchange of blows | 2.5-5 s | 5-6 s |
-| Spell or creature forming | 3-5 s | 5-6 s |
-| Big release / climax | 4-6 s | 6-8 s |
+## Prompt order (the generator assembles it)
+1. **Sheet rule:** what the sheet is, how fast to cut away, panels are design reference only, storyboards give staging only.
+2. **Faces:** which panels are faces, each face in words, with **age**.
+3. **Clock:** total length, each part's start and end, part lengths fixed.
+4. **Hook.**
+5. **Whole-take rules:** look (preset style line plus a detailed style description), one hand and one line (the colour list), the world, how the fight is staged (numbered), force and weight, physicality, exaggeration, impacts, camera, rhythm and what's allowed (smears, flashes...), motion (on twos and ones), direction and signature devices, who each character is, voices, audio, positive constraints.
+6. **Each part:** context, input map, bodies in this part (wounds carried forward), positions, first frame with its meaning, timed shots, order of events (when order matters), lighting lock, sound wave, rules for this part.
 
-The edit is bimodal: fight pieces of 2.3-8 s carry most of the time; inserts of 0.2-1.5 s are 3-15% of it. Aim for about 2-2.5 s per cut on average. Chopping everything into 1 s pieces looks choppy.
+## Shots
+- Absolute times; each shot: a label (FAST, HELD), **framing** (size, angle, degrees off the line, which third), the action, the camera.
+- Never the same framing twice in a row; a close-up is followed by a wider shot.
+- **Hits** (exchange, release) need anticipation, impact, reaction and follow-through; the generator adds a three-drawing **hit-stop** after the impact.
+- **Blocks never stop dead.** The reaction must move someone: pushed, skidding, thrown, knees buckling, arms slammed back. The linter warns when it doesn't.
+- Voices: `VOICE, NAME, how it sounds: "line"`. Each speaking character has a voice profile.
 
-## Prompt template (one per shot, blocks in this order, under ~1,500 characters)
-```
-SCENE: <1 line: what this moment is in the story>.
-CHARACTERS: <name: hair, eyes, skin, outfit, colors, damage so far>; <name: ...>.
-LOCATION MAP: <who is screen-left / screen-right, what is behind them>. Keep these screen positions fixed.
-FIRST FRAME: matches the start image: <shot size, angle, composition>.
-OPTICS: <lens, e.g. 24mm low angle>, <camera move with speed>, <end framing if an end image is used>.
-BEATS: 0-1.5s <...>; 1.5-3s <...>; 3-5s <...>.
-ACTING: <each character's posture, weight, intent and reaction through the shot>.
-PHYSICS: <weight, momentum, cloth and hair, debris, dust, damage that stays>.
-LIGHTING: <the one light line>; <light thrown by effects>; matches the start frame; faces stay readable.
-AUDIO: <ambience>; <foley>; <SFX at beat times>; <short line in quotes>. No music.
-STYLE: <the Kling STYLE line for this shot's register (quiet or action) from the chosen preset>.
-FLOW: <the Kling FLOW line for this shot's register>.
-CONSTRAINTS: same faces, hair and outfits as the start frame throughout; characters keep their screen side;
-no text, no subtitles, no speech bubbles, no watermarks; no morphing; damage persists; no photorealistic or 3D look,
-no slow motion, no white flash frames.
-```
+## Force, weight and physicality (always on in action)
+Wind-up, commitment through the whole body, hit-stop, blocks that give, knockback with big distances, follow-through, recovery. Plus physicality: each character's mass and build, the ground answering (gravel sprays, grass flattens, dust drifts), the surroundings reacting before the body, secondary motion in cloth and hair, breath, contact pressure, scale. Exaggeration is a setting: subtle, strong (default) or extreme.
 
-**BEATS are the heart of the prompt:**
-- 3-4 chained actions per beat, each with a consequence.
-- Say where an attack comes from, what takes it, and where it goes.
-- Every hit: anticipation, impact, reaction, follow-through.
-- Never end a beat on a held pose (except the final shot of the sequence).
-- Close each beat with ONE camera sentence (12 words or fewer, starting "The camera"), a different move each beat:
-  - "The camera races backward ahead of her."
-  - "The camera whips after him and jolts once."
-  - "The camera jumps back to a far wide view as the blow lands."
-  - "The camera stays close, circling with them."
-  - "The camera pushes in fast."
-
-## Phrasing rules
-- Positive phrasing beats long negative lists.
-- **Don't write** "sakuga", "smears", "speed lines" (white streaks) or "arc" for blades (white crescents). Plain choreography gives the motion, cleaner.
-- **No white flash frames.** Use "effects are big, bright and saturated and throw light on everything near them" plus one camera jolt.
-- **Contact:** describe hits by their result on clothes, props and the place, not weapons meeting faces. Reads better and passes the safety filter.
-- **Dialogue:** `says in a low clear voice, in English: "..."`; 1-2 words. "!" turns it into a shout.
-- **Colors:** name skin, hair, outfit and background colors in every prompt.
-- **Scale:** size big effects against landmarks ("wingspan wider than the plateau, head above the clouds"); otherwise Kling keeps them small.
-- **Silhouettes:** never write "silhouette", "dark", "backlit" or "in shadow" except for a planned final-second fade.
+## Scoped effects
+Smears, speed lines, flash frames and silhouettes aren't banned outright; they're **allowed only where stated**. With `scene.allow`, the generator adds a sentence that limits them to exact moments (a flash only on the frame a blow lands, marked FLASH). Without it, they're forbidden. Our early white-outs came from unscoped flashes.
 
 ## Known failures and fixes
-- Characters static or tiny: no physical verbs, too many wide shots. Give each one an action and keep them large in frame.
-- Style drifts glossy, gritty or Western-realistic: banned words, gritty light or setting words ("grim", "overcast", "weathered"), or characters without references. Use the preset's style line, a bright light line, and describe extras in the same simple anime style.
-- A creature grows wings or flies: "leaps" or "hangs in midair". Use "rears up" and state "NO wings, never flies".
-- Black blob characters: silhouette or darkness words. Remove them.
-- White-out frames: an impact flash was asked for. Remove it; flashes go in the edit.
-- Rushed, unreadable or skipped beats: the shot is too short for what it must show, or the beat is too thin. Re-budget and add the step-by-step action.
-- A→B clip holds still then rushes: use start-only, or give it 5 s or more.
-- Characters swap sides: the keyframes disagree. Fix the keyframe.
-- Colors drift: clip too long; keep it at 8 s or less and name colors.
-- Safety-filter flag: reword contact as its result on clothes, props and the place.
-- Kling adds its own cut inside a clip: often usable; check that screen sides survive.
+- **The sheet stays on screen:** the 3-second handle; stronger sheet wording.
+- **Parts squeezed or stretched:** fixed part lengths in the clock and "never shortened" in each part; leave enough duration for the handle.
+- **Sparks become fireballs:** the impacts block ("a few small sparks; never an explosion").
+- **Faces drift younger or generic:** face panels, age in the faces block, storyboards excluded from design.
+- **Blocks with no weight:** force rules plus a reaction that moves someone.
+- **Characters appear too early:** name unused panels in the input map; say exactly when entrances happen.
+- **A wound disappears in the next take:** wounds are carried forward automatically from each part's `wounds`.
+- **Style drifts:** the detailed style description, the colour list, the style anchor in storyboard frames.

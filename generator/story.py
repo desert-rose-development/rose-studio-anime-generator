@@ -229,7 +229,8 @@ def episode_md(d, rep):
 
 
 def scene_stub(d, s, season):
-    """A scene spec prefilled from the episode (and the season's visual character data)."""
+    """A take-based scene spec prefilled from the episode and the season's character data."""
+    import tuning
     tpl = yaml.safe_load((ROOT / "schemas" / "scene-template.yaml").read_text())
     ep = d["episode"]
     sc = tpl["scene"]
@@ -237,26 +238,33 @@ def scene_stub(d, s, season):
                "goal": s.get("goal", ""), "conflict": s.get("conflict", ""), "turn": s.get("turn", ""),
                "outcome": s.get("outcome", ""), "hook": s.get("hook", ""),
                "value_shift": {k: v for k, v in (s.get("value_shift") or {}).items() if k in ("from", "to")}})
-    import tuning
     proj = tuning.project_defaults(Path(d.get("_path", ".")) / "x")
     for k in ("presets", "format", "keyframe_tool", "editor", "style_anchor"):
         src = ep.get(k) or (season or {}).get("season", {}).get(k) or proj.get(k)
         if src:
             sc[k] = src
-    chars = {}
+    if s.get("place"):
+        sc["place"] = s["place"]
     sch = (season or {}).get("characters", {})
+    chars, panels = {}, []
     for k in s.get("characters", []):
         c = sch.get(k, {})
-        chars[k] = {f: c[f] for f in ("name", "short", "look", "refs", "element_id") if c.get(f)} or {"name": k}
-        if c.get("acting"):
+        chars[k] = {f: c[f] for f in ("name", "age", "short", "look", "colors", "face", "physicality", "who", "voice", "silent")
+                    if c.get(f)} or {"name": k}
+        if not chars[k].get("who") and isinstance(c.get("acting"), dict):
             chars[k]["acting"] = c["acting"]
+        for r in c.get("refs", [])[:1]:
+            panels.append({"kind": "character", "char": k, "image": r})
+        if c.get("face_ref"):
+            panels.append({"kind": "face", "char": k, "image": c["face_ref"]})
     tpl["characters"] = chars or tpl["characters"]
+    if panels:
+        tpl["sheet"]["panels"] = panels + [p for p in tpl["sheet"]["panels"] if p.get("kind") == "storyboard"]
     if s.get("place") and season and s["place"] in season.get("places", {}):
         tpl["places"] = {s["place"]: season["places"][s["place"]]}
-    tpl["shots"][0]["register"] = s.get("register", "action")
-    if s.get("place"):
-        tpl["shots"][0]["place"] = s["place"]
-    tpl["shots"][0]["in_frame"] = list(s.get("characters", []))
+    part = tpl["takes"][0]["parts"][0]
+    part["register"] = s.get("register", "action")
+    part["in_frame"] = list(s.get("characters", []))
     return tpl
 
 

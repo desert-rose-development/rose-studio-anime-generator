@@ -31,6 +31,9 @@ quiet:
     two-tone cel shading, atmospheric haze and depth of field, gentle layered light, reminiscent of Demon Slayer.
   kling_flow: 'Smooth and atmospheric: the camera glides slowly through deep spaces; mist, snow or petals drift;
     small, sincere gestures.'
+  style_detail: 'LINE: crisp outlines, two-tone shading. BACKGROUNDS: richly detailed painted Japanese settings
+    with layered depth, soft haze and drifting mist, snow or petals. LIGHT: warm gentle light or cool moonlight.
+    FEEL: smooth, gliding camera; sincere small gestures.'
 action:
   devices:
   - id: sweeping-camera
@@ -65,3 +68,9 @@ action:
   kling_flow: The camera sweeps around and alongside the fighters through the 3D space; a near-still breath before
     each decisive strike, then explosive speed; elemental effects trail every sword stroke; strong camera shake
     on impacts.
+  style_detail: 'LINE: crisp dark outlines, two-tone cel shading with deep blacks and sharp highlights on blades.
+    BACKGROUNDS: detailed painted environments with deep layered space the camera sweeps through. LIGHT: strong
+    contrast, effects glowing like real light sources, rim light on figures at night. EFFECTS: elemental techniques
+    drawn in ukiyo-e woodblock style: curling Hokusai-like waves, stylized flames and lightning with bold outlines
+    and painted texture; embers, haze and depth of field around the action. FEEL: a near-still breath before each
+    strike, then explosive speed.'

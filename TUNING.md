@@ -6,15 +6,17 @@ Every number the generator uses can be tuned without touching the generator: bea
 1. **Generator defaults:** `rules/rules.yaml` and `rules/story.yaml`.
 2. **Project:** `tuning:` in your project's `anime-project.yaml`. Applies to every spec in the project repo.
 3. **Spec:** a `tuning:` block at the top of a season, episode or scene spec.
-4. **Shot:** `tuning:` on one shot: `beat_minimums`, `tail`, `sheet_handle`. A shot's `tail:` field also works.
+4. **Take or part:** `tuning:` on a take (`sheet_handle`, `tail`) or on a part (`beat_minimums`).
 
-Any key in `rules/rules.yaml` can be overridden; story rules go under `story:`.
+Any key in `rules/rules.yaml` can be overridden; story rules go under `story:`. To change the wording of a prompt block (force, physicality, camera...), override it in a preset's `blocks:` or a scene's `blocks:`, or edit `rules/blocks.yaml`.
 
 ```yaml
 tuning:
   beat_minimums: {exchange: 2.5, forming: 3.5}
   tail: 0.75
-  sheet_handle: 1.0
+  sheet_handle: 3.0
+  exaggeration_default: strong
+  allow_default: [smears]
   prompt: {warn_chars: 2000}
   rhythm: {first_hit_by: 6}
   keyframe: {fresh_budget: 3}
@@ -29,8 +31,8 @@ See what's in effect: `animegen.py tuning <spec>` (also printed in every plan.md
 ## Learning from results
 After reviewing a clip, log how it came out:
 ```
-animegen.py log spec.yaml --shot 3 --beat 2 --verdict rushed --issue rushed --note "the block happened too fast"
-animegen.py log spec.yaml --shot 1 --verdict ok --clip clips/shot-01.mp4
+animegen.py log spec.yaml --take 1 --part 3 --shot 2 --verdict rushed --issue rushed --note "the block happened too fast"
+animegen.py log spec.yaml --take 1 --verdict ok --clip clips/take-01.mp4
 ```
 Verdicts: `rushed`, `ok`, `slow`, `failed`. Issues: rushed, skipped, static, style-drift, faces-morph, white-streaks, black-blobs, sides-flipped, sheet-shown, extra-limbs, wrong-character.
 

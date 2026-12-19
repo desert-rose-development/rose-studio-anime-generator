@@ -1,4 +1,7 @@
-# Keyframes
+# Storyboard frames (keyframes)
+
+**In the take method, keyframes become storyboard panels on the numbered sheet.** They set a part's framing, positions, place and light; faces and designs always come from the character and face panels. Everything below still applies to making them: static positioning shots, made cheaply and consistently, at most three characters with one dominant. A storyboard panel's `make:` block in the scene spec produces its Flow prompt automatically (out/storyboard_frames.md). Plain start frames (chaining a clip's last frame, crops) are still useful for one-off shots outside takes.
+
 
 ## Where to make keyframes (the person generates; never generate for them)
 - **Google Flow (default).** Image generation in Flow (Nano Banana) is free, so keyframes are made there and only the video uses Kling credits. Flow has no connector; the person runs it in the browser. For each keyframe, list the exact Flow ingredients to add (character images, face close-ups, the place plate, the style anchor), give the prompt, and suggest fixing small problems with Flow's lasso editor instead of regenerating. Characters without reference images get a design image in Flow first (e.g. a lineup of the enemies), named so it can be added as an ingredient later.

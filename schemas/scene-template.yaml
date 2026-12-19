@@ -1,62 +1,85 @@
-# Scene spec. Claude fills this in from the interview; `animegen build` turns it into prompts.
-# Field reference: schemas/spec-format.md. Run `python3 generator/animegen.py presets` for device ids.
-
+# Scene spec (take-based). Claude fills this in; `animegen build` writes the plan, a numbered sheet per take,
+# storyboard frame prompts and one long prompt per take. Field reference: schemas/spec-format.md.
 scene:
   id: SCENE_ID
   title: ""
-  logline: ""                      # one sentence: what happens and why it matters
+  logline: ""
+  goal: ""
+  conflict: ""
+  hook: ""                         # what grabs the viewer in the first second
+  turn: ""
+  climax: ""
+  outcome: ""
+  value_shift: {from: "", to: ""}
   format: {aspect: "16:9", device: desktop, resolution: 480p}   # 9:16 for phone
   presets: {look: frieren, quiet: frieren, action: frieren, effects: frieren}
-  effects_note: ""                 # only if effects come from another preset: describe them in the look's rendering
-  keyframe_tool: flow              # flow (free) or kling (credits)
-  editor: capcut
-  style_anchor: ""                 # path to the approved image that defines the look
-  sides: {left: "", right: ""}     # fixed for the whole scene
+  mode: kling-4.5-preview
+  sides: {left: "", right: ""}
+  place: place_id                  # default place for every part
+  style_anchor: ""                 # an approved frame: first ingredient of every storyboard frame
+  allow: [smears]                  # smears, speed_lines, flash_frames, silhouettes: limited to exact moments
+  exaggeration: strong             # subtle, strong, extreme
+  fight_rules: []                  # extra numbered fight rules for this scene
+  props: []                        # counts that must hold: "exactly one dagger"
+  extra_rules: []                  # [{title: SCALE, text: "..."}]
 
 places:
   place_id:
-    line: ""                       # the location in one sentence, with colors; pasted word for word
-    light: ""                      # direction, quality, color, sky; pasted word for word
+    line: ""                       # the place in one sentence, with colours
+    light: ""                      # direction, quality, colour, sky
+    colors: ""                     # plain colour list for ONE HAND, ONE LINE
 
 characters:
   char_id:
     name: ""
-    short: ""                      # name (3-5 visual identifiers with colors): used in Kling prompts
-    look: ""                       # full visual description with colors: used in keyframe prompts
-    refs: []                       # reference images to add as ingredients
-    element_id: ""                 # Kling Element, for Omni-Ref
-    acting: {posture: "", moves: "", effort: "", emotion: "", never: "", arc: ""}
+    age: ""                        # locks the face's age: "a young woman of about twenty"
+    short: ""
+    look: ""                       # full visual description, for storyboard frames
+    colors: ""                     # plain colour list
+    face: ""                       # the face in words, matched to the face panel
+    physicality: ""                # mass, build, how they move, land and get thrown
+    who: ""                        # acting: posture, how they move, how they show effort and feeling, what they never do
+    voice: ""                      # voice profile, if they speak
+    silent: ""                     # or how they sound without words
 
-shots:
+sheet:
+  panels:                          # numbered per take in this order; storyboard and place panels go large on top
+    - {kind: character, char: char_id, image: "", crop: []}
+    - {kind: face, char: char_id, image: ""}
+    - kind: storyboard             # a frame that sets framing, positions, place and light (never faces)
+      key: sb-opening
+      image: assets/sb-opening.png
+      make:                        # if the image doesn't exist yet: the Flow prompt is written for you
+        register: action
+        framing: ""
+        in_frame: []
+        staging: ""
+        pose: {}                   # static: a calm instant before the action
+        layers: ""
+
+takes:
   - id: 1
     title: ""
-    job: establish                 # establish reveal action reaction insert pause pillow payoff bridge
-    purpose: ""                    # "This shot exists to show ..."
-    register: action               # quiet or action
-    devices: []                    # 2+ signature device ids from the register's direction preset
-    place: place_id
-    mode: kling-4.5-preview        # kling-4.5-preview kling-omni-ref kling-4.0-keyframes kling-motion-control other
-    size: wide                     # extreme-wide wide full medium medium-close close extreme-close insert
-    angle: eye-level               # eye-level low worms-eye high overhead dutch ots pov profile
-    in_frame: []                   # everyone visible in the first frame
-    enters: []                     # characters who arrive during the shot (needs intro-sheet in 4.5)
-    start:
-      method: fresh                # chain crop insert edit intro-sheet fresh sheet none
-    keyframe:                      # static positioning only: nobody mid-action
-      framing: ""
-      dominant: ""
-      staging: ""
-      pose: {}                     # char_id: line of action, weight, intent, eyeline
-      layers: ""                   # foreground / midground / background
-    scene: ""                      # SCENE line: what this moment is in the story
-    first_frame: ""
-    optics: ""
-    beats:
-      - {dur: 2, type: simple, action: "", camera: "The camera ..."}
-      # hits: {dur: 2.5, type: exchange, anticipation: "", impact: "", reaction: "", follow_through: "", camera: ""}
-    acting: {}                     # char_id: posture, weight, intent and reaction through the shot
-    physics: ""
-    lighting_effects: ""           # light thrown by effects in this shot
-    audio: ""
-    end_state: ""                  # the next shot starts exactly here
-    cut_to_next: {reason: cause-effect, why: ""}
+    parts:                         # hard cuts between parts; shots that must match go in one take
+      - id: 1
+        title: ""
+        job: action                # establish reveal action reaction insert pause pillow payoff bridge
+        purpose: ""
+        register: action           # quiet or action
+        devices: []                # 2+ signature device ids (animegen.py presets)
+        context: ""
+        in_frame: []
+        enters: []
+        holding: {}                # char_id: what they carry
+        wounds: {}                 # char_id: damage gained in this part (carried forward automatically)
+        positions: ""
+        first_frame: {storyboard: sb-opening, text: "", meaning: ""}
+        shots:
+          - {dur: 2, type: simple, label: "", framing: "", action: "", camera: ""}
+          # hits: {dur: 2.5, type: exchange, framing: "", anticipation: "", impact: "", reaction: "", follow_through: "", camera: ""}
+          # voice: {who: char_id, how: "quiet, flat", line: "..."}
+        lighting: ""
+        sound: []
+        rules: []                  # musts and nevers for this part
+        end_state: ""
+        cut_to_next: {reason: cause-effect, why: ""}

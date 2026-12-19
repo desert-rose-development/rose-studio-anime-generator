@@ -1,6 +1,6 @@
 # anime-generator
 
-A generator for AI anime: plan a **season**, break it into **episodes**, break those into **scenes**, and build consistent keyframe and Kling prompts for every shot. Specs are YAML; a linter enforces everything learned so far (banned words, timing, weight on hits, static keyframes, screen sides, story structure), so quality doesn't depend on remembering the rules.
+A generator for AI anime: plan a **season**, break it into **episodes**, break those into **scenes**, and build each scene as long Kling 4.5 takes from numbered reference sheets (see reference/kling-prompts.md). Specs are YAML; a linter enforces everything learned so far (banned words, timing, weight on hits, static keyframes, screen sides, story structure), so quality doesn't depend on remembering the rules.
 
 It drafts only: keyframes are made in Google Flow (free) or Kling image, and video in Kling, by you.
 
@@ -9,14 +9,13 @@ It drafts only: keyframes are made in Google Flow (free) or Kling image, and vid
 |---|---|---|---|
 | **Season** | Characters and the overarching plot: wants, needs, flaws, arcs, theme, plot points, setups and payoffs | `season.yaml` | `season.md`, the season bible |
 | **Episode** | Plot structure: cold open, A and B plots, three acts or kishōtenketsu, value shifts, ending hook | `episode.yaml` | `episode.md` plus scene spec stubs |
-| **Scene** | Shot structure and engagement: hook, turn, escalation, staging, acting, continuity | `spec.yaml` | `plan.md` plus per-shot keyframe instructions, Kling prompts and settings |
+| **Scene** | Takes, parts and shots: hook, turn, staging, acting, force and physicality, continuity | `spec.yaml` | `plan.md`, a numbered sheet and long prompt per take, storyboard frame prompts |
 
 ## Quick start
 ```
 pip install pyyaml pillow        # and ffmpeg for video commands
 python3 -I generator/animegen.py build examples/bog-and-tilly/season.yaml
 python3 -I generator/animegen.py build examples/bog-and-tilly/episodes/ep01/episode.yaml --stubs
-python3 -I generator/animegen.py build examples/bog-and-tilly/episodes/ep01/plateau-ambush/spec.yaml
 python3 -I tests/test_lint.py
 ```
 

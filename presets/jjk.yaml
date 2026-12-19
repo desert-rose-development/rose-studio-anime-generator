@@ -30,6 +30,10 @@ quiet:
     framing and strong directional light, rich muted colors, reminiscent of Jujutsu Kaisen.
   kling_flow: 'Still, tense and cinematic: slow camera moves, deliberate small gestures, sharp changes of expression,
     silence before something breaks.'
+  style_detail: 'LINE: clean bold black outlines. COLOUR: flat cel fills with hard shadows, rich but slightly muted
+    urban colours. FACES: expressive, loose and casual until tension enters. BACKGROUNDS: cinematic off-centre compositions,
+    deep focus, foreground objects framing the shot. LIGHT: strong directional light and hard shadows. FEEL: tense
+    stillness before violence.'
 action:
   devices:
   - id: traveling-camera
@@ -57,3 +61,12 @@ action:
     with dark edges and bright cores and throws colored light on everything near it.
   kling_flow: Fluid, fast hand-to-hand choreography with weight on every blow; the camera travels with the fighters,
     following each strike in one unbroken move, and keeps them large in the frame.
+  style_detail: 'LINE: clean, bold black contour lines with confident weight changes, thicker on the outer edge
+    of a figure; sharp angular detail in hands and folds. COLOUR AND SHADING: flat cel fills with one hard, dark
+    shadow tone; rich, saturated colour with deep contrast and dramatic colour grading per scene. FACES: intensely
+    expressive under strain: gritted teeth, wide eyes, fierce grins that snap back; strong foreshortening in fists
+    and feet driven at the lens. BACKGROUNDS: detailed, cinematic urban or natural spaces with strong perspective.
+    LIGHT: hard directional light, deep shadows across faces, backlit windows and street lamps. EFFECTS: cursed
+    energy as thick flowing aura with dark edges and bright cores (blue, red, violet), crackling over fists; impacts
+    crater concrete and throw chunks of debris. FEEL: brutal martial-arts weight; the camera travels with every
+    strike.'

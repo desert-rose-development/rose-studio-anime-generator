@@ -1,29 +1,36 @@
 ---
 name: anime-scene
-description: Plan one anime scene for AI video (Kling, keyframes from Flow) with the anime-generator repo: interview, write a scene spec, lint it and build the keyframe and Kling prompts. Drafts only, never generates.
+description: Plan one anime scene for Kling 4.5 as long takes from a numbered reference sheet, with the anime-generator repo: interview, write the scene spec, lint it and build the sheet, storyboard frames and take prompts. Drafts only, never generates.
 ---
 
-# Anime scene generator
+# Anime scene generator (long takes)
 
-The repo does the consistent part: templates assemble prompts, and the linter enforces the rules. Your job is the creative part: the interview, the story, the staging, the acting, and writing it all into a spec.
+The repo does the consistent part: it assembles the sheet and long take prompts from rule blocks, and the linter enforces what we've learned. Your job is the creative part: the interview, the story, the staging, the acting, the physicality, and writing it all into the spec.
 
-`$ROOT` below is the repo root (`${CLAUDE_PLUGIN_ROOT}` when installed as a plugin).
+`$ROOT` is the repo root (`${CLAUDE_PLUGIN_ROOT}` when installed as a plugin).
 
 ## Hard rule
 Never submit image or video generation jobs. Read-only Kling calls (who_am_i, element_list, element_get, skill_catalog, query_membership_and_credits) are fine. The person generates everything.
 
+## Read first
+`$ROOT/reference/kling-prompts.md` (the take method), `$ROOT/fundamentals/README.md` and `scene-engagement.md`, plus the craft files a scene needs (staging, acting, fight-choreography, animation-principles). Run `python3 -I $ROOT/generator/animegen.py presets` for preset and device ids.
+
 ## Steps
-1. **Read first:** `$ROOT/fundamentals/README.md`, `scene-engagement.md`, and the craft files a shot needs (framing, staging, acting, fight-choreography). Run `python3 -I $ROOT/generator/animegen.py presets` for preset and device ids.
-2. **Find the project:** specs live in the person's project repo (with `anime-project.yaml` holding defaults and tuning). If there's none, offer `animegen.py new project <name>`. Check the settings in effect with `animegen.py tuning <spec>`.
-3. **If the scene comes from an episode**, start from its stub (made by `build episode.yaml --stubs`); the goal, conflict, turn, outcome, hook and value shift are already set. Otherwise start one: `animegen.py new scene <id> --dir <folder>`.
-4. **Interview** (skip what the stub or the person already answered), in rounds, with AskUserQuestion where it helps:
-   - Presets (multi-select, then roles: one look; quiet, action and effects direction).
-   - Story: what happens, goal, conflict, the turn, the outcome, the hook in the first 1-3 seconds, the ending image.
-   - Characters: references, acting profiles (posture, moves, effort, emotion, never, arc in this scene). Enemies without references get a design image first.
-   - Format and tools: phone (9:16) or desktop (16:9); Kling mode; Flow or Kling for keyframes; editor; saved Elements.
-5. **Write the spec.** Every shot gets a job and a purpose sentence, a register with 2+ signature devices, size and angle (change hard across cuts), who is in frame, the cheapest consistent start method (chain, crop, insert, edit, intro-sheet; fresh only for a new angle or place, 2-4 per scene), a static keyframe, beats with types and durations, the four parts of weight on every hit, acting per character, an end state and a cut reason. Quote any text that contains commas inside `{...}`.
-6. **Lint until clean:** `python3 -I $ROOT/generator/animegen.py lint <spec.yaml>`. Fix errors in the spec, never by editing the outputs. Treat warnings as questions: fix them or say why not.
-7. **Build:** `animegen.py build <spec.yaml>`. It writes `out/plan.md` and, per shot, `start_frame.md` (Flow ingredients and prompt, or the chain/crop/sheet command), `kling_prompt.txt` and `settings.txt`.
-8. **Deliver:** send plan.md, then walk the person through the first keyframe. Make sheets and extract frames for them with the image commands (`intro-sheet`, `sheet`, `last-frame --crop`, `contact-sheet`).
-9. **Review loop:** when a clip comes back, make a contact sheet, compare with the beats, and fix the spec (timing, wording, start frame). Log every reviewed clip: `animegen.py log <spec> --shot N [--beat B] --verdict rushed|ok|slow|failed [--issue X] [--note "..."]`. Every few clips, run `animegen.py suggest` and offer the timing changes it proposes (`--apply` writes them to the project's tuning). Fixes that aren't timing go into the project's tuning, a preset or a rule, never only into one prompt.
-10. **Hand off to editing** (the anime-scene-edit skill, if installed) once the shots are approved.
+1. **Find the project:** specs live in the person's project folder (with `anime-project.yaml` for defaults and tuning). If there's none, offer `animegen.py new project <name>`. Check settings with `animegen.py tuning <spec>`.
+2. **Start the spec:** from an episode stub (`build episode.yaml --stubs`), or `animegen.py new scene <id> --dir <folder>`.
+3. **Interview** what isn't settled, in rounds (AskUserQuestion where choices help):
+   - Presets (one look; quiet, action and effects direction), exaggeration (subtle, strong, extreme), allowed effects (smears, speed lines, flash frames).
+   - Story: goal, conflict, hook in the first second, turn, climax, outcome, ending image.
+   - Characters: reference images (full body and a face close-up for every main character), age, colours, face in words, physicality (mass, build, how they move, land and get thrown), who they are in action, voice.
+   - Format: phone (9:16) or desktop (16:9).
+4. **Write the spec:**
+   - **Sheet:** character and face panels for everyone; storyboard panels for the first frames that need exact staging, with `make:` blocks for any not made yet (static, at most three characters).
+   - **Takes:** group parts that must match into one take (up to 45 s including a 3 s sheet handle). Split takes at natural breaks: a new place, a time jump, a total change of angle.
+   - **Parts:** job and purpose, register and 2+ devices, context, who is in frame and who enters, positions, first frame with its meaning, wounds gained.
+   - **Shots:** framing for every shot (size, angle, degrees off the line, which third; never the same twice in a row), durations at or above the minimums, hits with all four parts, and reactions that **move someone**. Go heavy on physical detail: what the ground does, what the cloth does, how far bodies travel.
+   - Quote text containing commas inside `{...}`.
+5. **Lint until clean:** `python3 -I $ROOT/generator/animegen.py lint <spec.yaml>`. Fix the spec, never the outputs. Treat warnings as questions.
+6. **Build:** `animegen.py build <spec.yaml>` writes `out/plan.md`, `out/storyboard_frames.md` (Flow prompts for missing frames), and per take `sheet.png` (or the command to build it once frames exist), `prompt.txt` and `settings.txt`.
+7. **Deliver:** send plan.md, the sheet and the first take's prompt and settings. Make the hardest take first.
+8. **Review loop:** when a take comes back, make a contact sheet (`animegen.py contact-sheet`) and detect cuts (ffmpeg scene detection), check the sheet hold, part timing, faces against the face panels, weight in every hit, screen sides and the look. Log it: `animegen.py log <spec> --take N [--part P --shot S] --verdict rushed|ok|slow|failed [--issue X]`. Fix the spec and rebuild. Recurring problems go into the project's tuning, a preset or `rules/blocks.yaml`, never only into one prompt. Every few takes, run `animegen.py suggest`.
+9. **Hand off to editing** (anime-scene-edit) with the good stretches of each take marked.

@@ -1,6 +1,8 @@
 # anime-generator: instructions for Claude
 
-This repo plans AI anime at three levels: **season** (character-driven story), **episode** (plot structure), **scene** (shot structure and engagement). Claude writes YAML specs; `generator/animegen.py` lints them and builds the prompts.
+This repo plans AI anime at three levels: **season** (character-driven story), **episode** (plot structure), **scene** (takes, parts and shots). Claude writes YAML specs; `generator/animegen.py` lints them and builds the plans, numbered reference sheets and long take prompts.
+
+Scenes use the **long-take method** (reference/kling-prompts.md): each take is one Kling 4.5 generation from a numbered sheet, with hard cuts between its parts and a prompt of up to 32,768 characters assembled from `rules/blocks.yaml`.
 
 ## Never
 - Submit image or video generation jobs. The person generates everything. Read-only Kling calls are fine.
@@ -12,11 +14,11 @@ This repo plans AI anime at three levels: **season** (character-driven story), *
 |---|---|
 | `fundamentals/` | Story and craft: read before planning (index in its README) |
 | `presets/` | Show styles as data: quiet and action registers, signature devices, keyframe and Kling style lines |
-| `rules/` | What the linter enforces: banned words, beat minimums, modes, story structure |
+| `rules/` | What the linter enforces (rules.yaml, story.yaml) and the text blocks every take prompt is built from (blocks.yaml) |
 | `templates/` | Prompt templates the generator fills |
 | `schemas/` | Spec templates and the field reference (spec-format.md) |
 | `reference/` | Tool knowledge: Kling modes, keyframe methods, Kling prompt rules |
-| `generator/` | `animegen.py` (CLI), `story.py` (season and episode), `stitch.py` (edit assembly) |
+| `generator/` | `animegen.py` (CLI), `takes.py` (scenes), `story.py` (season and episode), `tuning.py`, `stitch.py` (edit assembly) |
 | `skills/` | anime-season, anime-episode, anime-scene, anime-scene-edit |
 | `examples/` | A sample season, episode 1, and the Plateau Ambush scene (test fixture; real stories go in project repos) |
 
@@ -26,12 +28,11 @@ python3 -I generator/animegen.py presets
 python3 -I generator/animegen.py new season|episode|scene <id> --dir <folder>
 python3 -I generator/animegen.py lint <spec>
 python3 -I generator/animegen.py build <spec> [--out DIR] [--stubs]
-python3 -I generator/animegen.py intro-sheet OUT --main IMG[@box] --new IMG[@box] ...
-python3 -I generator/animegen.py sheet OUT IMG[@box] ...
+python3 -I generator/animegen.py numbered-sheet OUT (--panel IMG[@box] | --big IMG[@box]) ...
 python3 -I generator/animegen.py last-frame CLIP OUT [--crop]
 python3 -I generator/animegen.py contact-sheet CLIP OUT
 python3 -I generator/animegen.py tuning <spec>
-python3 -I generator/animegen.py log <spec> --shot N [--beat B] --verdict rushed|ok|slow|failed [--issue X]
+python3 -I generator/animegen.py log <spec> --take N [--part P --shot S] --verdict rushed|ok|slow|failed [--issue X]
 python3 -I generator/animegen.py suggest [--apply]
 python3 -I generator/animegen.py new project <name> --dir <folder>
 python3 -I tests/test_lint.py
@@ -41,4 +42,4 @@ python3 -I tests/test_lint.py
 Stories live in their own project repos (made with `animegen.py new project <name>`), each with an `anime-project.yaml` for defaults and tuning. The generator finds it by walking up from the spec. Settings layer defaults < project < spec < shot; see TUNING.md. After every reviewed clip, log the result (`animegen.py log`) and periodically run `animegen.py suggest`.
 
 ## Learning loop
-When a generation fails in a new way, add the fix where it will stick: a banned word or minimum in `rules/rules.yaml`, wording in a preset, a template change, or a linter check with a test in `tests/test_lint.py`. Then rerun the tests.
+When a generation fails in a new way, add the fix where it will stick: a block in `rules/blocks.yaml`, a banned word or minimum in `rules/rules.yaml`, wording or a style description in a preset, or a linter check with a test in `tests/test_lint.py`. Then rerun the tests.

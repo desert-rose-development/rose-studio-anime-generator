@@ -103,7 +103,8 @@ def results_path(spec_path):
     return (pdir / "tuning" / "results.yaml") if pdir else Path(spec_path).parent / "results.yaml"
 
 
-def log_result(spec_path, shot_id, beat, verdict, issues, note, clip):
+def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, clip):
+    """Record how a generated take (or one part or shot of it) came out."""
     spec_path = Path(spec_path).resolve()
     if verdict not in VERDICTS:
         raise SystemExit(f"verdict must be one of {VERDICTS}")
@@ -111,28 +112,32 @@ def log_result(spec_path, shot_id, beat, verdict, issues, note, clip):
     if bad:
         raise SystemExit(f"unknown issues {bad}; known: {', '.join(ISSUES)}")
     spec = yaml.safe_load(spec_path.read_text())
-    shot = next((s for s in spec.get("shots", []) if str(s.get("id")) == str(shot_id)), None)
-    if not shot:
-        raise SystemExit(f"no shot {shot_id} in {spec_path}")
+    take = next((t for i, t in enumerate(spec.get("takes", []), 1) if str(t.get("id", i)) == str(take_id)), None)
+    if not take:
+        raise SystemExit(f"no take {take_id} in {spec_path}")
     entry = {"date": datetime.date.today().isoformat(), "spec": str(spec_path), "scene": spec["scene"].get("id"),
-             "shot": shot["id"], "mode": shot.get("mode"), "preset": (spec["scene"].get("presets") or {}).get("look"),
-             "verdict": verdict}
-    if beat:
-        b = shot["beats"][int(beat) - 1]
-        entry.update(beat=int(beat), type=b.get("type", "simple"), dur=float(b.get("dur", 0)))
+             "take": take.get("id", take_id), "mode": take.get("mode", spec["scene"].get("mode", "kling-4.5-preview")),
+             "preset": (spec["scene"].get("presets") or {}).get("look"), "verdict": verdict}
+    parts = take.get("parts", [])
+    if part_id:
+        part = next((p for i, p in enumerate(parts, 1) if str(p.get("id", i)) == str(part_id)), None)
+        if not part:
+            raise SystemExit(f"no part {part_id} in take {take_id}")
+        entry["part"] = part.get("id", part_id)
+        if shot_idx:
+            s = part["shots"][int(shot_idx) - 1]
+            entry.update(shot=int(shot_idx), type=s.get("type", "simple"), dur=float(s.get("dur", 0)))
+        else:
+            entry["shots"] = [{"type": s.get("type", "simple"), "dur": float(s.get("dur", 0))} for s in part.get("shots", [])]
     else:
-        entry["beats"] = [{"type": b.get("type", "simple"), "dur": float(b.get("dur", 0))} for b in shot.get("beats", [])]
-    if issues:
-        entry["issues"] = issues
-    if note:
-        entry["note"] = note
-    if clip:
-        entry["clip"] = clip
+        entry["shots"] = [{"type": s.get("type", "simple"), "dur": float(s.get("dur", 0))} for p in parts for s in p.get("shots", [])]
+    for k, v in (("issues", issues), ("note", note), ("clip", clip)):
+        if v:
+            entry[k] = v
     path = results_path(spec_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     log = yaml.safe_load(path.read_text()) if path.exists() else []
-    log = (log or []) + [entry]
-    path.write_text(yaml.safe_dump(log, sort_keys=False, allow_unicode=True, width=110))
+    path.write_text(yaml.safe_dump((log or []) + [entry], sort_keys=False, allow_unicode=True, width=110))
     return path, entry
 
 
@@ -142,12 +147,12 @@ def suggest(spec_or_dir, apply=False, min_samples=3):
     pdir, proj = find_project(start if start.is_dir() else start.parent)
     path = (pdir / "tuning" / "results.yaml") if pdir else (start if start.is_dir() else start.parent) / "results.yaml"
     if not path.exists():
-        return "No results logged yet. After reviewing a clip: animegen.py log SPEC --shot N [--beat B] --verdict rushed|ok|slow|failed"
+        return "No results logged yet. After reviewing a take: animegen.py log SPEC --take N [--part P --shot S] --verdict rushed|ok|slow|failed"
     log = yaml.safe_load(path.read_text()) or []
     cur = deep_merge(DEFAULT_RULES, split(proj.get("tuning"))[0])["beat_minimums"]
     by_type = {}
     for e in log:
-        rows = [e] if "type" in e else [dict(b, verdict=e["verdict"]) for b in e.get("beats", [])]
+        rows = [e] if "type" in e else [dict(b, verdict=e["verdict"]) for b in e.get("shots", e.get("beats", []))]
         for r in rows:
             by_type.setdefault(r["type"], []).append(r)
     out, changes = [f"Results: {len(log)} logged generations ({path})", ""], {}

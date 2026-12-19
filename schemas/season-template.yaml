@@ -19,11 +19,17 @@ characters:
     wound: ""                      # where the flaw came from
     arc: {start: "", midpoint: "", end: ""}
     relationships: {}              # other_id: how it changes across the season
-    # visual fields, copied into scene stubs:
+    # visual and acting fields, copied into scene stubs:
+    age: ""                        # locks the face's age
     short: ""
     look: ""
-    refs: []
-    acting: {posture: "", moves: "", effort: "", emotion: "", never: "", arc: ""}
+    colors: ""
+    face: ""
+    physicality: ""
+    who: ""
+    voice: ""
+    refs: []                       # first one becomes the character panel
+    face_ref: ""                   # face close-up panel
 
 places: {}                         # place_id: {line: "", light: ""}, copied into scene stubs
 

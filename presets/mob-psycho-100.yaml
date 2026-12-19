@@ -25,6 +25,8 @@ quiet:
   kling_style: 2D TV anime, simple rough character designs, loose outlines, flat colors, deadpan expressions, old-school
     hand-painted backgrounds, reminiscent of Mob Psycho 100.
   kling_flow: 'Deadpan and still: long blank pauses, tiny reactions, dry comedic timing.'
+  style_detail: 'LINE: loose rough outlines, very simple designs, flat colours. BACKGROUNDS: ordinary suburban places
+    in a slightly old-school painted look. FACES: deadpan and minimal. FEEL: long blank pauses, dry comedy.'
 action:
   devices:
   - id: off-model-bodies
@@ -49,3 +51,7 @@ action:
     shapes at the peak, reminiscent of Mob Psycho 100.
   kling_flow: 'Erupts from stillness into chaos: bodies bend and stretch off-model, invisible force lifts and shatters
     everything, colors shift and the world dissolves into abstract paint as the power peaks.'
+  style_detail: 'LINE: loose, rough dark outlines on very simple designs. COLOUR: flat colours that shift rapidly
+    as emotion rises. BODIES: wildly off-model, fluid and rubbery at the peak. EFFECTS: hand-drawn swirling psychic
+    energy and smoke in rich saturated colour; objects lift and shatter; at the peak the image dissolves into abstract
+    painted ink shapes. FEEL: deadpan stillness erupting into chaos.'
