@@ -237,8 +237,10 @@ def scene_stub(d, s, season):
                "goal": s.get("goal", ""), "conflict": s.get("conflict", ""), "turn": s.get("turn", ""),
                "outcome": s.get("outcome", ""), "hook": s.get("hook", ""),
                "value_shift": {k: v for k, v in (s.get("value_shift") or {}).items() if k in ("from", "to")}})
+    import tuning
+    proj = tuning.project_defaults(Path(d.get("_path", ".")) / "x")
     for k in ("presets", "format", "keyframe_tool", "editor", "style_anchor"):
-        src = ep.get(k) or (season or {}).get("season", {}).get(k)
+        src = ep.get(k) or (season or {}).get("season", {}).get(k) or proj.get(k)
         if src:
             sc[k] = src
     chars = {}
@@ -261,7 +263,8 @@ def scene_stub(d, s, season):
 def build_episode(path, out, stubs):
     path, d = load(path)
     base = path.parent
-    rep = lint_episode(d, base)
+    d["_path"] = str(base)
+    rep = lint_episode({k: v for k, v in d.items() if k != "_path"}, base)
     print(rep.text())
     if rep.errors:
         print(f"\n{len(rep.errors)} error(s): fix the episode before building.")

@@ -18,7 +18,7 @@ This repo plans AI anime at three levels: **season** (character-driven story), *
 | `reference/` | Tool knowledge: Kling modes, keyframe methods, Kling prompt rules |
 | `generator/` | `animegen.py` (CLI), `story.py` (season and episode), `stitch.py` (edit assembly) |
 | `skills/` | anime-season, anime-episode, anime-scene, anime-scene-edit |
-| `examples/` | A sample season, episode 1, and the Plateau Ambush scene |
+| `examples/` | A sample season, episode 1, and the Plateau Ambush scene (test fixture; real stories go in project repos) |
 
 ## Commands
 ```
@@ -30,8 +30,15 @@ python3 -I generator/animegen.py intro-sheet OUT --main IMG[@box] --new IMG[@box
 python3 -I generator/animegen.py sheet OUT IMG[@box] ...
 python3 -I generator/animegen.py last-frame CLIP OUT [--crop]
 python3 -I generator/animegen.py contact-sheet CLIP OUT
+python3 -I generator/animegen.py tuning <spec>
+python3 -I generator/animegen.py log <spec> --shot N [--beat B] --verdict rushed|ok|slow|failed [--issue X]
+python3 -I generator/animegen.py suggest [--apply]
+python3 -I generator/animegen.py new project <name> --dir <folder>
 python3 -I tests/test_lint.py
 ```
+
+## Projects and tuning
+Stories live in their own project repos (made with `animegen.py new project <name>`), each with an `anime-project.yaml` for defaults and tuning. The generator finds it by walking up from the spec. Settings layer defaults < project < spec < shot; see TUNING.md. After every reviewed clip, log the result (`animegen.py log`) and periodically run `animegen.py suggest`.
 
 ## Learning loop
 When a generation fails in a new way, add the fix where it will stick: a banned word or minimum in `rules/rules.yaml`, wording in a preset, a template change, or a linter check with a test in `tests/test_lint.py`. Then rerun the tests.

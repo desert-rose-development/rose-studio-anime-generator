@@ -20,6 +20,15 @@ python3 -I generator/animegen.py build examples/bog-and-tilly/episodes/ep01/plat
 python3 -I tests/test_lint.py
 ```
 
+## Your stories live in their own repo
+```
+python3 -I generator/animegen.py new project my-anime --dir ../my-anime
+```
+A project repo holds seasons, episodes, scenes, character and place art, and `anime-project.yaml` (defaults and tuning). The generator finds it automatically from any spec inside it.
+
+## Tuning
+Timing and other settings are tunable per project, spec or shot, and the results log turns your reviewed clips into suggested timings. See [TUNING.md](TUNING.md).
+
 ## Using it with Claude
 Install it as a plugin (it bundles the skills), or attach the repo to a session; `CLAUDE.md` tells Claude how to work in it. Then ask for a season, an episode or a scene, and Claude interviews you, writes the spec, lints it and builds the prompts.
 

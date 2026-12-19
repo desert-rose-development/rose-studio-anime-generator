@@ -44,4 +44,20 @@ p, ep = story.load(EX / "episodes" / "ep01" / "episode.yaml")
 assert not story.lint_episode(ep, p.parent).errors
 bad = copy.deepcopy(ep); bad["beats"] = [b for b in bad["beats"] if b["part"] != "turn"]
 print(("PASS" if any("turn" in m for _, _, m in story.lint_episode(bad, p.parent).errors) else "FAIL") + " episode without a turn")
+# tuning: a shot can lower its own minimum; the project and spec layers merge in order
+check("shot tuning lowers a minimum", lambda s: (s.shots[4]["beats"][0].update(dur=2.5),
+      s.shots[4].update(tuning={"beat_minimums": {"forming": 2.5}})), "")
+assert a.shot_rule({"tuning": {"tail": 2}}, "tail") == 2
+import tempfile, yaml as Y, shutil, tuning as T
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d)
+    (d / "anime-project.yaml").write_text(Y.safe_dump({"tuning": {"beat_minimums": {"exchange": 3}, "tail": 1}}))
+    (d / "s").mkdir()
+    spec = Y.safe_load((EX / "episodes/ep01/plateau-ambush/spec.yaml").read_text())
+    spec["tuning"] = {"tail": 2}
+    (d / "s/spec.yaml").write_text(Y.safe_dump(spec))
+    eff = T.effective(d / "s/spec.yaml")
+    ok = eff.rules["beat_minimums"]["exchange"] == 3 and eff.rules["tail"] == 2
+    print(("PASS" if ok else "FAIL") + " project and spec tuning layer in order")
+    fails += not ok
 sys.exit(1 if fails else 0)

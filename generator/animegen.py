@@ -12,6 +12,11 @@ Commands:
                                   episode -> episode.md (beat sheet, scenes) and, with --stubs, scene spec stubs
                                   scene   -> plan.md and per-shot keyframe, Kling and settings files
   sheet OUT IMG[@x0,y0,x1,y1]...  reference sheet: panels on a black 16:9 canvas, no labels
+  tuning SPEC                     show the settings in effect for a spec (defaults < project < spec)
+  log SPEC --shot N [--beat B] --verdict rushed|ok|slow|failed [--issue X] [--note TEXT] [--clip PATH]
+                                  record how a generation came out
+  suggest [SPEC_OR_DIR] [--apply] propose timing changes from the results log
+  new project NAME [--dir DIR]    start a project repo (anime-project.yaml, folders, CLAUDE.md)
   intro-sheet OUT --main IMG[@box] --new IMG[@box] [--new ...]
                                   hybrid sheet: the real start frame large on the left, newcomers on the right
   crop-watermark IN OUT           crop Kling's corner badges off a frame
@@ -29,7 +34,28 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "generator"))
-RULES = yaml.safe_load((ROOT / "rules" / "rules.yaml").read_text())
+import tuning
+RULES = tuning.DEFAULT_RULES
+
+
+def shot_rule(shot, key):
+    """A rule value with the shot's own tuning applied on top."""
+    t = (shot.get("tuning") or {})
+    if key == "tail" and "tail" in shot:
+        return shot["tail"]
+    if isinstance(RULES[key], dict):
+        return {**RULES[key], **(t.get(key) or {})}
+    return t.get(key, RULES[key])
+
+
+def configure(spec_path):
+    """Apply project and spec tuning, and project defaults; call before lint or build."""
+    global RULES
+    eff = tuning.effective(spec_path)
+    RULES = eff.rules
+    import story
+    story.STORY = eff.story
+    return eff
 TPL = {p.stem: p.read_text() for p in (ROOT / "templates").glob("*.txt")}
 KLING_CROP = (0.06, 0.0, 0.0, 0.084)  # left, top, right, bottom fractions covering Kling's badges
 
@@ -47,7 +73,7 @@ class Spec:
         self.path = Path(path).resolve()
         self.dir = self.path.parent
         d = yaml.safe_load(self.path.read_text())
-        self.scene = d.get("scene", {})
+        self.scene = {**tuning.project_defaults(self.path), **d.get("scene", {})}
         self.places = d.get("places", {})
         self.chars = d.get("characters", {})
         self.shots = d.get("shots", [])
@@ -81,12 +107,12 @@ def beats_with_times(shot):
 
 def handle(shot):
     m = (shot.get("start") or {}).get("method")
-    return RULES["sheet_handle"] if m in ("sheet", "intro-sheet") else 0.0
+    return shot_rule(shot, "sheet_handle") if m in ("sheet", "intro-sheet") else 0.0
 
 
 def gen_seconds(shot):
     used = sum(float(b.get("dur", 0)) for b in shot.get("beats", []))
-    extra = shot.get("tail", 0.5)
+    extra = shot_rule(shot, "tail")
     return max(3, math.ceil(used + handle(shot) + extra))
 
 
@@ -264,8 +290,9 @@ def lint(spec):
                 r.err(bw, f"type '{bt}' not one of {list(RULES['beat_minimums'])}")
                 continue
             d = float(b.get("dur", 0))
-            if d < RULES["beat_minimums"][bt]:
-                r.err(bw, f"{d:g}s is under the {RULES['beat_minimums'][bt]:g}s minimum for a '{bt}' beat; the model will rush it")
+            mn = shot_rule(s, "beat_minimums")[bt]
+            if d < mn:
+                r.err(bw, f"{d:g}s is under the {mn:g}s minimum for a '{bt}' beat; the model will rush it")
             if bt in RULES["hit_types"]:
                 miss = [f for f in RULES["hit_fields"] if not b.get(f)]
                 if miss:
@@ -320,8 +347,9 @@ def lint(spec):
         elif n > RULES["prompt"]["warn_chars"]:
             r.warn(w, f"Kling prompt is {n} characters; under {RULES['prompt']['warn_chars']} follows best")
         prev = s
-    if first_hit is not None and first_hit > 7:
-        r.warn("rhythm", f"first hit lands at about {first_hit:.1f}s; aim for 7s or less")
+    fh = RULES["rhythm"]["first_hit_by"]
+    if first_hit is not None and first_hit > fh:
+        r.warn("rhythm", f"first hit lands at about {first_hit:.1f}s; aim for {fh:g}s or less")
     for f, why in (("goal", "what someone wants in this scene"), ("conflict", "what's in the way"),
                    ("turn", "the moment the scene changes direction"), ("outcome", "how it ends"),
                    ("hook", "what grabs the viewer in the first 1-3 seconds")):
@@ -343,8 +371,8 @@ def lint(spec):
     if act and not any(s.get("job") == "pause" or s.get("register") == "quiet" for s in spec.shots):
         r.warn("rhythm", "no pause or quiet shot; the stillest shot should come just before the climax")
     fresh = sum(1 for s in spec.shots if (s.get("start") or {}).get("method") == "fresh")
-    if fresh > 4:
-        r.warn("keyframes", f"{fresh} fresh generations; aim for 2-4 and chain, crop or edit the rest")
+    if fresh > RULES["keyframe"]["fresh_budget"]:
+        r.warn("keyframes", f"{fresh} fresh generations; aim for {RULES['keyframe']['fresh_budget']} or fewer and chain, crop or edit the rest")
     return r
 
 
@@ -546,7 +574,10 @@ def plan_md(spec, report):
     L += ["", "## Generation order", "",
           "1. Make the fresh keyframes first and approve them; they become masters and style anchors.",
           "2. Generate each shot in order, since chained shots need the previous clip.",
-          "3. Review every clip with a contact sheet before moving on.", "", "## Checks", "", "```", report.text(), "```", ""]
+          "3. Review every clip with a contact sheet before moving on, then log it: "
+          "`animegen.py log spec.yaml --shot N --beat B --verdict rushed|ok|slow|failed`.", "",
+          "## Tuning in effect", "", "```", tuning.describe(tuning.effective(spec.path)), "```", "",
+          "## Checks", "", "```", report.text(), "```", ""]
     return "\n".join(L)
 
 
@@ -640,12 +671,27 @@ def cmd_contact(clip, out, fps):
 
 
 def cmd_new(kind, sid, d):
+    if kind == "project":
+        return cmd_new_project(sid, d)
     d = Path(d or sid)
     d.mkdir(parents=True, exist_ok=True)
     name = {"scene": "spec.yaml", "episode": "episode.yaml", "season": "season.yaml"}[kind]
     txt = (ROOT / "schemas" / f"{kind}-template.yaml").read_text().replace(f"{kind.upper()}_ID", sid)
     (d / name).write_text(txt)
     print(f"Wrote {d / name}")
+
+
+def cmd_new_project(name, d):
+    d = Path(d or name)
+    if (d / tuning.PROJECT_FILE).exists():
+        sys.exit(f"{d / tuning.PROJECT_FILE} already exists")
+    for sub in ("characters", "places", "seasons", "scenes", "tuning"):
+        (d / sub).mkdir(parents=True, exist_ok=True)
+    txt = (ROOT / "schemas" / "project-template.yaml").read_text().replace("PROJECT_NAME", name)
+    (d / tuning.PROJECT_FILE).write_text(txt)
+    (d / "CLAUDE.md").write_text((ROOT / "schemas" / "project-CLAUDE.md").read_text().replace("PROJECT_NAME", name))
+    (d / ".gitignore").write_text("out/\nclips/\n*.mp4\n")
+    print(f"Wrote project {d}")
 
 
 def spec_kind(path):
@@ -660,7 +706,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("presets")
-    p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene"]); p.add_argument("id"); p.add_argument("--dir")
+    p = sp.add_parser("tuning"); p.add_argument("spec")
+    p = sp.add_parser("log"); p.add_argument("spec"); p.add_argument("--shot", required=True); p.add_argument("--beat")
+    p.add_argument("--verdict", required=True, choices=tuning.VERDICTS); p.add_argument("--issue", action="append", default=[])
+    p.add_argument("--note"); p.add_argument("--clip")
+    p = sp.add_parser("suggest"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--apply", action="store_true")
+    p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene", "project"]); p.add_argument("id"); p.add_argument("--dir")
     p = sp.add_parser("lint"); p.add_argument("spec")
     p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--stubs", action="store_true")
     p = sp.add_parser("sheet"); p.add_argument("out"); p.add_argument("imgs", nargs="+")
@@ -677,7 +728,15 @@ def main():
                 print(f"  {r}: " + ", ".join(d["id"] for d in p[r]["devices"]))
     elif a.cmd == "new":
         cmd_new(a.kind, a.id, a.dir)
+    elif a.cmd == "tuning":
+        print(tuning.describe(configure(a.spec)))
+    elif a.cmd == "log":
+        path, e = tuning.log_result(a.spec, a.shot, a.beat, a.verdict, a.issue, a.note, a.clip)
+        print(f"Logged to {path}: shot {e['shot']}" + (f" beat {e['beat']} ({e['type']}, {e['dur']:g}s)" if "beat" in e else "") + f": {e['verdict']}")
+    elif a.cmd == "suggest":
+        print(tuning.suggest(a.spec, a.apply))
     elif a.cmd == "lint":
+        configure(a.spec)
         k = spec_kind(a.spec)
         if k == "scene":
             r = lint(Spec(a.spec))
@@ -688,6 +747,7 @@ def main():
         print(r.text())
         return 1 if r.errors else 0
     elif a.cmd == "build":
+        configure(a.spec)
         k = spec_kind(a.spec)
         if k == "scene":
             return build(a.spec, a.out)

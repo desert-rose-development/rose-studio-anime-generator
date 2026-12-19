@@ -1,0 +1,24 @@
+# Project settings. The generator finds this file by walking up from any spec in this repo.
+project:
+  name: PROJECT_NAME
+  generator: ../anime-generator     # where the generator repo lives (for people and Claude; not read by code)
+
+# Defaults every season, episode and scene inherits unless it sets its own.
+defaults:
+  presets: {look: frieren, quiet: frieren, action: frieren, effects: frieren}
+  format: {aspect: "16:9", device: desktop, resolution: 480p}
+  keyframe_tool: flow
+  editor: capcut
+  style_anchor: ""
+
+# Override any generator setting from rules/rules.yaml (and rules/story.yaml under story:).
+# Specs can add their own tuning: block, and shots can tune beat_minimums, tail and sheet_handle.
+# `animegen.py suggest --apply` writes timing changes here from your results log.
+tuning: {}
+  # beat_minimums: {exchange: 2.5, forming: 3.5}
+  # tail: 0.5
+  # sheet_handle: 1.0
+  # prompt: {warn_chars: 2200, max_chars: 2500}
+  # rhythm: {first_hit_by: 7}
+  # keyframe: {max_characters: 3, fresh_budget: 4}
+  # story: {episode: {endings: [cliffhanger, revelation, sting, quiet-hook, resolution]}}

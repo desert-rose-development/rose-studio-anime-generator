@@ -22,7 +22,7 @@ characters:
     relationships: {bog: "from being protected by him to fighting beside him"}
     short: Tilly (freckled young woman, copper-orange hair in a topknot, olive-brown cloak, scrolls)
     look: "Tilly: a freckled young woman, copper-orange hair in a topknot, amber eyes, olive-brown hooded cloak over a cream tunic, scrolls at her belt"
-    refs: [../bog-and-tilly/episodes/ep01/plateau-ambush/assets/tilly-full.png]
+    refs: [episodes/ep01/plateau-ambush/assets/tilly-full.png]
     acting: {posture: hunched and guarded, moves: clumsy and hurried, effort: trembling hands, emotion: wide darting eyes, never: attacks first, arc: "nervous until something clicks, then fierce and focused"}
   bog:
     name: Bog

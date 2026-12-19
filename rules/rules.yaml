@@ -1,5 +1,5 @@
-# Rules the generator enforces. Edit these to change behavior; the linter reads this file.
-# Every entry was learned from a failed generation.
+# Generator defaults. Don't edit these for one project: override any key in your project's
+# anime-project.yaml (tuning:), in a spec (tuning:), or in a shot (tuning:). See TUNING.md.
 
 prompt:
   warn_chars: 2200        # Kling follows shorter prompts better; trim beats and acting first
@@ -40,6 +40,7 @@ keyframe_action_verbs: [strikes, striking, swings, swinging, slashes, slashing, 
 
 keyframe:
   max_characters: 3
+  fresh_budget: 4      # fresh generations per scene before the linter warns
 
 # Minimum seconds per beat type (from the time budget).
 beat_minimums:
@@ -52,6 +53,9 @@ beat_minimums:
   insert: 0.5      # a detail insert
   pause: 1.5       # a held beat
 sheet_handle: 1.0  # extra second at the start when the start frame is a reference sheet
+tail: 0.5          # extra seconds at the end of every clip, for trimming
+rhythm:
+  first_hit_by: 7  # seconds into the scene
 
 # Beat types that are hits must describe the four parts of weight.
 hit_types: [exchange, release]
