@@ -249,7 +249,7 @@ def scene_stub(d, s, season):
     chars, panels = {}, []
     for k in s.get("characters", []):
         c = sch.get(k, {})
-        chars[k] = {f: c[f] for f in ("name", "age", "height", "body", "outfit", "short", "look", "colors", "face", "physicality", "who", "voice", "silent", "creature", "main")
+        chars[k] = {f: c[f] for f in ("name", "age", "identity", "height", "body", "outfit", "short", "look", "colors", "face", "physicality", "who", "voice", "silent", "creature", "main")
                     if c.get(f)} or {"name": k}
         if not chars[k].get("who") and isinstance(c.get("acting"), dict):
             chars[k]["acting"] = c["acting"]

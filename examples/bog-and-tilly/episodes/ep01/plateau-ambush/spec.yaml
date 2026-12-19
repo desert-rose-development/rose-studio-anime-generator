@@ -84,6 +84,7 @@ characters:
       material: leather
     body: a squat, round frog body about two heads tall, a wide head with a short neck, short strong arms, short thick springy legs,
       wide webbed feet
+    identity: a squat yellow frog shape two heads tall, a brown hooded scarf with trailing ends, a short dagger
   tilly:
     name: Tilly
     age: a young woman of about twenty, not a child
@@ -108,6 +109,7 @@ characters:
     - garment: scrolls
       moves: paper scrolls that flap, unroll and scatter when dropped
     body: a slight young woman about seven heads tall, narrow shoulders, slim arms, an ordinary unathletic build
+    identity: a messy copper-orange topknot, a long olive-brown hooded cloak, an armful of scrolls
   bald:
     name: the bald mercenary
     main: false
@@ -127,6 +129,7 @@ characters:
     - garment: chain shirt
       material: chain
     body: tall and heavily built, about seven and a half heads tall, broad shoulders, thick arms, a heavy stance
+    identity: a tall bald head, a ragged charcoal cloak, a red-brown chest
   ponytail:
     name: the ponytailed mercenary
     main: false
@@ -142,6 +145,7 @@ characters:
       material: chain
     body: tall, lean and long-limbed
     colors: the ponytailed mercenary's black hair, dark green vest and grey chain
+    identity: a long black ponytail, a dark green vest
   bearded:
     name: the bearded mercenary
     main: false
@@ -157,6 +161,7 @@ characters:
       material: plate
     body: stocky and barrel-chested, thick neck, short powerful limbs
     colors: the bearded mercenary's brown beard, brown leather coat and steel shoulder guard
+    identity: a broad, bearded shape with a steel shoulder guard
 sheet:
   panels:
   - kind: character
@@ -508,6 +513,7 @@ takes:
   - 'part 3: Bog stays between the mercenary and Tilly'
   - Tilly's closing close-up matches panels 7 and 8, freckles visible
   - Bog's dagger stays forearm-length
+  storyboards: false
 - id: 2
   title: The breath
   status: planned

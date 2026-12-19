@@ -78,8 +78,13 @@ composition: >-
 no_dialogue: >-
   DIALOGUE: none. No dialogue, narration, voice-over or words of any kind; cries, gasps and grunts are wordless sounds only.
 
+identity: >-
+  IDENTITY AT EVERY DISTANCE: when faces are small or simplified, each character is still recognisable at once by
+  their silhouette and markers: {markers}. These never change, disappear or swap between characters.
+
 holds: >-
-  HOLDS AND SMALL MOTION, as in TV anime: in held and quiet shots only a few things move (a blink, breath in the
+  HOLDS AND SMALL MOTION, as in TV anime: every held pose is a strong key pose with a clear line of action and a
+  readable silhouette, never a slack in-between that happens to stop. In held and quiet shots only a few things move (a blink, breath in the
   shoulders, hair and cloth in the wind, the mouth while a line is spoken); everything else holds still. Characters
   blink naturally, not in sync. Mouths move only while their line is spoken and close at its end; nobody mouths words
   outside a VOICE line.

@@ -312,6 +312,9 @@ def take_prompt(sc, ti, rules):
     if palette:
         out.append(sc.block("one_hand").format(palette="; ".join(palette)))
     out.append(sc.block("detail"))
+    mk = [f"{sc.name(ck)}: {sc.chars[ck]['identity'].rstrip('.')}" for ck in present if sc.chars[ck].get("identity")]
+    if mk:
+        out.append(sc.block("identity").format(markers="; ".join(mk)))
     out.append(sc.block("acting")[look.get("acting_style", "film")])
     out.append(sc.block("composition"))
     hts = [f"{sc.name(ck)}: {sc.chars[ck]['height'].rstrip('.')}" for ck in present if sc.chars[ck].get("height")]
@@ -639,6 +642,8 @@ def lint(sc, rules):
                     r.warn(f"character {ck}", f"outfit layer '{g['layer']}' should be outer, mid, under or base")
             if c.get("creature") and not c["creature"].get("blood"):
                 r.warn(f"character {ck}", "creature has no 'blood' (ink, ichor, sap, sparks...); say what runs out of it")
+            if not c.get("identity"):
+                r.warn(f"character {ck}", "no 'identity' (silhouette and markers that read at any distance: hair shape, a cloak, a weapon); wide shots lose characters without it")
             if not c.get("body"):
                 r.warn(f"character {ck}", "no 'body' (build, proportions, head-to-body ratio); bodies drift between shots without it")
             if not c.get("outfit"):

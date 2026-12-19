@@ -27,6 +27,7 @@ Craft (every shot):
 | [animation-principles.md](animation-principles.md) | The 12 principles and weight, phrased so a video model can follow them |
 | [fight-choreography.md](fight-choreography.md) | Making many cuts read as one fight |
 | [light-color-value.md](light-color-value.md) | Value structure, motivated light, color scripts, light in the prompt vs in post |
+| [character-design.md](character-design.md) | Shape language, silhouette, identity markers, eyes, colour design, design for animation, strong held poses |
 | [anime-production.md](anime-production.md) | How TV anime is made (model sheets, size line-ups, detail by distance, colour design, holds, compositing) and the rule each became |
 | [manga-visual-language.md](manga-visual-language.md) | Manga and comic devices and how each one translates to anime and to prompts |
 

@@ -157,7 +157,12 @@ def cmd_numbered_sheet(out, items, w=2560, h=1440, vertical=False):
         rows = math.ceil(len(bigs) / cols)
         slot[i] = ((k % cols) * w // cols, (k // cols) * top_h // rows, w // cols, top_h // rows)
     for k, i in enumerate(smalls):
-        cols = min(len(smalls), 4 if vertical else 8)
+        if vertical:
+            cols = min(len(smalls), 4)
+        elif not bigs and len(smalls) > 4:
+            cols = math.ceil(len(smalls) / 2)      # two rows: panels about twice as large
+        else:
+            cols = min(len(smalls), 8)
         rows = math.ceil(len(smalls) / cols)
         bh = h - top_h
         slot[i] = ((k % cols) * w // cols, top_h + (k // cols) * bh // rows, w // cols, bh // rows)

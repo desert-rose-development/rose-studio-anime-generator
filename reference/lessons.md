@@ -55,6 +55,11 @@ What we've learned from takes we actually ran, and where each lesson now lives (
 - **Read the prompt as Kling will.** An audit found close-up face locks firing on characters who were out of frame or seen from behind, magic text in a take with no magic (from the preset's style lines), and acting rules that contradicted each other. *(Close-up locks use the framing and blocking; effects text is stripped when a take has no `fx`; a line says each character's own acting overrides the show's.)*
 - **A style panel beats more style words.** A clean frame from your best take, as `kind: style`, shows the look directly; the words only describe it.
 
+## Manga and character design
+- **Identity markers carry characters through simplification.** In wide shots faces are simplified; what keeps a character recognisable is the silhouette and a few markers (hair shape, a cloak, a weapon). *(Character `identity`; IDENTITY AT EVERY DISTANCE block; fundamentals/character-design.md.)*
+- **Held poses must be strong poses.** A weak pose held is a freeze; a strong one is a statement. *(HOLDS block.)*
+- **Storyboard frames on the sheet are optional.** They lock staging but can leak an off-model version of a character. A take can turn them off (`storyboards: false`); the sheet then lays out larger character and face panels. Test which works better per scene.
+
 ## Process
 - **Change one thing when you can.** When several change at once, we can't tell which mattered. The second generator test changed style text and prompt length together, and faces got worse; the style text was the likely cause.
 - **Log every review** (`animegen.py log`), so tuning learns from real takes.

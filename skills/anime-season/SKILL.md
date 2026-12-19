@@ -8,7 +8,7 @@ description: Plan a character-driven anime season (wants, needs, flaws, arcs, th
 Seasons are **story and character driven**: the plot exists to pressure each character's flaw until they change. `$ROOT` is the repo root (`${CLAUDE_PLUGIN_ROOT}` when installed as a plugin).
 
 ## Steps
-1. **Read** `$ROOT/fundamentals/story-season.md`.
+1. **Read** `$ROOT/fundamentals/story-season.md` and, for new characters, `character-design.md` (shape language, silhouette, identity markers, colour contrast across the cast).
 2. **Start the spec:** `python3 -I $ROOT/generator/animegen.py new season <id> --dir <folder>`.
 3. **Interview, characters first** (AskUserQuestion where choices help):
    - Each main character's want, need, flaw, wound and arc (start, midpoint, end), and arc type (positive, flat, negative). Existing material (a campaign, character sheets) is a source, not a limit.
