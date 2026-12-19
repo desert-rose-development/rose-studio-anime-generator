@@ -18,6 +18,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 BLOCKS = yaml.safe_load((ROOT / "rules" / "blocks.yaml").read_text())
 CAMERA = yaml.safe_load((ROOT / "rules" / "camera.yaml").read_text())
+FX = yaml.safe_load((ROOT / "rules" / "effects.yaml").read_text())
 
 
 def camera_text(sc, cam):
@@ -281,6 +282,8 @@ def take_prompt(sc, ti, rules):
             style = style[: style.index(mark) + len(mark)]
     place = sc.places.get(parts[0].get("place", sc.scene.get("place")) if parts else sc.scene.get("place"), {})
     detail = look[style_reg].get("style_detail", "")
+    if detail:
+        style = f"Reminiscent of {look['reminiscent_of']}."
     if action and "quiet" in regs and look["quiet"].get("style_detail"):
         detail += " IN THE QUIET PARTS: " + look["quiet"]["style_detail"]
     out.append(sc.block("look").format(style=style, detail=detail, grain="" if look.get("film_grain") else ", no film grain",
@@ -322,6 +325,43 @@ def take_prompt(sc, ti, rules):
         out.append(sc.block("exaggeration")[ex])
     if hits:
         out.append(sc.block("impacts"))
+    # damage, cloth, skin, particles, effects
+    dmg = sc.scene.get("damage", rules.get("damage_default", "light"))
+    if action:
+        dm = FX["damage"]["levels"][dmg] + " " + FX["damage"]["persist"]
+        mats = sc.scene.get("damage_materials", [])
+        if mats:
+            dm += " " + "; ".join(FX["damage"]["materials"][m] for m in mats if m in FX["damage"]["materials"]) + "."
+        out.append(dm)
+    garments, mats_used = [], []
+    for ck in present:
+        for g in sc.chars[ck].get("outfit", []):
+            m = g.get("material") or ""
+            garments.append(f"{sc.name(ck)}'s {g['garment']}" + (f" ({m})" if m else f" ({g.get('moves', '')})"))
+            if m in FX["cloth"]["materials"] and m not in mats_used:
+                mats_used.append(m)
+    cl = FX["cloth"]["rule"]
+    if mats_used:
+        cl += " Materials: " + "; ".join(f"{m}: {FX['cloth']['materials'][m]}" for m in mats_used) + "."
+    if garments:
+        cl += " Garments: " + "; ".join(garments) + "."
+    out.append(cl)
+    out.append(FX["cloth"]["hair"])
+    out.append(FX["skin"]["rule"])
+    bodies_ = [f"{sc.name(ck)}: {sc.chars[ck]['body'].rstrip('.')}" for ck in present if sc.chars[ck].get("body")]
+    out.append(FX["body"]["rule"] + (" " + "; ".join(bodies_) + "." if bodies_ else ""))
+    pts = sc.scene.get("particles", [])
+    if pts:
+        out.append("PARTICLES: " + "; ".join(f"{p_}: {FX['particles'][p_]}" for p_ in pts if p_ in FX["particles"]) + ". " + FX["particles"]["variety"])
+    custom = sc.scene.get("effects_custom") or {}
+    used_fx = []
+    for p_ in parts:
+        for k in p_.get("fx", []):
+            if k not in used_fx:
+                used_fx.append(k)
+    if used_fx:
+        out.append("EFFECTS (exactly as described, at the size written in the shot): " + "; ".join(
+            f"{k.upper().replace('-', ' ')}: {custom.get(k) or FX['effects'].get(k, '')}" for k in used_fx) + ".")
     if action:
         out.append(sc.block("epic")[sc.scene.get("intensity", rules.get("intensity_default", "epic"))])
     out.append(sc.block("cuts"))
@@ -343,7 +383,7 @@ def take_prompt(sc, ti, rules):
         for d in p.get("devices", []):
             dev = next((x for x in pre[p.get("register", "action")]["devices"] if x["id"] == d), None)
             if dev and dev["name"] not in [x[0] for x in devs]:
-                devs.append((dev["name"], dev["how"].rstrip(".")))
+                devs.append((dev["name"], re.split(r"[;:]", dev["how"])[0].rstrip(".")))
     for reg in sorted(regs):
         out.append(f"DIRECTION ({reg}): " + sc.preset(reg)[reg]["kling_flow"])
     if devs:
@@ -387,13 +427,9 @@ def take_prompt(sc, ti, rules):
             n = sc.char_panel(ck)
             if n:
                 im.append(f"PANEL {n} is {sc.name(ck)}" + (", who enters during this part" if ck in p.get("enters", []) else ""))
-        for ck in here:
-            for n in sc.face_panels(ck):
-                im.append(f"PANEL {n} is {sc.name(ck)}'s face")
         ff = p.get("first_frame") or {}
         if ff.get("storyboard") and sc.panel_num(ff["storyboard"]):
-            im.append(f"PANEL {sc.panel_num(ff['storyboard'])} is the first frame of this part: take from it only the framing, "
-                      f"positions, place and light; every face and design comes from the character and face panels")
+            im.append(f"PANEL {sc.panel_num(ff['storyboard'])} is the storyboard frame for the first frame of this part")
         pn = sc.place_panel(p.get("place", sc.scene.get("place")))
         if pn:
             im.append(f"PANEL {pn} is the place: take the place only, no figures from it")
@@ -417,6 +453,8 @@ def take_prompt(sc, ti, rules):
         for ck in here:
             before, during = st[(ti, pi)][ck]
             hold = (p.get("holding") or {}).get(ck)
+            if not sc.chars[ck].get("main", True) and before == sc.chars[ck].get("start_state", "unhurt") and not hold and not during:
+                continue
             b = f"{sc.name(ck)}: {before}" + (f", {hold}" if hold else "") + (f"; during this part: {during}" if during else "")
             bodies.append(b)
         L.append("BODIES IN THIS PART: " + "; ".join(bodies) + ".")
@@ -453,7 +491,10 @@ def take_prompt(sc, ti, rules):
             L.append("ORDER OF EVENTS, strict: " + " ".join(f"{i}. {sent(e)}" for i, e in enumerate(p["order_of_events"], 1)))
         light = place.get("light", "")
         pl = sc.places.get(p.get("place", sc.scene.get("place")), {})
-        L.append("LIGHTING: Lock: " + sent("; ".join(x for x in (pl.get("light", light).rstrip("."), p.get("lighting", "").rstrip(".")) if x)))
+        if p.get("lighting") or pl.get("light", light) != light:
+            L.append("LIGHTING: Lock: " + sent("; ".join(x for x in (pl.get("light", light).rstrip("."), p.get("lighting", "").rstrip(".")) if x)))
+        else:
+            L.append("LIGHTING: Lock: as in the LOOK block.")
         if p.get("sound"):
             L.append("SOUND WAVE: " + sent("; ".join(p["sound"])))
         rr = list(p.get("rules", []))
@@ -463,6 +504,17 @@ def take_prompt(sc, ti, rules):
         L.append("IN THIS PART: " + " ".join(sent(cap(x)) for x in rr))
         out.append("\n".join(L))
         t += d
+    dropped = []
+    budget = rules["prompt"].get("budget_chars", rules["prompt"]["max_chars"])
+    for prefix in rules["prompt"].get("drop_order", []):
+        if len("\n\n".join(out)) <= budget:
+            break
+        keep = [b for b in out if not b.startswith(prefix)]
+        if len(keep) < len(out):
+            dropped.append(prefix)
+            out = keep
+    sc.dropped = getattr(sc, "dropped", {})
+    sc.dropped[ti] = dropped
     return "\n\n".join(out) + "\n"
 
 
@@ -516,6 +568,14 @@ def lint(sc, rules):
     for a in allow:
         if a not in rules["restricted"]:
             r.err("scene.allow", f"'{a}' is not one of {list(rules['restricted'])}")
+    if s0.get("damage") and s0["damage"] not in FX["damage"]["levels"]:
+        r.err("scene.damage", f"must be one of {list(FX['damage']['levels'])}")
+    for pk_ in s0.get("particles", []):
+        if pk_ not in FX["particles"]:
+            r.err("scene.particles", f"'{pk_}' not in the particle library: {', '.join(k for k in FX['particles'] if k != 'variety')}")
+    for mk_ in s0.get("damage_materials", []):
+        if mk_ not in FX["damage"]["materials"]:
+            r.err("scene.damage_materials", f"'{mk_}' not one of {list(FX['damage']['materials'])}")
     if s0.get("intensity") and s0["intensity"] not in BLOCKS["epic"]:
         r.err("scene.intensity", f"must be one of {list(BLOCKS['epic'])}")
     if s0.get("exaggeration") and s0["exaggeration"] not in BLOCKS["exaggeration"]:
@@ -527,6 +587,13 @@ def lint(sc, rules):
         if c.get("main", True):
             if not c.get("colors"):
                 r.warn(f"character {ck}", "no 'colors' (the plain colour list that keeps one hand, one line)")
+            if not c.get("body"):
+                r.warn(f"character {ck}", "no 'body' (build, proportions, head-to-body ratio); bodies drift between shots without it")
+            if not c.get("outfit"):
+                r.warn(f"character {ck}", "no 'outfit' (garments and materials); cloth moves generically without it")
+            for g in c.get("outfit", []):
+                if g.get("material") not in FX["cloth"]["materials"] and not g.get("moves"):
+                    r.warn(f"character {ck}", f"outfit material '{g.get('material')}' isn't in the cloth library; add 'moves' to describe it")
             if not c.get("height"):
                 r.warn(f"character {ck}", "no 'height' relative to the others (e.g. 'reaches Tilly's waist'); without a size line-up, scale drifts between shots")
             if not c.get("physicality"):
@@ -603,6 +670,13 @@ def lint(sc, rules):
             if reg not in ("quiet", "action"):
                 r.err(pw, "register must be quiet or action")
                 continue
+            for k in p.get("fx", []):
+                if k not in FX["effects"] and k not in (s0.get("effects_custom") or {}):
+                    r.err(pw, f"effect '{k}' isn't in the effects library or scene.effects_custom")
+            if s0.get("damage", rules.get("damage_default", "light")) == "none":
+                wt = " ".join(str(v) for v in (p.get("wounds") or {}).values()) + " " + " ".join(all_part_text(p))
+                if re.search(r"\bblood|bleed", wt, re.I):
+                    r.err(pw, "blood is written but scene.damage is none")
             pk = p.get("place", s0.get("place"))
             if pk not in sc.places:
                 r.err(pw, f"place '{pk}' not in places")
@@ -710,7 +784,12 @@ def lint(sc, rules):
             elif p.get("shots") and p["shots"][-1].get("type") != "hold":
                 r.warn(pw, "the last shot usually ends on a 'hold' (a face, a figure or a result)")
             prev_part = p
-        n = len(take_prompt(sc, ti, rules))
+        ptxt = take_prompt(sc, ti, rules)
+        for w_ in rules.get("filter_words", []):
+            m = re.search(w_["pattern"], ptxt, re.I)
+            if m:
+                r.warn(tw, f"'{m.group(0)}' may trip Kling's content filter ({w_['why']})")
+        n = len(ptxt)
         if n > rules["prompt"]["max_chars"]:
             r.err(tw, f"prompt is {n} characters; max {rules['prompt']['max_chars']}: split the take")
         elif n > rules["prompt"]["warn_chars"]:
@@ -803,6 +882,7 @@ def plan_md(sc, rep, rules, tuning_text):
             "the look stays on style from first frame to last"]
         L += [f"### Take {take.get('id', ti + 1)}: {take.get('title', '')}", "",
               f"Film {take_film(take):g}s; generate **{take_seconds(take, rules)}s** (sheet handle and tail included).", "",
+              *( [f"Dropped to fit the prompt budget: {', '.join(sc.dropped.get(ti, []))}.", ""] if getattr(sc, "dropped", {}).get(ti) else [] ),
               "What to look at when it comes back:", ""] + [f"- [ ] {w}" for w in watch] + ["",
               "| Part | Job | Purpose | Register / devices | Seconds | Cut to next |", "|---|---|---|---|---|---|"]
         for p in take.get("parts", []):

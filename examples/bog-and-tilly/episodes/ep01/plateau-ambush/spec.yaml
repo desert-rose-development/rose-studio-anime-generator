@@ -43,6 +43,16 @@ scene:
   genre: a grounded high-fantasy adventure with real danger, in the quiet, melancholy register of a modern fantasy anime
   audience: teens and adults; not a comedy and not a children's cartoon
   device: the small one holds the line until the nervous one finds her fire
+  damage: light
+  damage_materials:
+  - cloth
+  - leather
+  - ground
+  particles:
+  - dust
+  - gravel
+  - grass
+  - sparks
 places:
   plateau:
     line: a high mountain plateau in clear daylight with green-gold grass, pale grey boulders, a winding gravel path, a cliff edge on
@@ -65,6 +75,15 @@ characters:
     physicality: small and light but dense, with a low centre of gravity; springy frog legs that coil and explode; he lands in deep
       crouches with his wide webbed feet splayed and gripping; small enough to be thrown far, quick enough to come straight back
     height: 'small: the top of his head reaches Tilly''s waist; about a third of a mercenary''s height'
+    outfit:
+    - garment: hooded scarf
+      material: scarf
+    - garment: cream tunic
+      material: light-cotton
+    - garment: leather belts and satchel
+      material: leather
+    body: a squat, round frog body about two heads tall, a wide head with a short neck, short strong arms, short thick springy legs,
+      wide webbed feet
   tilly:
     name: Tilly
     age: a young woman of about twenty, not a child
@@ -81,6 +100,14 @@ characters:
     physicality: slight and unsteady on her feet; she stumbles, sits down hard and scrambles on hands and heels; when her nerve clicks
       she plants her feet wide and goes perfectly still
     height: an average young woman; the mercenaries stand a head taller than her
+    outfit:
+    - garment: hooded cloak
+      material: cloak
+    - garment: dark skirt
+      material: skirt
+    - garment: scrolls
+      moves: paper scrolls that flap, unroll and scatter when dropped
+    body: a slight young woman about seven heads tall, narrow shoulders, slim arms, an ordinary unathletic build
   bald:
     name: the bald mercenary
     main: false
@@ -92,6 +119,14 @@ characters:
       and swings like a heavy curtain
     silent: grunts and breath only
     height: 'tall: a head and a half taller than Tilly, three times Bog''s height'
+    outfit:
+    - garment: ragged charcoal cloak
+      material: heavy-wool
+    - garment: red-brown armor
+      material: leather
+    - garment: chain shirt
+      material: chain
+    body: tall and heavily built, about seven and a half heads tall, broad shoulders, thick arms, a heavy stance
   ponytail:
     name: the ponytailed mercenary
     main: false
@@ -100,6 +135,12 @@ characters:
     physicality: lean and quick, light on his feet; his ponytail whips with every turn
     silent: never speaks
     height: a head taller than Tilly
+    outfit:
+    - garment: laced vest
+      material: leather
+    - garment: chain sleeves
+      material: chain
+    body: tall, lean and long-limbed
   bearded:
     name: the bearded mercenary
     main: false
@@ -108,6 +149,12 @@ characters:
     physicality: stocky and planted, hard to move; he braces wide
     silent: never speaks
     height: a head taller than Tilly and twice as broad
+    outfit:
+    - garment: leather coat
+      material: leather
+    - garment: shoulder guard
+      material: plate
+    body: stocky and barrel-chested, thick neck, short powerful limbs
 sheet:
   panels:
   - kind: character
@@ -536,6 +583,9 @@ takes:
     cut_to_next:
       reason: contrast
       why: the loudest moment cuts to total stillness
+    fx:
+    - spirit-dragon
+    - magic-circle
   - id: 6
     title: Stillness
     job: pause
@@ -604,6 +654,9 @@ takes:
     cut_to_next:
       reason: reaction
       why: back to the heroes watching the result
+    fx:
+    - flame-breath
+    - shockwave
   - id: 8
     title: Aftermath
     job: payoff

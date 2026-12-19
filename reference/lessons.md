@@ -43,6 +43,10 @@ What we've learned from takes we actually ran, and where each lesson now lives (
 - **Impact frames** are another scoped effect: one two-tone frame exactly on a hit. *(allow: [impact_frames]; shot `impact_frame`.)*
 - **Every take note says what to look at.** *(plan.md now lists a review checklist per take, plus the take's own `watch` items.)*
 
+## Content and the prompt budget
+- **Kling is PG-13 with zero tolerance for nudity and graphic gore,** and some testers see false positives on swimwear or dramatic scenes. Keep damage stylized (scene `damage`: none, light, stylized), keep everyone fully clothed (BODY FORM), and let the checker flag words that often trip the filter.
+- **The prompt budget fills up fast** with five characters and every library on. Above 31,800 characters the generator drops optional blocks in `prompt.drop_order` and says so in plan.md; if too much gets dropped, split the take.
+
 ## Process
 - **Change one thing when you can.** When several change at once, we can't tell which mattered. The second generator test changed style text and prompt length together, and faces got worse; the style text was the likely cause.
 - **Log every review** (`animegen.py log`), so tuning learns from real takes.

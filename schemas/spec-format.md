@@ -70,6 +70,9 @@ A take is one Kling generation. Its parts are hard cuts inside it.
 `mode`, `place`, `style_anchor`, `allow` (smears, speed_lines, flash_frames, silhouettes), `exaggeration` (subtle, strong, extreme), `fight_rules`, `props`, `extra_rules`, `music`, `audio`, `blocks` (override any block in `rules/blocks.yaml`).
 
 ## characters (take fields)
-`age`, `colors`, `face`, `physicality`, `who`, `voice` or `silent`, plus `name`, `short`, `look`.
+`age`, `height`, `body` (build and proportions), `outfit` (list of `{garment, material}` from rules/effects.yaml, or `moves`), `colors`, `face`, `physicality`, `who`, `voice` or `silent`, plus `name`, `short`, `look`.
+
+## libraries (rules/effects.yaml)
+Scene `damage` (none, light, stylized), `damage_materials`, `particles`; a part's `fx` (effects by key) and `scene.effects_custom` for your own effects.
 
 Paths are relative to the spec file.

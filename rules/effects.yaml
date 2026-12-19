@@ -1,0 +1,91 @@
+# Libraries for damage, cloth, skin, particles and effects. A scene picks what it uses; the generator writes the
+# full description into the take prompt. Add entries freely; a scene can also define its own under scene.effects_custom.
+
+damage:
+  levels:
+    none: >-
+      DAMAGE: nobody is visibly hurt: blows land on weapons, armour and the ground; clothes may scuff and tear but
+      skin stays unmarked. No blood.
+    light: >-
+      DAMAGE: hits leave marks that stay: torn and scuffed cloth, dust and dirt on clothes and faces, scrapes and
+      reddened skin, a split lip or a thin cut with a little drawn blood. Faces stay readable and on model.
+    stylized: >-
+      DAMAGE, drawn the way TV anime draws it: torn and slashed cloth, dents in armour, dirt, scrapes and bruises,
+      and blood drawn as flat, clean shapes of dark red with one shadow tone: a thin line from a cut, drops flicked
+      from a blade, a small spatter on the ground. Wounds are suggested, never anatomical; no gore.
+  persist: "Damage never heals or vanishes between shots: every tear, mark and stain stays where it was made."
+  materials:
+    cloth: "cloth tears along the line of the cut, edges fraying and flapping loose"
+    leather: "leather scuffs and splits, the cut edges curling back stiffly"
+    chain: "chain mail bursts a few links that hang and swing"
+    plate: "plate armour dents and scrapes bright metal through the paint or dirt"
+    skin: "skin shows a red scrape, a bruise darkening, or a thin cut, drawn as flat shapes"
+    stone: "stone cracks in branching lines and sheds chips and dust"
+    wood: "wood splinters along the grain into long pale splinters"
+    ground: "the ground furrows, craters and sprays loose earth and stones"
+
+cloth:
+  rule: >-
+    CLOTH: every garment moves by its material: heavy cloth swings slowly and settles late; light cloth flutters fast
+    and keeps moving; stiff things barely move. Cloth always lags behind the body, overshoots and settles; it is pushed
+    by wind and by every turn, jump and blow.
+  materials:
+    heavy-wool: "swings in big slow folds, drags a beat behind the body, settles heavily"
+    light-cotton: "flutters quickly, ripples in small fast waves, never hangs still in wind"
+    silk: "flows in long smooth waves, catching light along its folds"
+    leather: "stiff; creases at the joints and barely swings"
+    chain: "hangs heavy, sways a little and jingles"
+    plate: "rigid; moves only with the body"
+    scarf: "trails and whips behind every fast move, wraps and unwraps in the wind"
+    cloak: "billows behind runs and leaps, wraps around the body on turns, snaps on sudden stops"
+    hood: "slips back or flutters at the edges on fast moves; stays on unless a shot says it falls"
+    skirt: "flares out on turns and jumps and swings back after, layered fabric moving at slightly different speeds; it never rides up to reveal anything"
+    robe: "long hems sweep the ground and swirl around the legs on turns"
+    sash: "the long ends whip and trail behind every move"
+  hair: >-
+    HAIR: hair moves in a few large locks, not strands: it lifts on jumps, whips on turns, streams in wind and
+    settles after the body stops; tied hair (ponytails, topknots) bounces and swings from its tie.
+
+body:
+  rule: >-
+    BODY FORM: every body keeps its build and proportions in every shot (the same head-to-body ratio, shoulder width,
+    limb length and weight); joints bend only the way real joints bend; limbs never stretch, multiply or merge except
+    in a written smear; everyone stays fully clothed in their own outfit at all times.
+
+skin:
+  rule: >-
+    SKIN: skin is drawn flat with one shadow tone, as in the face panels; colour shifts with the light but stays the
+    same skin. Effort shows as flushed cheeks and a little sweat drawn as a few small highlights; dirt, scrapes and
+    bruises are flat shapes that stay once they appear. No shiny, oily or realistic skin texture.
+
+particles:
+  dust: "dust rises in soft rolling clouds from feet, falls and impacts, drifts with the wind and slowly settles"
+  gravel: "gravel and small stones spray in fans from push-offs, skids and impacts, bounce and skitter to a stop"
+  grass: "grass blades and seed heads are torn loose and whirl away; standing grass flattens in rings and springs back"
+  sparks: "a few small sharp sparks jump from metal on metal and die within a few frames"
+  embers: "glowing embers drift upward, flicker and fade"
+  smoke: "smoke curls up in soft layered shapes and drifts with the wind"
+  ash: "flakes of ash drift and turn slowly in the air"
+  snow: "snowflakes fall at different sizes and speeds; feet and bodies kick up powder"
+  rain: "rain falls in thin slanting lines and bursts into small splashes on hard ground"
+  leaves: "leaves tumble and spin on the wind"
+  petals: "petals drift in loose streams, turning over as they fall"
+  water: "water splashes in drawn sheets and droplets that arc and fall"
+  steam: "breath and steam puff out and dissolve quickly"
+  debris: "chunks of debris fly out, tumble with weight and land with small bounces"
+  light-motes: "small motes of light float upward and wink out"
+  variety: "Particles of one kind always differ in size, spacing, speed and direction; never a uniform pattern."
+
+effects:
+  magic-circle: "a magic circle of fine glowing lines and small geometric sigils forms on the ground or in the air, turns slowly and brightens before the spell"
+  beam: "a thin, precise beam of bright light that crosses the frame in an instant and leaves a fading afterglow"
+  barrier: "a translucent barrier of glowing hexagonal panels that ripples where it is struck, cracks in lines and shatters into glittering shards"
+  flame-breath: "a torrent of flame pours from the caster in a widening cone, rolling and curling at its edges, throwing light on everything ahead"
+  spirit-dragon: "a translucent dragon of light coils up from the caster, its body made of flowing flame, its outline bright and its inside glowing"
+  aura: "a glowing outline of energy flows around the body, flickering at the edges and lifting hair and cloth"
+  shockwave: "a ring of force spreads across the ground from the impact, flattening grass and throwing up dust and stones"
+  glyph-sparkles: "small glittering sigils peel away from the spell and fade"
+  elemental-water: "water shaped like a living thing, heavy, splashing and soaking everything it touches"
+  elemental-earth: "stone spikes and slabs tear up out of the ground with cracks and flying rubble"
+  elemental-wind: "wind visible only through what it carries: dust, leaves and cloth thrown in one direction"
+  lightning: "branching lightning snaps across the frame in a single frame-long flash of jagged lines"

@@ -56,6 +56,11 @@ check("hit that doesn't touch the place", lambda d: P(d, 0, 0)["shots"][1].updat
 check("weak cut (same angle, one size apart)", lambda d: P(d, 0, 1)["shots"][1].update(size="wide", angle="three-quarter"), "weak cut")
 check("action shot without a camera move", lambda d: P(d, 0, 2)["shots"][1].pop("camera"), "no camera move", "WARN")
 check("two bodies without blocking", lambda d: P(d, 0, 2)["shots"][1].pop("blocking"), "no blocking", "WARN")
+check("filter word warns", lambda d: P(d, 0, 0)["shots"][0].update(action="a naked blade flashes"), "content filter", "WARN")
+check("unknown particle", lambda d: d["scene"].update(particles=["glitter-bombs"]), "particle library")
+check("unknown effect", lambda d: P(d, 1, 1).update(fx=["mega-laser"]), "effects library")
+check("blood with damage none", lambda d: (d["scene"].update(damage="none"), P(d, 0, 2).update(wounds={"bog": "a cut that bleeds"})), "damage is none")
+check("no body warns", lambda d: d["characters"]["bog"].pop("body"), "no 'body'", "WARN")
 check("impact frame without allow", lambda d: P(d, 0, 0)["shots"][1].update(impact_frame=True), "allow: [impact_frames]")
 check("unknown shot storyboard", lambda d: P(d, 0, 0)["shots"][0].update(storyboard="nope"), "not a sheet panel key")
 check("no audience warns", lambda d: d["scene"].pop("audience"), "no 'audience'", "WARN")
@@ -64,7 +69,7 @@ check("no age warns", lambda d: d["characters"]["tilly"].pop("age"), "no 'age'",
 
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
-for must in ("OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "COMPOSITING", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
+for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
     ok = must in p1
     fails += not ok
@@ -74,6 +79,9 @@ import yaml as _y
 ok = ok and not any("noses" in _y.safe_load(open(f))[r]["style_detail"] for f in (ROOT / "presets").glob("*.yaml") for r in ("quiet", "action"))
 fails += not ok
 print(("PASS" if ok else "FAIL") + " close-ups point at the face panel")
+ok = ("COMPOSITING" in p1) or ("COMPOSITING" in sc.dropped.get(0, []))
+fails += not ok
+print(("PASS" if ok else "FAIL") + " optional blocks are kept or reported as dropped")
 ok = len(p1) <= RULES["prompt"]["max_chars"]
 fails += not ok
 print(("PASS" if ok else "FAIL") + f" take prompt under the limit ({len(p1)} chars)")

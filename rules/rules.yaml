@@ -2,8 +2,10 @@
 # anime-project.yaml (tuning:), in a spec (tuning:), or in a shot (tuning:). See TUNING.md.
 
 prompt:
-  warn_chars: 30000       # Kling 4.5 accepts 32,768; leave room
+  warn_chars: 32000       # Kling 4.5 accepts 32,768
   max_chars: 32768        # Kling 4.5 prompt limit
+  budget_chars: 31800     # above this, optional blocks are dropped in drop_order (listed in plan.md)
+  drop_order: ["SIGNATURE DEVICES", "COMPOSITING", "HAIR", "SKIN", "COMPOSITION", "HOLDS AND SMALL MOTION", "DIRECTION (quiet)"]
   camera_sentence_max_words: 12
   dialogue_max_words: 14
 
@@ -17,6 +19,14 @@ banned_everywhere:
   - {pattern: '\brealistic\b|\bphotoreal', why: 'gives a 3D-rendered look'}
   - {pattern: 'motion multiples|multiple limbs', why: 'creates extra limbs'}
 
+# Words that often trip Kling's content filter (PG-13, zero tolerance for nudity and graphic gore). Warnings only:
+# rephrase toward results on clothes, props and the place, or toward stylized damage.
+filter_words:
+  - {pattern: '\b(nude|naked|topless|undress\w*|cleavage|lingerie|bikini|swimsuit|underwear)\b', why: 'nudity or revealing clothing'}
+  - {pattern: '\b(gore|gory|dismember\w*|disembowel\w*|decapitat\w*|entrails|guts|severed)\b', why: 'graphic gore'}
+  - {pattern: '\b(blood (pours|gushes|sprays)|pool of blood|bloodbath)\b', why: 'heavy blood'}
+  - {pattern: '\b(sexy|seductive|sensual|erotic)\b', why: 'sexual framing'}
+
 # Restricted words: banned in spec text unless the scene allows the category (scene.allow).
 # When allowed, the generator adds a sentence that limits them to the exact moment.
 restricted:
@@ -27,7 +37,8 @@ restricted:
   silhouettes: 'silhouett|\bbacklit\b|in shadow'
 allow_default: [smears]
 exaggeration_default: strong     # subtle, strong or extreme
-intensity_default: epic          # grounded, epic or mythic (the EPIC SCALE block)
+intensity_default: epic
+damage_default: light            # none, light or stylized (rules/effects.yaml)          # grounded, epic or mythic (the EPIC SCALE block)
 # Words that show the place reacting to a hit; a hit without one feels small.
 place_words: [gravel, dust, grass, ground, stone, stones, rock, rocks, debris, earth, dirt, snow, water, floor, wall, air, wind, sand, mud, leaves, splinters, sparks]
 

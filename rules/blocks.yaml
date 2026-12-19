@@ -102,7 +102,7 @@ force:
 
 physicality:
   - "MASS: every body has its own weight and the motion shows it: {masses}."
-  - "THE GROUND ANSWERS: feet grip, push and slide; gravel sprays from every push-off, skid and landing; grass flattens in rings around impacts and big movements; dust rises and drifts after every fall; loose stones skitter away."
+  - "THE GROUND ANSWERS every push-off, skid, landing and fall: feet grip, push and slide, and the ground throws up what the PARTICLES block describes."
   - "THE SURROUNDINGS REACT BEFORE THE BODY: before a big blow lands, the air moves first: grass bends, dust lifts, cloaks press back."
   - "SECONDARY MOTION: cloaks, scarves, hair, satchels, straps and scrolls lag behind the body, swing past it and settle late; nothing on a body is ever stiff."
   - "BREATH AND EFFORT: chests heave after effort; breath shows in the shoulders; muscles and grips visibly tighten before effort."
@@ -115,8 +115,7 @@ epic:
   epic: >-
     EPIC SCALE: every big moment is staged bigger than life. Before it: a beat of stillness and silence, then the
     wind and the ground start to move. At it: the camera goes low and close with a wide lens so anything coming toward
-    it feels huge; the place answers in proportion: dust rolls out in clouds, rings of grass flatten outward, gravel
-    and stones are thrown in long sprays, cloaks and hair thrash. After it: the place stays changed (furrows, scattered
+    it feels huge; the place answers in proportion, bigger than for a small move, and cloaks and hair thrash. After it: the place stays changed (furrows, scattered
     stones, torn ground, settling dust) and the camera pulls back to show how far bodies were thrown. Use landmarks
     (boulders, cliffs, mountains) to show scale. Light catches the dust and debris.
   mythic: >-
