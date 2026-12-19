@@ -270,6 +270,14 @@ def take_prompt(sc, ti, rules):
     if palette:
         out.append(sc.block("one_hand").format(palette="; ".join(palette)))
     out.append(sc.block("detail"))
+    hts = [f"{sc.name(ck)}: {sc.chars[ck]['height'].rstrip('.')}" for ck in present if sc.chars[ck].get("height")]
+    if hts:
+        out.append(sc.block("sizes").format(heights="; ".join(hts)))
+    out.append(sc.block("colour_light").format(light=place.get("light", "the scene light").rstrip(".")))
+    if look.get("compositing"):
+        out.append(sc.block("compositing").format(compositing=look["compositing"]))
+    if "quiet" in regs or any(s.get("voice") or s.get("label") == "HELD" for p in parts for s in p.get("shots", [])):
+        out.append(sc.block("holds"))
     world = sc.scene.get("world") or (place.get("line") and f"{place['line']}.")
     if world:
         pn = [str(n) for n in (sc.place_panel(p.get("place", sc.scene.get("place"))) for p in parts) if n]
@@ -482,6 +490,8 @@ def lint(sc, rules):
         if c.get("main", True):
             if not c.get("colors"):
                 r.warn(f"character {ck}", "no 'colors' (the plain colour list that keeps one hand, one line)")
+            if not c.get("height"):
+                r.warn(f"character {ck}", "no 'height' relative to the others (e.g. 'reaches Tilly's waist'); without a size line-up, scale drifts between shots")
             if not c.get("physicality"):
                 r.warn(f"character {ck}", "no 'physicality' (weight, build, how they move and land); it drives how epic the motion feels")
             if not (c.get("who") or c.get("acting")):

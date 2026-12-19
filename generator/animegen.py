@@ -83,6 +83,7 @@ def build(spec_path, out=None):
         d.mkdir()
         prompt = takes.take_prompt(sc, ti, RULES)
         (d / "prompt.txt").write_text(prompt)
+        fmt = sc.scene.get("format", {})
         args = takes.sheet_args(sc, ti)
         missing = [x for x, _ in args if x == "MISSING" or not Path(x.partition("@")[0]).exists()]
         if missing:
@@ -90,7 +91,7 @@ def build(spec_path, out=None):
                 (f"--big {x}" if big else f"--panel {x}") for x, big in args)
             (d / "sheet_command.txt").write_text("Some panel images aren't made yet (see storyboard_frames.md). When they are, run:\n" + cmd + "\n")
         else:
-            cmd_numbered_sheet(str(d / "sheet.png"), args)
+            cmd_numbered_sheet(str(d / "sheet.png"), args, vertical=fmt.get("aspect") == "9:16")
         fmt = sc.scene.get("format", {})
         (d / "settings.txt").write_text("\n".join([
             f"Mode: {take.get('mode', sc.scene.get('mode', 'kling-4.5-preview'))}",
@@ -133,7 +134,7 @@ def cmd_sheet(out, imgs, w=2560, h=1440):
     print(f"Wrote {out} ({n} panels)")
 
 
-def cmd_numbered_sheet(out, items, w=2560, h=1440):
+def cmd_numbered_sheet(out, items, w=2560, h=1440, vertical=False):
     """Numbered reference sheet. items: [(IMG[@box], big)] in panel order. Big panels (storyboard frames,
     places) go large along the top, the rest along the bottom; numbers follow the list order."""
     from PIL import Image, ImageDraw, ImageFont
@@ -143,16 +144,20 @@ def cmd_numbered_sheet(out, items, w=2560, h=1440):
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", 44)
     except OSError:
         font = ImageFont.load_default()
+    if vertical:
+        w, h = 1440, 2560
+        c = Image.new("RGB", (w, h), (17, 17, 17))
+        d = ImageDraw.Draw(c)
     bigs = [i for i, (_, b) in enumerate(items) if b]
     smalls = [i for i, (_, b) in enumerate(items) if not b]
     top_h = int(h * 0.5) if bigs and smalls else (h if bigs else 0)
     slot = {}
     for k, i in enumerate(bigs):
-        cols = min(len(bigs), 3)
+        cols = 1 if vertical else min(len(bigs), 3)
         rows = math.ceil(len(bigs) / cols)
         slot[i] = ((k % cols) * w // cols, (k // cols) * top_h // rows, w // cols, top_h // rows)
     for k, i in enumerate(smalls):
-        cols = min(len(smalls), 8)
+        cols = min(len(smalls), 4 if vertical else 8)
         rows = math.ceil(len(smalls) / cols)
         bh = h - top_h
         slot[i] = ((k % cols) * w // cols, top_h + (k // cols) * bh // rows, w // cols, bh // rows)

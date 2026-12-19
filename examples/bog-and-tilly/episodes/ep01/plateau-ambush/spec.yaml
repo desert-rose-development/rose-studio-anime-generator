@@ -61,6 +61,7 @@ characters:
     voice: a low, dry, quiet voice, slightly croaky, never raised; English only
     physicality: small and light but dense, with a low centre of gravity; springy frog legs that coil and explode; he lands in deep
       crouches with his wide webbed feet splayed and gripping; small enough to be thrown far, quick enough to come straight back
+    height: 'small: the top of his head reaches Tilly''s waist; about a third of a mercenary''s height'
   tilly:
     name: Tilly
     age: a young woman of about twenty, not a child
@@ -76,6 +77,7 @@ characters:
     silent: she never speaks; her feeling is in her breath, short gasps
     physicality: slight and unsteady on her feet; she stumbles, sits down hard and scrambles on hands and heels; when her nerve clicks
       she plants her feet wide and goes perfectly still
+    height: an average young woman; the mercenaries stand a head taller than her
   bald:
     name: the bald mercenary
     main: false
@@ -86,6 +88,7 @@ characters:
     physicality: tall and heavy; every step lands hard; slow to start, then all his weight goes into the swing; his ragged cloak drags
       and swings like a heavy curtain
     silent: grunts and breath only
+    height: 'tall: a head and a half taller than Tilly, three times Bog''s height'
   ponytail:
     name: the ponytailed mercenary
     main: false
@@ -93,6 +96,7 @@ characters:
     look: 'the ponytailed mercenary: lean, long black ponytail, dark green laced vest, grey chain sleeves, plain steel longsword'
     physicality: lean and quick, light on his feet; his ponytail whips with every turn
     silent: never speaks
+    height: a head taller than Tilly
   bearded:
     name: the bearded mercenary
     main: false
@@ -100,6 +104,7 @@ characters:
     look: 'the bearded mercenary: stocky, brown beard, brown leather coat, steel shoulder guard, plain steel longsword'
     physicality: stocky and planted, hard to move; he braces wide
     silent: never speaks
+    height: a head taller than Tilly and twice as broad
 sheet:
   panels:
   - kind: character
