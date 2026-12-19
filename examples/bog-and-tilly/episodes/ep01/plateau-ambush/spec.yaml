@@ -47,7 +47,7 @@ characters:
     short: Tilly (freckled young woman, copper-orange hair in a messy topknot, olive-brown hooded cloak, scrolls)
     look: "Tilly: a freckled young woman of about twenty, copper-orange hair with a fringe and a messy topknot, warm brown eyes, olive-brown hooded cloak over a dark green collar and dark skirt, brown boots, scrolls"
     colors: Tilly's copper-orange hair, olive-brown cloak and dark green collar
-    face: a soft face with clearly visible freckles across the nose and cheeks, warm brown eyes of normal size with a calm shape, a small nose, a short fringe of copper-orange hair; never large, round, shiny or doll-like eyes, never blush stickers, never younger, cuter or more generic than PANEL 7
+    face: a soft face with freckles across the nose and cheeks drawn as small brown dots, warm brown eyes of normal size with a calm shape, a small nose, a short fringe of copper-orange hair; never large, round, shiny or doll-like eyes, never blush stickers, never younger, cuter or more generic than PANEL 7
     who: a nervous, clumsy young sorcerer, always on foot. She flinches, stumbles, drops things, clutches her scrolls; her eyes go wide and dart. Until her nerve clicks, she never attacks.
     silent: she never speaks; her feeling is in her breath, short gasps
     physicality: slight and unsteady on her feet; she stumbles, sits down hard and scrambles on hands and heels; when her nerve clicks she plants her feet wide and goes perfectly still
@@ -141,7 +141,7 @@ takes:
         in_frame: [bog, tilly, bald]
         enters: [ponytail, bearded]
         positions: Bog crouched centre-left, Tilly behind him further left; the bald mercenary standing on the right; the ponytailed and bearded mercenaries appear behind him on the far right
-        first_frame: {storyboard: sb-standoff, meaning: "the standoff"}
+        first_frame: {storyboard: sb-standoff, text: "low and wide: Bog crouched centre-left with his dagger forward, Tilly sitting on the gravel behind him, the bald mercenary standing on the right with his sword low", meaning: "the standoff"}
         shots:
           - {dur: 2, type: simple, label: HELD, framing: "low and wide as the first frame", action: "Bog stays low, dagger forward; without looking back he lifts two fingers toward Tilly; Tilly scrambles backward two body lengths on the gravel, clutching one scroll", voice: {who: bog, how: "quiet, calm, flat, one word", line: "Back."}}
           - {dur: 2, type: simple, framing: "medium on the right, low", action: "the bald mercenary resets into a two-handed guard; behind him the ponytailed mercenary steps out from behind a grey boulder, sword drawn", camera: "the camera drifts right"}

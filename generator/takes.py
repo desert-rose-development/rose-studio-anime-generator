@@ -62,13 +62,16 @@ class Scene:
         for p in take.get("parts", []):
             chars |= set(p.get("in_frame", []) + p.get("enters", []))
             ff = p.get("first_frame") or {}
-            if ff.get("storyboard"):
+            if ff.get("storyboard") and self.storyboards(take):
                 boards.add(ff["storyboard"])
             boards |= set(p.get("extra_panels", []))
             places.add(p.get("place", self.scene.get("place")))
         self.active = [x for x in self.panels if (x.get("char") in chars) or (x.get("key") in boards)
                        or (x.get("kind") == "place" and x.get("place") in places) or x.get("always")]
         return self.active
+
+    def storyboards(self, take):
+        return take.get("storyboards", self.scene.get("storyboards", True))
 
     @property
     def plist(self):
