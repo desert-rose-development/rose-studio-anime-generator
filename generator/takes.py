@@ -328,7 +328,7 @@ def take_prompt(sc, ti, rules):
     # damage, cloth, skin, particles, effects
     dmg = sc.scene.get("damage", rules.get("damage_default", "light"))
     if action:
-        dm = FX["damage"]["levels"][dmg] + " " + FX["damage"]["persist"]
+        dm = FX["damage"]["levels"].get(dmg, FX["damage"]["levels"]["light"]) + " " + FX["damage"]["persist"]
         mats = sc.scene.get("damage_materials", [])
         if mats:
             dm += " " + "; ".join(FX["damage"]["materials"][m] for m in mats if m in FX["damage"]["materials"]) + "."
@@ -336,10 +336,12 @@ def take_prompt(sc, ti, rules):
         for ck in present:
             cr = sc.chars[ck].get("creature")
             if cr:
-                out.append(FX["damage"]["creature"].format(
+                lvl = cr.get("level", sc.scene.get("creature_damage", "stylized"))
+                blood = cr.get("blood", "dark ichor")
+                out.append(FX["damage"]["creature_levels"].get(lvl, FX["damage"]["creature_levels"]["stylized"]).format(
                     name=sc.name(ck), nature=cr.get("nature", "a creature").rstrip("."),
                     damage=cr.get("damage", "it tears, cracks or splits").rstrip("."),
-                    blood=cr.get("blood", "dark ichor"), material=cr.get("material", "its body")))
+                    blood=blood, blood_cap=cap(blood), material=cr.get("material", "its body")))
     garments, mats_used = [], []
     for ck in present:
         for g in sc.chars[ck].get("outfit", []):
@@ -575,6 +577,12 @@ def lint(sc, rules):
     for a in allow:
         if a not in rules["restricted"]:
             r.err("scene.allow", f"'{a}' is not one of {list(rules['restricted'])}")
+    if s0.get("creature_damage") and s0["creature_damage"] not in FX["damage"]["creature_levels"]:
+        r.err("scene.creature_damage", f"must be one of {list(FX['damage']['creature_levels'])}")
+    for ck_, c_ in sc.chars.items():
+        lv = (c_.get("creature") or {}).get("level")
+        if lv and lv not in FX["damage"]["creature_levels"]:
+            r.err(f"character {ck_}", f"creature level must be one of {list(FX['damage']['creature_levels'])}")
     if s0.get("damage") and s0["damage"] not in FX["damage"]["levels"]:
         r.err("scene.damage", f"must be one of {list(FX['damage']['levels'])}")
     for pk_ in s0.get("particles", []):
@@ -894,11 +902,14 @@ def plan_md(sc, rep, rules, tuning_text):
               *( [f"Dropped to fit the prompt budget: {', '.join(sc.dropped.get(ti, []))}.", ""] if getattr(sc, "dropped", {}).get(ti) else [] ),
               "What to look at when it comes back:", ""] + [f"- [ ] {w}" for w in watch] + ["",
               "| Part | Job | Purpose | Register / devices | Seconds | Cut to next |", "|---|---|---|---|---|---|"]
+        posts = [(p.get("id"), x) for p in take.get("parts", []) for x in p.get("post", [])]
         for p in take.get("parts", []):
             cut = p.get("cut_to_next") or {}
             L.append(f"| {p.get('id')} {p.get('title', '')} | {p.get('job')} | {p.get('purpose', '')} | {p.get('register')}: {', '.join(p.get('devices', []))} | "
                      f"{part_film(p):g} | {cut.get('reason', 'end')}{': ' + cut['why'] if cut.get('why') else ''} |")
         L.append("")
+        if posts:
+            L += ["Added in post (not in the prompt):", ""] + [f"- Part {pid}: {x}" for pid, x in posts] + [""]
     L += ["## Generation order", "", "1. Make any storyboard frames still missing (storyboard_frames.md) and rebuild the sheet.",
           "2. Generate the hardest take first; review its contact sheet before the rest.",
           "3. Log every reviewed take: `animegen.py log spec.yaml --take N [--part P --shot S] --verdict rushed|ok|slow|failed`.", "",

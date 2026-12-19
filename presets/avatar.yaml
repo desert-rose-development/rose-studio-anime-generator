@@ -1,0 +1,80 @@
+id: avatar
+name: 'Avatar: The Last Airbender (Nickelodeon; created by Michael Dante DiMartino and Bryan Konietzko)'
+reminiscent_of: 'Avatar: The Last Airbender'
+tradition: western
+exaggerated: false
+film_grain: false
+acting_style: broad
+identity: 'an American series that blends anime-influenced design and expressive comedy with grounded, real martial
+  arts: every elemental style moves like a real fighting art, so powers have stance, footwork and breath; a bright
+  world drawn from Asian and Indigenous cultures, with each nation in its own colours.'
+compositing: 'clean and bright: soft painted skies, light glow on fire and spirit effects, gentle haze in distant
+  landscapes, little heavy post-processing.'
+quiet:
+  devices:
+  - id: comedic-reactions
+    name: Comedic reactions
+    how: big, expressive anime-style reactions and gags that snap back to the design
+  - id: nation-colours
+    name: Nation colour coding
+    how: each culture and its people dressed and lit in its own colour family (blues, reds, greens, yellows and
+      oranges)
+  - id: travel-wonder
+    name: Travel and wonder
+    how: wide painted vistas of temples, villages and wild landscapes seen on a journey
+  - id: quiet-heart
+    name: Quiet heart-to-hearts
+    how: small, sincere conversations by a fire or under the stars, warm light and soft music
+  - id: meditative-stillness
+    name: Meditative stillness
+    how: breathing, meditation and slow forms, the calm before power
+  keyframe_style: 'Style: a finished frame of a quiet scene in an American animated series influenced by anime,
+    reminiscent of Avatar: The Last Airbender. Clean, bold outlines, flat cel colour with one shadow tone, expressive
+    faces, bright saturated colours coded by culture, softly painted landscapes and architecture inspired by Asian
+    traditions, clear warm light.'
+  kling_style: '2D animation influenced by anime, clean bold outlines, flat cel colour with one shadow tone, expressive
+    faces, bright saturated colours, softly painted Asian-inspired landscapes and architecture, clear warm light,
+    reminiscent of Avatar: The Last Airbender.'
+  kling_flow: 'Warm and lively: expressive reactions and gentle comedy, small sincere moments, the camera calm and
+    clear.'
+  style_detail: 'LINE: clean, bold, even outlines; simple, appealing shapes. FACES: every face is drawn exactly
+    as that character''s own face panel; the style never redraws a face. ACTING IN FACES: big expressive reactions
+    in comedy, sincere small changes in quiet moments. COLOUR AND SHADING: flat cel colour with one shadow tone;
+    bright saturated palettes coded by culture. BACKGROUNDS: softly painted landscapes, temples and villages with
+    Asian-inspired architecture. LIGHT: clear daylight, warm firelight, cool moonlight.'
+action:
+  devices:
+  - id: martial-forms
+    name: Real martial arts forms
+    how: every power is thrown from a real fighting stance with footwork, breath and full-body form, so the element
+      follows the body
+  - id: element-styles
+    name: One style per element
+    how: flowing circular tai chi for water, rooted stomping hung gar for earth, sharp explosive northern shaolin
+      for fire, evasive circling baguazhang for air
+  - id: tangible-elements
+    name: Tangible elements
+    how: water splashes and freezes, rock slabs crack and fly, fire roars and scorches, air is seen through dust
+      and debris; the environment is changed by every exchange
+  - id: readable-geography
+    name: Readable fight geography
+    how: clear wide shots that show where everyone is, then close exchanges, so every attack and counter reads
+  - id: agile-chases
+    name: Agile chases
+    how: acrobatic leaps, slides and gliding chases across rooftops, cliffs and ice
+  keyframe_style: 'Style: a finished frame of a fight scene in an American animated series influenced by anime,
+    reminiscent of Avatar: The Last Airbender. Clean, bold outlines, flat cel colour with one shadow tone, a fighter
+    in a strong martial-arts stance, bright saturated colours, a softly painted landscape, the element mid-form
+    around the body in drawn shapes.'
+  kling_style: '2D animation influenced by anime, clean bold outlines, flat cel colour with one shadow tone, bright
+    saturated colours, softly painted landscapes, elements drawn as clean tangible shapes moved by martial-arts
+    forms, reminiscent of Avatar: The Last Airbender.'
+  kling_flow: 'Grounded martial-arts choreography: every element is thrown from a real stance with footwork and
+    breath, the element follows the body''s form, attacks and counters read clearly, and the place is changed by
+    every exchange.'
+  style_detail: 'LINE: clean, bold, even outlines. FACES: every face is drawn exactly as that character''s own face
+    panel; the style never redraws a face. ACTING IN FACES: fierce focus in fights, quick expressive reactions.
+    BODIES: strong, readable martial-arts stances; weight in the legs; the element moves with the arms and feet.
+    COLOUR AND SHADING: flat cel colour with one shadow tone; bright, culture-coded palettes. BACKGROUNDS: softly
+    painted, with Asian-inspired architecture and wide natural landscapes. EFFECTS: water, earth, fire and air as
+    clean drawn shapes with real physical behaviour.'

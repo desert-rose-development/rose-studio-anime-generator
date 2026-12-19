@@ -73,3 +73,10 @@ Offer, don't assume: if the person wants to see the plan before editing, build a
 
 ## Deliverable
 The edit decision list in the reply as a table, plus a short summary of the three edits that will make the biggest difference. If the person wants to keep or share it, offer to put it in a doc.
+## Mature content in post (blood, gore level)
+Kling generates at a PG-13 level, so a mature look (a vampire show, gothic horror) is finished in the edit. This is your own footage, so the limit is the platform you publish on, not Kling: check its rules (age restriction, content labels) before adding anything.
+- **Recolour a creature's fluid.** Generate creature damage with a dark fluid (ink, ichor), then shift it to red in the editor with a colour key or HSL adjustment on that colour range only. Check skin and red costumes aren't caught by the key.
+- **2D blood and gore overlays.** Hand-drawn anime blood splatter packs (sprays, drips, splashes, pools) laid over the hit frame on a screen or normal blend, timed to land on the impact frame; add a decal that stays (a splatter on a wall) on the following shots so it persists.
+- **Impact accents.** One or two red or black-and-white impact frames on the hit, a short flash of red over the frame, a hit-stop freeze of 2-3 frames.
+- **Plan it in the spec.** List each addition in the part's `post:` field; plan.md shows them under "Added in post", so the generation and the edit are planned together.
+- **Nudity and sexual content stay out of this pipeline.** The generator won't write it, Kling blocks it, and these skills don't plan or composite it.

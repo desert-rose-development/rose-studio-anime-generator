@@ -32,6 +32,7 @@ Timing and other settings are tunable per project, spec or shot, and the results
 Install it as a plugin (it bundles the skills), or attach the repo to a session; `CLAUDE.md` tells Claude how to work in it. Then ask for a season, an episode or a scene, and Claude interviews you, writes the spec, lints it and builds the prompts.
 
 ## Extending
+- **Styles included:** Frieren, Jujutsu Kaisen, Dandadan, Mushoku Tensei, Demon Slayer, Mob Psycho 100, and two western series, Castlevania and Avatar: The Last Airbender.
 - **New show style:** add `presets/<id>.yaml` with quiet and action registers and at least five signature devices each.
 - **New rule:** add it to `rules/rules.yaml` (and a test).
 - **New fundamentals:** add a file to `fundamentals/` and list it in its README.

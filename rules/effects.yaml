@@ -13,10 +13,21 @@ damage:
       DAMAGE, drawn the way TV anime draws it: torn and slashed cloth, dents in armour, dirt, scrapes and bruises,
       and blood drawn as flat, clean shapes of dark red with one shadow tone: a thin line from a cut, drops flicked
       from a blade, a small spatter on the ground. Wounds are suggested, never anatomical; no gore.
-  creature: >-
-    CREATURE DAMAGE: {name} is not human: {nature}. When cut or struck it is damaged as its own material, never as
-    flesh: {damage}. What runs out of it is {blood}, never blood. It can lose limbs or its head, drawn cleanly as
-    {material} coming apart, with no bones, flesh or organs.
+  creature_levels:
+    none: >-
+      CREATURE DAMAGE: {name} is not human: {nature}. Blows stagger and throw it but leave no wounds; it is beaten,
+      not cut apart.
+    light: >-
+      CREATURE DAMAGE: {name} is not human: {nature}. When struck it is damaged as its own material, never as flesh:
+      {damage}. Cuts leave marks and a little {blood} escapes; it keeps all its limbs.
+    stylized: >-
+      CREATURE DAMAGE: {name} is not human: {nature}. When cut it is damaged as its own material, never as flesh:
+      {damage}. {blood_cap} flicks and sprays from cuts in flat drawn shapes, never blood. A limb can be cut away,
+      drawn cleanly as {material} coming apart, with no bones, flesh or organs.
+    severe: >-
+      CREATURE DAMAGE: {name} is not human: {nature}. When cut it is damaged as its own material, never as flesh:
+      {damage}. {blood_cap} bursts from cuts and paints the surroundings, never blood. It can lose limbs or its head,
+      drawn cleanly as {material} coming apart, with no bones, flesh or organs; cut pieces keep moving until they fall still.
   persist: "Damage never heals or vanishes between shots: every tear, mark and stain stays where it was made."
   materials:
     cloth: "cloth tears along the line of the cut, edges fraying and flapping loose"
@@ -92,4 +103,9 @@ effects:
   elemental-water: "water shaped like a living thing, heavy, splashing and soaking everything it touches"
   elemental-earth: "stone spikes and slabs tear up out of the ground with cracks and flying rubble"
   elemental-wind: "wind visible only through what it carries: dust, leaves and cloth thrown in one direction"
+  water-whip: "a stream of water pulled from a source follows the fighter's circling arms, lashes out like a whip and splashes or freezes on impact"
+  earth-slab: "a slab of rock is stomped and punched up out of the ground and launched, cracking and shedding rubble"
+  fire-blast: "a sharp burst of flame is punched or kicked out from the fist or foot, roaring and scorching what it hits"
+  air-gust: "a swirling gust thrown by circling palms, visible only in the dust, leaves and cloth it carries, knocking bodies off their feet"
+  whip-strike: "a long chain or leather whip cracks out in a snapping wave and recoils"
   lightning: "branching lightning snaps across the frame in a single frame-long flash of jagged lines"

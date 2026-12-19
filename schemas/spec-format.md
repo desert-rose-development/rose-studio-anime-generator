@@ -65,6 +65,7 @@ A take is one Kling generation. Its parts are hard cuts inside it.
 | `lighting`, `sound`, `rules` | Light thrown in this part; the sounds in order; musts and nevers |
 | `effects` | true when a spell or effect appears (adds the preset's effect description) |
 | `end_state`, `cut_to_next` | Where it ends; the reason for the cut |
+| `post` | Things added in the edit, not in the prompt (e.g. "recolour the ink to red blood"); listed in plan.md |
 
 ## scene (take fields)
 `mode`, `place`, `style_anchor`, `allow` (smears, speed_lines, flash_frames, silhouettes), `exaggeration` (subtle, strong, extreme), `fight_rules`, `props`, `extra_rules`, `music`, `audio`, `blocks` (override any block in `rules/blocks.yaml`).
@@ -73,6 +74,6 @@ A take is one Kling generation. Its parts are hard cuts inside it.
 `age`, `height`, `body` (build and proportions), `outfit` (list of `{garment, material}` from rules/effects.yaml, or `moves`), `colors`, `face`, `physicality`, `who`, `voice` or `silent`, plus `name`, `short`, `look`.
 
 ## libraries (rules/effects.yaml)
-Scene `damage` (none, light, stylized), `damage_materials`, `particles`; a part's `fx` (effects by key) and `scene.effects_custom` for your own effects.
+Scene `damage` (none, light, stylized), `creature_damage` (none, light, stylized, severe) or per creature `creature.level`, `damage_materials`, `particles`; a part's `fx` (effects by key) and `scene.effects_custom` for your own effects.
 
 Paths are relative to the spec file.

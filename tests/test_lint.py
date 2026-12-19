@@ -60,6 +60,7 @@ check("filter word warns", lambda d: P(d, 0, 0)["shots"][0].update(action="a nak
 check("unknown particle", lambda d: d["scene"].update(particles=["glitter-bombs"]), "particle library")
 check("unknown effect", lambda d: P(d, 1, 1).update(fx=["mega-laser"]), "effects library")
 check("blood with damage none", lambda d: (d["scene"].update(damage="none"), P(d, 0, 2).update(wounds={"bog": "a cut that bleeds"})), "damage is none")
+check("bad creature level", lambda d: d["characters"]["bald"].update(creature={"blood": "ink", "level": "extreme"}), "creature level")
 check("no body warns", lambda d: d["characters"]["bog"].pop("body"), "no 'body'", "WARN")
 check("impact frame without allow", lambda d: P(d, 0, 0)["shots"][1].update(impact_frame=True), "allow: [impact_frames]")
 check("unknown shot storyboard", lambda d: P(d, 0, 0)["shots"][0].update(storyboard="nope"), "not a sheet panel key")
@@ -67,7 +68,7 @@ check("no audience warns", lambda d: d["scene"].pop("audience"), "no 'audience'"
 check("no height warns", lambda d: d["characters"]["bog"].pop("height"), "no 'height'", "WARN")
 check("no age warns", lambda d: d["characters"]["tilly"].pop("age"), "no 'age'", "WARN")
 
-scc = scene(lambda d: d["characters"]["bald"].update(creature={"nature": "a demon made of paper and ink", "material": "thick paper", "blood": "black ink", "damage": "it tears like thick paper"}))
+scc = scene(lambda d: d["characters"]["bald"].update(creature={"nature": "a demon made of paper and ink", "material": "thick paper", "blood": "black ink", "damage": "it tears like thick paper", "level": "light"}))
 ok = "CREATURE DAMAGE: the bald mercenary is not human" in T.take_prompt(scc, 0, RULES)
 fails += not ok
 print(("PASS" if ok else "FAIL") + " creature damage block")
