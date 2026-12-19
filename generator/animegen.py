@@ -19,6 +19,8 @@ Commands:
   new project NAME [--dir DIR]    start a project repo (anime-project.yaml, folders, CLAUDE.md)
   intro-sheet OUT --main IMG[@box] --new IMG[@box] [--new ...]
                                   hybrid sheet: the real start frame large on the left, newcomers on the right
+  numbered-sheet OUT --panel IMG[@box] ... [--storyboard IMG[@box] ...]
+                                  numbered sheet: designs along the bottom, storyboard frames large on top
   crop-watermark IN OUT           crop Kling's corner badges off a frame
   last-frame CLIP OUT [--crop]    extract the last frame of a clip (optionally watermark-cropped)
   contact-sheet CLIP OUT [--fps N]  grid of frames for review
@@ -635,6 +637,30 @@ def cmd_sheet(out, imgs, w=2560, h=1440):
     print(f"Wrote {out} ({n} panels)")
 
 
+def cmd_numbered_sheet(out, panels, boards, w=2560, h=1440):
+    """Numbered reference sheet: design panels along the bottom, storyboard frames large on top.
+    Panels are numbered in order (designs first, then storyboard frames), small in the corner."""
+    from PIL import Image, ImageDraw, ImageFont
+    c = Image.new("RGB", (w, h), (17, 17, 17))
+    d = ImageDraw.Draw(c)
+    try:
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", 44)
+    except OSError:
+        font = ImageFont.load_default()
+    slots = []
+    top_h = int(h * 0.5) if boards else 0
+    for i in range(len(boards)):
+        slots.append((i * w // len(boards), 0, w // len(boards), top_h))
+    n = len(panels)
+    bottom = [(i * w // n, top_h, w // n, h - top_h) for i in range(n)]
+    order = [(a, sl) for a, sl in zip(panels, bottom)] + [(a, sl) for a, sl in zip(boards, slots)]
+    for num, (a, (x, y, sw, sh)) in enumerate(order, 1):
+        place(c, open_img(a), x, y, sw, sh, pad=28)
+        d.text((x + 14, y + 10), str(num), fill="white", font=font, stroke_width=4, stroke_fill="black")
+    c.save(out)
+    print(f"Wrote {out}: panels 1-{n} designs" + (f", {n + 1}-{n + len(boards)} storyboard frames" if boards else ""))
+
+
 def cmd_intro_sheet(out, main, news, w=2560, h=1440):
     from PIL import Image
     c = Image.new("RGB", (w, h), "black")
@@ -716,6 +742,7 @@ def main():
     p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--stubs", action="store_true")
     p = sp.add_parser("sheet"); p.add_argument("out"); p.add_argument("imgs", nargs="+")
     p = sp.add_parser("intro-sheet"); p.add_argument("out"); p.add_argument("--main", required=True); p.add_argument("--new", action="append", required=True)
+    p = sp.add_parser("numbered-sheet"); p.add_argument("out"); p.add_argument("--panel", action="append", default=[]); p.add_argument("--storyboard", action="append", default=[])
     p = sp.add_parser("crop-watermark"); p.add_argument("inp"); p.add_argument("out")
     p = sp.add_parser("last-frame"); p.add_argument("clip"); p.add_argument("out"); p.add_argument("--crop", action="store_true")
     p = sp.add_parser("contact-sheet"); p.add_argument("clip"); p.add_argument("out"); p.add_argument("--fps", type=float, default=4)
@@ -757,6 +784,8 @@ def main():
         cmd_sheet(a.out, a.imgs)
     elif a.cmd == "intro-sheet":
         cmd_intro_sheet(a.out, a.main, a.new)
+    elif a.cmd == "numbered-sheet":
+        cmd_numbered_sheet(a.out, a.panel, a.storyboard)
     elif a.cmd == "crop-watermark":
         from PIL import Image
         kling_crop(Image.open(a.inp).convert("RGB")).save(a.out)
