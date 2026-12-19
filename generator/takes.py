@@ -174,6 +174,14 @@ def shot_text(sc, s, rules):
             if f == "impact" and hit and not s.get("no_hitstop"):
                 bits.append("both freeze for three drawings, then the force releases")
     txt = "; ".join(bits) + "." if bits else ""
+    w = s.get("wound")
+    if w:
+        who = sc.name(w.get("who", ""))
+        outfit = sc.chars.get(w.get("who"), {}).get("outfit", [])
+        outer = w.get("outer") or next((g["garment"] for g in outfit if g.get("layer") == "outer"), "outer garment")
+        under = w.get("shows") or next(("the " + g["garment"] for g in outfit if g.get("layer") == "under"), "the layer beneath")
+        txt += (f" The cut lands across {who}'s {w.get('where', 'body').rstrip('.')}: the {outer} tears open along the line of the cut,"
+                f" showing {under} beneath; {who} clutches it and staggers.")
     if s.get("flash"):
         txt += " FLASH: one single flash frame of flat colour exactly as the blow lands."
     if s.get("impact_frame"):
@@ -355,6 +363,8 @@ def take_prompt(sc, ti, rules):
     if garments:
         cl += " Garments: " + "; ".join(garments) + "."
     out.append(cl)
+    if any(s_.get("wound") for p_ in parts for s_ in p_.get("shots", [])):
+        out.append(FX["wound"]["rule"])
     out.append(FX["cloth"]["hair"])
     out.append(FX["skin"]["rule"])
     bodies_ = [f"{sc.name(ck)}: {sc.chars[ck]['body'].rstrip('.')}" for ck in present if sc.chars[ck].get("body")]
@@ -602,6 +612,9 @@ def lint(sc, rules):
         if c.get("main", True):
             if not c.get("colors"):
                 r.warn(f"character {ck}", "no 'colors' (the plain colour list that keeps one hand, one line)")
+            for g in c.get("outfit", []):
+                if g.get("layer") and g["layer"] not in ("outer", "mid", "under"):
+                    r.warn(f"character {ck}", f"outfit layer '{g['layer']}' should be outer, mid or under")
             if c.get("creature") and not c["creature"].get("blood"):
                 r.warn(f"character {ck}", "creature has no 'blood' (ink, ichor, sap, sparks...); say what runs out of it")
             if not c.get("body"):
@@ -773,6 +786,12 @@ def lint(sc, rules):
                         r.warn(sw, "the place doesn't react to this hit (gravel, dust, grass, stones...): it will feel small")
                     if first_hit is None:
                         first_hit = film_so_far + sum(float(x.get("dur", 0)) for x in p["shots"][:si])
+                w_ = s.get("wound")
+                if w_:
+                    if w_.get("who") not in here:
+                        r.err(sw, f"wound on '{w_.get('who')}' who isn't in this part")
+                    elif not (w_.get("shows") or any(g.get("layer") == "under" for g in sc.chars[w_["who"]].get("outfit", []))):
+                        r.warn(sw, f"wound but {sc.name(w_['who'])} has no 'under' layer and no 'shows': say what the tear reveals")
                 if s.get("storyboard") and not any(x.get("key") == s["storyboard"] for x in sc.panels):
                     r.err(sw, f"storyboard '{s['storyboard']}' is not a sheet panel key")
                 if s.get("impact_frame") and "impact_frames" not in allow:
@@ -903,6 +922,14 @@ def plan_md(sc, rep, rules, tuning_text):
               "What to look at when it comes back:", ""] + [f"- [ ] {w}" for w in watch] + ["",
               "| Part | Job | Purpose | Register / devices | Seconds | Cut to next |", "|---|---|---|---|---|---|"]
         posts = [(p.get("id"), x) for p in take.get("parts", []) for x in p.get("post", [])]
+        tt_ = 0.0
+        for p in take.get("parts", []):
+            for s_ in p.get("shots", []):
+                w_ = s_.get("wound")
+                if w_:
+                    for x in w_.get("post", ["paint the wound along the cut, blood from the blade on the impact frame, blood spreading over the next shots"]):
+                        posts.append((p.get("id"), f"{tt_:.1f}s ({sc.name(w_.get('who', ''))}'s {w_.get('where', 'wound')}): {x}"))
+                tt_ += float(s_.get("dur", 0))
         for p in take.get("parts", []):
             cut = p.get("cut_to_next") or {}
             L.append(f"| {p.get('id')} {p.get('title', '')} | {p.get('job')} | {p.get('purpose', '')} | {p.get('register')}: {', '.join(p.get('devices', []))} | "

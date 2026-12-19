@@ -39,6 +39,12 @@ damage:
     wood: "wood splinters along the grain into long pale splinters"
     ground: "the ground furrows, craters and sprays loose earth and stones"
 
+wound:
+  rule: >-
+    WOUNDS THROUGH CLOTHES: when a blade or claw cuts a clothed body, the outer garment tears open along the exact line
+    of the cut and the layer beneath shows through; the innermost layer over the torso never tears open. The cut line
+    stays visible in every later shot. Wounds themselves are finished in the edit.
+
 cloth:
   rule: >-
     CLOTH: every garment moves by its material: heavy cloth swings slowly and settles late; light cloth flutters fast
@@ -108,4 +114,9 @@ effects:
   fire-blast: "a sharp burst of flame is punched or kicked out from the fist or foot, roaring and scorching what it hits"
   air-gust: "a swirling gust thrown by circling palms, visible only in the dust, leaves and cloth it carries, knocking bodies off their feet"
   whip-strike: "a long chain or leather whip cracks out in a snapping wave and recoils"
+  blood-magic: "blood rises from wounds or a pool and is shaped by the caster into blades, spears or whips of dark red, moving like heavy liquid with a glossy drawn edge"
+  vampire-ash: "a slain vampire stiffens, cracks and crumbles into ash and embers from the wound outward, the ash blowing away"
+  bat-swarm: "a shrieking swarm of small black bats bursts out and wheels around the target, wings flickering"
+  mist-form: "the body dissolves into low red-grey mist that flows across the floor and gathers back into the figure"
+  bite: "a lunge to the neck, the cloth of the collar pulled aside, the victim stiffening and going pale; the bite itself is held off-frame or behind the attacker's head"
   lightning: "branching lightning snaps across the frame in a single frame-long flash of jagged lines"

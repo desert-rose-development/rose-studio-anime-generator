@@ -38,6 +38,7 @@ characters:
     colors: ""                     # plain colour list
     face: ""                       # the face in words, matched to the face panel
     physicality: ""                # mass, build, how they move, land and get thrown
+    outfit: []                     # [{garment: "long coat", material: heavy-wool, layer: outer}, {garment: "linen shirt", material: light-cotton, layer: under}]
     who: ""                        # acting: posture, how they move, how they show effort and feeling, what they never do
     voice: ""                      # voice profile, if they speak
     silent: ""                     # or how they sound without words
@@ -81,6 +82,7 @@ takes:
              blocking: {char_id: "left third, midground, facing right, two body lengths from X, crouched"}}
           # hits: {dur: 2.5, type: exchange, framing: "", anticipation: "", impact: "", reaction: "", follow_through: "", camera: ""}
           # voice: {who: char_id, how: "quiet, flat", line: "..."}
+          # wound: {who: char_id, where: "upper chest", shows: "the linen undershirt", post: ["paint the wound", "blood spray on the impact frame"]}
         lighting: ""
         sound: []
         rules: []                  # musts and nevers for this part

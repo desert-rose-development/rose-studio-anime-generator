@@ -61,6 +61,7 @@ check("unknown particle", lambda d: d["scene"].update(particles=["glitter-bombs"
 check("unknown effect", lambda d: P(d, 1, 1).update(fx=["mega-laser"]), "effects library")
 check("blood with damage none", lambda d: (d["scene"].update(damage="none"), P(d, 0, 2).update(wounds={"bog": "a cut that bleeds"})), "damage is none")
 check("bad creature level", lambda d: d["characters"]["bald"].update(creature={"blood": "ink", "level": "extreme"}), "creature level")
+check("wound on someone absent", lambda d: P(d, 1, 0)["shots"][0].update(wound={"who": "bald", "where": "chest"}), "isn't in this part")
 check("no body warns", lambda d: d["characters"]["bog"].pop("body"), "no 'body'", "WARN")
 check("impact frame without allow", lambda d: P(d, 0, 0)["shots"][1].update(impact_frame=True), "allow: [impact_frames]")
 check("unknown shot storyboard", lambda d: P(d, 0, 0)["shots"][0].update(storyboard="nope"), "not a sheet panel key")
@@ -72,6 +73,11 @@ scc = scene(lambda d: d["characters"]["bald"].update(creature={"nature": "a demo
 ok = "CREATURE DAMAGE: the bald mercenary is not human" in T.take_prompt(scc, 0, RULES)
 fails += not ok
 print(("PASS" if ok else "FAIL") + " creature damage block")
+scw = scene(lambda d: P(d, 0, 2)["shots"][1].update(wound={"who": "bog", "where": "shoulder", "shows": "his padded undershirt", "post": ["paint the wound"]}))
+pw_ = T.take_prompt(scw, 0, RULES)
+ok = "WOUNDS THROUGH CLOTHES" in pw_ and "showing the his padded undershirt" not in pw_ and "tears open along the line of the cut" in pw_
+fails += not ok
+print(("PASS" if ok else "FAIL") + " wound through clothes")
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
 for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
