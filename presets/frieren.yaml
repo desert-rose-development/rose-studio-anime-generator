@@ -46,7 +46,8 @@ quiet:
     (breathing, blinking, a small gesture); wind moves grass, hair and cloaks; long quiet holds.'
   style_detail: 'LINE: thin, smooth, even dark-brown contour lines, minimal interior detail. COLOUR AND SHADING:
     flat cel fills with one soft shadow tone; airy, light pastel palette of greens, creams and pale blues; no gradients
-    on skin. FACES: simple, calm and understated: tiny changes in eyelids and the corners of the mouth carry the
+    on skin. FACES: every face is drawn exactly as that character''s own face panel; the style never redraws a face.
+    ACTING IN FACES: simple, calm and understated; tiny changes in eyelids and the corners of the mouth carry the
     feeling; deadpan humour. BACKGROUNDS: softly painted, airy, lots of open sky and empty space; grass and leaves
     moving in the wind as soft shapes; distant hills pale with haze. LIGHT: gentle diffuse daylight or warm low
     sun; soft flat shadows. FEEL: still, quiet and a little lonely; small figures in big spaces; close-ups on a
@@ -96,16 +97,15 @@ action:
     or inked heavily; interior lines kept to a minimum: a fold or two in a cloak, the line of a jaw. COLOUR AND
     SHADING: flat cel fills with exactly one hard-edged shadow tone, cool-tinted; no gradients on skin or cloth,
     no rim lighting, no shine on faces; a small, calm palette of muted naturals (moss, olive, cream, sand, slate,
-    rust) against soft pastel skies. FACES: simple and readable: small noses drawn as a single stroke, small mouths,
-    eyes with a clean iris and a single small highlight; expressions change by tiny amounts, a narrowing of the
-    eyelids, the corner of a mouth; fighters keep calm, focused faces even at full effort. HAIR AND CLOTH: hair
-    in clean grouped locks that move as a few big shapes; cloaks and scarves are big simple shapes that swing heavily
-    and settle. BACKGROUNDS: softly painted, airy and light, with gentle texture in grass, rock and cloud; distant
-    mountains pale and blue-grey with atmospheric haze; wide skies with soft, flat clouds; the background is calmer
-    and lower in contrast than the characters. LIGHT: clear natural daylight with soft, flat shadow shapes on the
-    ground; when magic appears, it is the brightest thing in the frame: clean white light with a faint violet or
-    blue edge, throwing hard highlights onto faces, cloth and ground. EFFECTS: clean and geometric: thin precise
-    beams, sharp circular magic sigils of fine lines, translucent hexagonal barrier panels that crack and break
-    into glittering shards; dust and debris drawn as simple flat shapes with one shadow tone. FEEL: restraint, then
-    overwhelming force: long calm holds broken by sudden precise movement; the drawing stays clean even in the biggest
-    moment.'
+    rust) against soft pastel skies. FACES: every face is drawn exactly as that character''s own face panel; the
+    style never redraws a face. ACTING IN FACES: expressions change by tiny amounts, a narrowing of the eyelids,
+    the corner of a mouth; fighters keep calm, focused faces even at full effort. HAIR AND CLOTH: hair in clean
+    grouped locks that move as a few big shapes; cloaks and scarves are big simple shapes that swing heavily and
+    settle. BACKGROUNDS: softly painted, airy and light, with gentle texture in grass, rock and cloud; distant mountains
+    pale and blue-grey with atmospheric haze; wide skies with soft, flat clouds; the background is calmer and lower
+    in contrast than the characters. LIGHT: clear natural daylight with soft, flat shadow shapes on the ground;
+    when magic appears, it is the brightest thing in the frame: clean white light with a faint violet or blue edge,
+    throwing hard highlights onto faces, cloth and ground. EFFECTS: clean and geometric: thin precise beams, sharp
+    circular magic sigils of fine lines, translucent hexagonal barrier panels that crack and break into glittering
+    shards; dust and debris drawn as simple flat shapes with one shadow tone. FEEL: restraint, then overwhelming
+    force: long calm holds broken by sudden precise movement; the drawing stays clean even in the biggest moment.'

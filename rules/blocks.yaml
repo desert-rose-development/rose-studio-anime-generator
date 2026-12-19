@@ -59,6 +59,21 @@ physicality:
   - "CONTACT: hands grip hilts hard, feet plant flat or dig in, bodies lean into what they push; every touch has pressure."
   - "SCALE: small things are quick and springy and are thrown far; big things are slow to start, slow to stop and hit like falling stone."
 
+epic:
+  grounded: >-
+    SCALE: grounded and close; the drama is in the bodies, not the world.
+  epic: >-
+    EPIC SCALE: every big moment is staged bigger than life. Before it: a beat of stillness and silence, then the
+    wind and the ground start to move. At it: the camera goes low and close with a wide lens so anything coming toward
+    it feels huge; the place answers in proportion: dust rolls out in clouds, rings of grass flatten outward, gravel
+    and stones are thrown in long sprays, cloaks and hair thrash. After it: the place stays changed (furrows, scattered
+    stones, torn ground, settling dust) and the camera pulls back to show how far bodies were thrown. Use landmarks
+    (boulders, cliffs, mountains) to show scale. Light catches the dust and debris.
+  mythic: >-
+    MYTHIC SCALE: every big moment shakes the world: shockwaves race across the ground, clouds part, rock splits,
+    debris rises and hangs before falling, the camera reels with the force, and the scale of the effect dwarfs the
+    landscape. Bodies stay readable and on model inside it.
+
 exaggeration:
   subtle: "MOTION SIZE: restrained and precise, true to the show; weight comes from timing and stillness."
   strong: >-

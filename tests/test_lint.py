@@ -46,22 +46,25 @@ check("hit without a reaction", lambda d: P(d, 0, 0)["shots"][1].pop("reaction")
 check("block that stops dead", lambda d: P(d, 0, 0)["shots"][1].update(reaction="Bog holds firm"), "stop dead", "WARN")
 check("rushed shot", lambda d: P(d, 1, 1)["shots"][0].update(dur=1.5), "minimum")
 check("character acts but isn't in the part", lambda d: P(d, 1, 2)["shots"][0].update(action="Bog nods"), "isn't in in_frame")
-check("action in a storyboard frame", lambda d: d["sheet"]["panels"][9]["make"].update(staging="Bog swings his dagger"), "static positioning")
+check("action in a storyboard frame", lambda d: next(p for p in d["sheet"]["panels"] if p.get("make"))["make"].update(staging="Bog swings his dagger"), "static positioning")
 check("unknown signature device", lambda d: P(d, 0, 0).update(devices=["nope", "pov-framing"]), "unknown")
 check("scene that changes nothing", lambda d: d["scene"].update(value_shift={"from": "a", "to": "a"}), "changes nothing")
 check("missing cut reason", lambda d: P(d, 0, 0).pop("cut_to_next"), "cut_to_next")
 check("take too long", lambda d: [s.update(dur=6) for p in d["takes"][0]["parts"] for s in p["shots"]], "split it into two takes")
 check("voice by someone absent", lambda d: P(d, 1, 0)["shots"][0].update(voice={"who": "bog", "how": "calm", "line": "Hi"}), "isn't in this part")
+check("hit that doesn't touch the place", lambda d: P(d, 0, 0)["shots"][1].update(reaction="Bog is pushed back", follow_through="he resets", impact="steel meets steel", anticipation="he winds up"), "place doesn't react", "WARN")
 check("no age warns", lambda d: d["characters"]["tilly"].pop("age"), "no 'age'", "WARN")
 
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
-for must in ("START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "freeze for three drawings",
+for must in ("START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
     ok = must in p1
     fails += not ok
     print(("PASS" if ok else "FAIL") + f" take prompt contains '{must}'")
-ok = "Tilly's face is drawn exactly as PANEL" in p1
+ok = "Tilly's face is drawn exactly as PANEL" in p1 and "FACES:" in p1
+import yaml as _y
+ok = ok and not any("noses" in _y.safe_load(open(f))[r]["style_detail"] for f in (ROOT / "presets").glob("*.yaml") for r in ("quiet", "action"))
 fails += not ok
 print(("PASS" if ok else "FAIL") + " close-ups point at the face panel")
 ok = len(p1) <= RULES["prompt"]["max_chars"]

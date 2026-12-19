@@ -17,7 +17,7 @@ Scenes use the **long-take method** (reference/kling-prompts.md): each take is o
 | `rules/` | What the linter enforces (rules.yaml, story.yaml) and the text blocks every take prompt is built from (blocks.yaml) |
 | `templates/` | Prompt templates the generator fills |
 | `schemas/` | Spec templates and the field reference (spec-format.md) |
-| `reference/` | Tool knowledge: Kling modes, keyframe methods, Kling prompt rules |
+| `reference/` | Tool knowledge: lessons.md (what real generations taught us), the take method, Kling modes, storyboard frames |
 | `generator/` | `animegen.py` (CLI), `takes.py` (scenes), `story.py` (season and episode), `tuning.py`, `stitch.py` (edit assembly) |
 | `skills/` | anime-season, anime-episode, anime-scene, anime-scene-edit |
 | `examples/` | A sample season, episode 1, and the Plateau Ambush scene (test fixture; real stories go in project repos) |

@@ -26,7 +26,8 @@ quiet:
     hand-painted backgrounds, reminiscent of Mob Psycho 100.
   kling_flow: 'Deadpan and still: long blank pauses, tiny reactions, dry comedic timing.'
   style_detail: 'LINE: loose rough outlines, very simple designs, flat colours. BACKGROUNDS: ordinary suburban places
-    in a slightly old-school painted look. FACES: deadpan and minimal. FEEL: long blank pauses, dry comedy.'
+    in a slightly old-school painted look. FACES: every face is drawn exactly as that character''s own face panel;
+    the style never redraws a face. ACTING IN FACES: deadpan and minimal. FEEL: long blank pauses, dry comedy.'
 action:
   devices:
   - id: off-model-bodies

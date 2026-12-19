@@ -19,9 +19,10 @@ scene:
   style_anchor: assets/kf1-ambush.png
   allow: [smears]
   exaggeration: strong
+  intensity: epic
   fight_rules:
     - "Bog is tiny and has the shorter reach: he wins by timing, footwork and turning the attacker's weight, never by strength."
-  props: ["Bog has exactly one short dagger", "each mercenary has exactly one plain steel longsword", "Tilly is always on foot", "no animals, no mounts"]
+  props: ["Bog has exactly one short dagger, no longer than his forearm, never a sword", "each mercenary has exactly one plain steel longsword", "Tilly is always on foot", "no animals, no mounts"]
 
 places:
   plateau:
@@ -46,7 +47,7 @@ characters:
     short: Tilly (freckled young woman, copper-orange hair in a messy topknot, olive-brown hooded cloak, scrolls)
     look: "Tilly: a freckled young woman of about twenty, copper-orange hair with a fringe and a messy topknot, warm brown eyes, olive-brown hooded cloak over a dark green collar and dark skirt, brown boots, scrolls"
     colors: Tilly's copper-orange hair, olive-brown cloak and dark green collar
-    face: a soft round face with freckles across the nose and cheeks, warm brown eyes of normal size, a small nose, a short fringe of copper-orange hair, the same face as PANEL 7 in every shot, never younger or more generic
+    face: a soft face with clearly visible freckles across the nose and cheeks, warm brown eyes of normal size with a calm shape, a small nose, a short fringe of copper-orange hair; never large, round, shiny or doll-like eyes, never blush stickers, never younger, cuter or more generic than PANEL 7
     who: a nervous, clumsy young sorcerer, always on foot. She flinches, stumbles, drops things, clutches her scrolls; her eyes go wide and dart. Until her nerve clicks, she never attacks.
     silent: she never speaks; her feeling is in her breath, short gasps
     physicality: slight and unsteady on her feet; she stumbles, sits down hard and scrambles on hands and heels; when her nerve clicks she plants her feet wide and goes perfectly still
@@ -83,6 +84,7 @@ sheet:
     - {kind: character, char: bearded, image: ../../../../../characters/mercenaries-lineup.png, crop: [910, 70, 1320, 750]}
     - {kind: face, char: bog, image: ../../../../../characters/bog-face.png, crop: [300, 0, 1100, 756]}
     - {kind: face, char: tilly, image: ../../../../../characters/tilly-face.png, crop: [400, 40, 1050, 768]}
+    - {kind: face, char: tilly, image: ../../../../../characters/tilly-expressions.png, crop: [963, 0, 1290, 384]}
     - {kind: storyboard, key: sb-ambush, image: assets/kf1-ambush.png}
     - {kind: storyboard, key: sb-standoff, image: assets/shot-01-last.png, crop: [50, 0, 832, 425]}
     - kind: storyboard
@@ -109,7 +111,7 @@ sheet:
 takes:
   - id: 1
     title: The ambush
-    status: tested (v2 prompt; v1 looked much better than separate clips)
+    status: "generator test 1: sheet cleared at 0.25 s, timing exact, weight much better; Tilly's close-up generic, part 3 geography flipped, Bog's dagger grew"
     parts:
       - id: 1
         title: The ambush
@@ -159,11 +161,11 @@ takes:
         positions: Bog and Tilly on the LEFT; the bald mercenary on the RIGHT; the ponytailed and bearded mercenaries stand back on the far right, out of focus, and do not attack
         first_frame: {text: "full shot, eye level, 35 degrees off: Bog crouched centre-left, Tilly sitting behind him on the far left, the bald mercenary on the right in a two-handed guard", meaning: "the calm before the lunge"}
         shots:
-          - {dur: 2.5, type: swap, framing: "wide and low", action: "the mercenary runs wide around Bog on the far side, past him, straight at Tilly; Tilly, still sitting on the gravel, throws up her arms; at the last instant Bog springs sideways in one long bound and lands between them, facing the blade; Bog's swap is clearly seen: he is beside the path, then he is in front of Tilly", camera: "the camera races sideways with the lunge"}
+          - {dur: 2.5, type: swap, framing: "wide and low, side-on", action: "the mercenary charges straight along the path from right to left at Tilly, who is still sitting at the far left edge and throws up her arms; Bog, a step off the path, springs sideways in one long bound across the path and lands between them facing right, into the mercenary's way; everyone moves right to left and nobody passes anybody", camera: "the camera races sideways with the charge"}
           - {dur: 2.5, type: exchange, framing: "medium, low, 40 degrees off", anticipation: "the mercenary winds the longsword far back and brings it down in a huge sweeping curve with his full weight, his back foot leaving the ground", impact: "Bog catches it on his dagger with both hands", reaction: "the blow crushes Bog's arms down past his head, drives him skidding back two body lengths through the gravel in two deep furrows and slams him down to one knee", follow_through: "he holds, arms shaking, the blade a hand's width from his hood; his scarf tears at the edge; the mercenary leans on the blade with his whole body", camera: "the camera jolts once and pushes in"}
           - {dur: 1.5, type: simple, label: HELD, framing: "close, over Bog's shoulder, Tilly on the left third", action: "Tilly stares at Bog's shaking arms; her eyes stop darting and steady"}
         sound: [a rush of boots, a heavy clang, gravel scraping in two furrows, cloth tearing, "Bog's one sharp breath", then only wind]
-        rules: ["Bog never lets go of the dagger", "Tilly never attacks"]
+        rules: ["Tilly stays at the far LEFT edge of the frame the whole part", "the mercenary never gets past Bog and nobody ends up behind the mercenary", "Bog never lets go of the dagger", "Tilly never attacks"]
         end_state: Bog on one knee holding the blade off; Tilly close behind him, staring.
         cut_to_next: {reason: reaction, why: we cut to Tilly's face as it lands on her}
 

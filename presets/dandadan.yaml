@@ -27,8 +27,9 @@ quiet:
     bold color fields, reminiscent of Dandadan.
   kling_flow: 'Snappy and expressive: quick reactions that exaggerate and snap back, playful camera, comedic timing.'
   style_detail: 'LINE: simple bold outlines. COLOUR: flat bright colours, graphic colour fields that shift with
-    mood. FACES: big expressive reactions that snap back. FEEL: snappy comedic timing, intimate close framing for
-    romance.'
+    mood. FACES: every face is drawn exactly as that character''s own face panel; the style never redraws a face.
+    ACTING IN FACES: big expressive reactions that snap back. FEEL: snappy comedic timing, intimate close framing
+    for romance.'
 action:
   devices:
   - id: elastic-bodies
@@ -55,7 +56,8 @@ action:
     exaggerate on impact and snap back; the camera spins and crash-zooms with the action and keeps the fighters
     huge in the frame.'
   style_detail: 'LINE: simple, bold outlines on simple, flexible designs built to stretch. COLOUR: vivid saturated
-    neon colour fields (hot pink, cyan, electric orange, acid green), changing per fight. FACES: wildly expressive,
+    neon colour fields (hot pink, cyan, electric orange, acid green), changing per fight. FACES: every face is drawn
+    exactly as that character''s own face panel; the style never redraws a face. ACTING IN FACES: wildly expressive,
     distorting on impact and snapping back. BODIES: elastic, stretching long into strikes and squashing on landings.
     BACKGROUNDS: graphic, bold colour fields; the environment shatters. EFFECTS: huge flat-coloured aura and psychic
     shapes with hard edges. FEEL: explosive, playful, maximal.'

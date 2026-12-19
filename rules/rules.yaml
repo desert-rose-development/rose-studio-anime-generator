@@ -26,6 +26,9 @@ restricted:
   silhouettes: 'silhouett|\bbacklit\b|in shadow'
 allow_default: [smears]
 exaggeration_default: strong     # subtle, strong or extreme
+intensity_default: epic          # grounded, epic or mythic (the EPIC SCALE block)
+# Words that show the place reacting to a hit; a hit without one feels small.
+place_words: [gravel, dust, grass, ground, stone, stones, rock, rocks, debris, earth, dirt, snow, water, floor, wall, air, wind, sand, mud, leaves, splinters, sparks]
 
 # Extra words banned in keyframe prompts (characters must stay flat cel).
 banned_keyframe:

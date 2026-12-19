@@ -102,6 +102,9 @@ class Scene:
                 return i
         return None
 
+    def face_panels(self, ck):
+        return [i for i, p in enumerate(self.plist, 1) if p.get("char") == ck and p.get("kind") == "face"]
+
     def place_panel(self, pk):
         for i, p in enumerate(self.plist, 1):
             if p.get("kind") == "place" and p.get("place") == pk:
@@ -203,10 +206,12 @@ def take_prompt(sc, ti, rules):
     out = []
 
     out.append(sc.block("sheet").format(n_panels=len(sc.plist), aspect=aspect))
-    faces = [(ck, sc.char_panel(ck, "face")) for ck in present if sc.char_panel(ck, "face") and sc.chars[ck].get("face")]
+    faces = [(ck, sc.face_panels(ck)) for ck in present if sc.face_panels(ck) and sc.chars[ck].get("face")]
     if faces:
+        def pl(ns):
+            return f"PANEL {ns[0]} is" if len(ns) == 1 else "PANELS " + " and ".join(map(str, ns)) + " are"
         out.append(sc.block("faces").format(
-            face_list="; ".join(f"PANEL {n} is {sc.name(ck)}'s face" for ck, n in faces),
+            face_list="; ".join(f"{pl(ns)} {sc.name(ck)}'s face" for ck, ns in faces),
             face_descriptions="; ".join(f"{sc.name(ck)}: " + (f"{sc.chars[ck]['age']}, " if sc.chars[ck].get('age') else "")
                                         + sc.chars[ck]['face'].rstrip('.') for ck, _ in faces)))
     t, plist, plen = 0.0, [], []
@@ -258,6 +263,8 @@ def take_prompt(sc, ti, rules):
         out.append(sc.block("exaggeration")[ex])
     if hits:
         out.append(sc.block("impacts"))
+    if action:
+        out.append(sc.block("epic")[sc.scene.get("intensity", rules.get("intensity_default", "epic"))])
     for reg in ("action", "quiet"):
         if reg in regs:
             out.append(sc.block("camera")[reg] if len(regs) == 1 else f"In the {reg} parts, " + sc.block("camera")[reg][0].lower() + sc.block("camera")[reg][1:])
@@ -311,8 +318,7 @@ def take_prompt(sc, ti, rules):
             if n:
                 im.append(f"PANEL {n} is {sc.name(ck)}" + (", who enters during this part" if ck in p.get("enters", []) else ""))
         for ck in here:
-            n = sc.char_panel(ck, "face")
-            if n:
+            for n in sc.face_panels(ck):
                 im.append(f"PANEL {n} is {sc.name(ck)}'s face")
         ff = p.get("first_frame") or {}
         if ff.get("storyboard") and sc.panel_num(ff["storyboard"]):
@@ -328,6 +334,10 @@ def take_prompt(sc, ti, rules):
         if absent:
             txt += f" PANEL{'S' if len(absent) > 1 else ''} {', '.join(absent)} {'are' if len(absent) > 1 else 'is'} NOT used in this part."
         L.append(txt)
+        fl = [f"{sc.name(ck)} exactly as PANEL{'S' if len(sc.face_panels(ck)) > 1 else ''} {' and '.join(map(str, sc.face_panels(ck)))}"
+              for ck in here if sc.face_panels(ck)]
+        if fl:
+            L.append("FACES IN THIS PART: " + "; ".join(fl) + ", in every shot, at every distance.")
         bodies = []
         for ck in here:
             before, during = st[(ti, pi)][ck]
@@ -353,9 +363,10 @@ def take_prompt(sc, ti, rules):
             body = shot_text(sc, s, rules)
             if "close" in s.get("framing", "").lower():   # close-ups drift to generic faces: point at the face panel
                 for ck in here:
-                    n = sc.char_panel(ck, "face")
-                    if n and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", s.get("framing", "") + " " + body, re.I):
-                        body += f" {sc.name(ck)}'s face is drawn exactly as PANEL {n}: the same proportions, eye size and features."
+                    fp = sc.face_panels(ck)
+                    n = " and ".join(map(str, fp))
+                    if fp and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", s.get("framing", "") + " " + body, re.I):
+                        body += f" {sc.name(ck)}'s face is drawn exactly as PANEL{'S' if len(fp) > 1 else ''} {n}: the same proportions, eye size and features."
             shots.append(f"{fmt(tt)}-{fmt(tt + dd)} | {label}{framing}{body}")
             tt += dd
         L.append("SHOTS: " + " ".join(shots))
@@ -426,6 +437,8 @@ def lint(sc, rules):
     for a in allow:
         if a not in rules["restricted"]:
             r.err("scene.allow", f"'{a}' is not one of {list(rules['restricted'])}")
+    if s0.get("intensity") and s0["intensity"] not in BLOCKS["epic"]:
+        r.err("scene.intensity", f"must be one of {list(BLOCKS['epic'])}")
     if s0.get("exaggeration") and s0["exaggeration"] not in BLOCKS["exaggeration"]:
         r.err("scene.exaggeration", f"must be one of {list(BLOCKS['exaggeration'])}")
     for ck, c in sc.chars.items():
@@ -562,6 +575,9 @@ def lint(sc, rules):
                         r.err(sw, f"a '{bt}' shot needs weight: missing {miss}")
                     elif not any(re.search(r"\b" + w + r"\b", s["reaction"].lower()) for w in rules["force_words"]):
                         r.warn(sw, "the reaction doesn't move anyone (pushed, skids, thrown, buckles...): the hit will stop dead")
+                    hit_txt = " ".join(str(s.get(f, "")) for f in rules["hit_fields"] + ["action"]).lower()
+                    if not any(re.search(r"\b" + w + r"\b", hit_txt) for w in rules.get("place_words", [])):
+                        r.warn(sw, "the place doesn't react to this hit (gravel, dust, grass, stones...): it will feel small")
                     if first_hit is None:
                         first_hit = film_so_far + sum(float(x.get("dur", 0)) for x in p["shots"][:si])
                 if s.get("flash") and "flash_frames" not in allow:
