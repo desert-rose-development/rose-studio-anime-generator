@@ -1,0 +1,87 @@
+id: frieren
+name: 'Frieren: Beyond Journey''s End (Madhouse; directed by Keiichiro Saito)'
+reminiscent_of: 'Frieren: Beyond Journey''s End'
+exaggerated: false
+identity: a director drawn to loneliness and the passing of time; meaning carried by small details of body language
+  instead of dialogue; nature that expresses mood without heavy detail (wind moving through trees and grass); restraint
+  everywhere, so that when the action comes it lands hard. Fighters keep blank, focused faces even at full power.
+film_grain: false
+quiet:
+  devices:
+  - id: detail-inserts
+    name: Detail inserts
+    how: 'a close-up on one body part or object carries the emotion: a hand brushing a flower, fingers tightening
+      on a staff, boots on a path, an eye half-closing, a cup set down, a hair ornament in the wind.'
+  - id: pillow-shots
+    name: Pillow shots
+    how: 'cutaways to the landscape between story moments: grass rippling, clouds crossing a valley, a tree in wind,
+      light on water. No people, held for a breath.'
+  - id: tiny-figures
+    name: Tiny figures in big landscapes
+    how: wide shots with lots of negative space and the characters small, conveying isolation and the length of
+      the journey.
+  - id: stillness
+    name: Stillness
+    how: a locked-off or very slowly drifting camera; long holds; motion limited to wind, breathing, blinking and
+      a small gesture.
+  - id: deadpan-faces
+    name: Deadpan faces
+    how: expressions change by tiny amounts (eyelids, the corner of the mouth); humor comes from understatement
+      and timing.
+  - id: soft-light
+    name: Soft, airy light
+    how: diffuse daylight, gentle golden hour, pale skies; memories and flashbacks softened with a warm haze.
+  - id: sound
+    name: Sound
+    how: wind, birds, footsteps, silence; music that swells only at emotional peaks.
+  keyframe_style: 'Style: a finished frame of a quiet scene in a modern 2D TV fantasy anime, reminiscent of Frieren:
+    Beyond Journey''s End. Characters in crisp, clean cel animation: thin smooth dark-brown outlines, flat color
+    fills with one soft shadow tone, simple anime faces with calm, understated expressions, no texture. Backgrounds
+    softly hand-painted with airy, light pastel greens, blues and warm creams, wide pale skies and lots of open
+    space. Gentle diffuse daylight. Calm, still and a little lonely.'
+  kling_style: '2D TV anime, hand-drawn cel animation, thin clean outlines, flat soft cel shading, airy light pastel
+    colors, softly painted backgrounds with wide pale skies, gentle diffuse daylight, reminiscent of Frieren: Beyond
+    Journey''s End.'
+  kling_flow: 'Calm and unhurried: the camera holds still or drifts very slowly; the characters move only a little
+    (breathing, blinking, a small gesture); wind moves grass, hair and cloaks; long quiet holds.'
+action:
+  devices:
+  - id: calm-faces
+    name: Calm faces, overwhelming force
+    how: fighters stay blank-faced and composed while the spells are enormous; the contrast is the drama.
+  - id: fight-inserts
+    name: Rapid detail inserts inside the fight
+    how: an eye snapping toward the enemy, a foot sliding back to brace on the ground, fingers spreading as a spell
+      forms, a staff tip glowing. These short cuts set up every big move.
+  - id: geometric-spells
+    name: Spells as clean geometric light
+    how: precise thin beams of bright white light with a faint violet edge; small, sharp geometric magic circles;
+      defensive barriers made of glowing translucent hexagonal panels that crack and shatter into glittering shards
+      under impact. Magic lights the whole frame.
+  - id: barrages
+    name: Barrages
+    how: many beams fired at once in volleys, streaking across the sky and lighting it up.
+  - id: weighty-footwork
+    name: Fluid, weighty full-body animation
+    how: precise economical footwork, cloaks and hair whipping with each move, flight and fast dashes with momentum.
+  - id: pov-framing
+    name: Point-of-view and surprise framing
+    how: shots from an attacker's or target's eye line; an ambush seen from the victim's point of view.
+  - id: light-contrast
+    name: Contrast in light
+    how: the soft daylight of the world gives way to hard, bright magic light on faces and ground; the sky glows
+      with spell light.
+  - id: sound
+    name: Sound
+    how: sudden silence before a spell, then a sharp crack or a deep resonant hum; music drives the climax.
+  keyframe_style: 'Style: a finished frame of a fight scene in a modern 2D TV fantasy anime, reminiscent of Frieren:
+    Beyond Journey''s End. Characters in crisp, clean cel animation: thin smooth dark-brown outlines, flat color
+    fills with one hard shadow tone, calm focused faces, no texture. Backgrounds softly hand-painted with pastel
+    greens and blues. Clear daylight, with bright clean magic light (white with a faint violet or blue edge) throwing
+    strong highlights on faces and ground. Tense, still moment before overwhelming power.'
+  kling_style: '2D TV anime, hand-drawn cel animation, thin clean outlines, flat cel shading with one hard shadow
+    tone, pastel backgrounds, clear daylight, reminiscent of Frieren: Beyond Journey''s End. Magic is clean geometric
+    light: thin bright white beams with a faint violet edge, sharp geometric magic circles, translucent hexagonal
+    barrier panels that shatter into glittering shards; it throws bright light on everything near it.'
+  kling_flow: Calm-faced fighters move in precise, economical bursts with full-body weight; quick close-ups of eyes,
+    hands and feet set up each move; spells erupt suddenly and fill the frame with light.

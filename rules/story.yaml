@@ -1,0 +1,25 @@
+# Story rules for the season and episode generators.
+
+season:
+  required: [id, title, logline, theme, question]
+  plot_points: [hook, lock-in, midpoint, dark-moment, climax, resolution]
+  episode_required: [n, title, a_plot, focus, ending]
+
+character:
+  required: [name, want, need, flaw, arc]
+  why:
+    name: "what they're called"
+    want: "what they consciously pursue"
+    need: "what they actually lack"
+    flaw: "the belief or habit that stops them"
+    arc: "who they are at the start, midpoint and end"
+
+episode:
+  required: [id, title, logline, structure, a_plot, focus]
+  structures:
+    three-act: [cold-open, setup, confrontation, midpoint, crisis, climax, resolution]
+    kishotenketsu: [ki, sho, ten, ketsu]
+    action: [cold-open, calm, threat, first-clash, turn, stillness, climax, aftermath]
+    short: [hook, turn, payoff]
+  scene_required: [id, purpose, value_shift, register, characters]
+  endings: [cliffhanger, revelation, sting, quiet-hook, resolution]

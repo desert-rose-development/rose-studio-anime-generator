@@ -1,0 +1,68 @@
+# SAMPLE season built around the Plateau Ambush scene. The story beyond episode 1 is placeholder: rewrite it.
+season:
+  id: bog-and-tilly
+  title: The Dragon-Blooded
+  logline: A steady frog commander escorts a nervous dragon-blooded sorcerer across the highlands while hunters close in on her bloodline.
+  theme: Strength is letting others carry you.
+  question: Will Tilly master her dragon blood before the hunters take her?
+  presets: {look: frieren, quiet: frieren, action: frieren, effects: frieren}
+  format: {aspect: "16:9", device: desktop, resolution: 480p}
+  keyframe_tool: flow
+
+characters:
+  tilly:
+    name: Tilly
+    main: true
+    arc_type: positive
+    want: To prove she isn't a burden on the journey.
+    need: To accept her dragon power instead of fearing it.
+    flaw: Believes her power will hurt the people she loves, so she holds it back until it's almost too late.
+    wound: Years ago her power flared and burned her family's home.
+    arc: {start: "nervous and clumsy, hiding her power", midpoint: "uses it and wins, then sees what it can destroy", end: "calls the dragon deliberately, trusting Bog to steady her"}
+    relationships: {bog: "from being protected by him to fighting beside him"}
+    short: Tilly (freckled young woman, copper-orange hair in a topknot, olive-brown cloak, scrolls)
+    look: "Tilly: a freckled young woman, copper-orange hair in a topknot, amber eyes, olive-brown hooded cloak over a cream tunic, scrolls at her belt"
+    refs: [../bog-and-tilly/episodes/ep01/plateau-ambush/assets/tilly-full.png]
+    acting: {posture: hunched and guarded, moves: clumsy and hurried, effort: trembling hands, emotion: wide darting eyes, never: attacks first, arc: "nervous until something clicks, then fierce and focused"}
+  bog:
+    name: Bog
+    main: true
+    arc_type: positive
+    want: To deliver Tilly safely, alone if he must.
+    need: To let someone else protect him for once.
+    flaw: Carries every burden himself and hides his injuries.
+    wound: Lost a unit he commanded when he relied on others.
+    arc: {start: "the shield that never asks for help", midpoint: "hurt badly and hiding it", end: "lets Tilly cover him and commands her as an equal"}
+    relationships: {tilly: "from her protector to her commander and partner"}
+    short: Bog (small yellow frog warrior, brown hooded scarf, green-brown tunic, dagger)
+    look: "Bog: a small yellow frog-folk warrior, big round eyes, brown hooded scarf, green-brown padded tunic, short steel dagger"
+    acting: {posture: low and coiled, moves: economical and precise, effort: a planted back foot and a still face, emotion: calm half-lidded eyes, never: panics or shouts}
+  hunter:
+    name: the hunter
+    main: false
+    want: To collect the bounty on dragon blood.
+
+places:
+  plateau:
+    line: a high plateau of green-gold grass and pale grey rock, scattered grey boulders, a gravel path, a cliff edge on the left and snowy mountains far behind
+    light: bright clear daylight from the upper left, pale blue sky
+
+plot_points:
+  - {kind: hook, episode: 1, what: "Mercenaries ambush the pair; Tilly's dragon breath wipes them out", pressures: "Tilly's fear of her own power"}
+  - {kind: lock-in, episode: 2, what: "A bounty letter shows someone is hunting dragon blood, with Tilly's face on it", pressures: "Bog's need to protect her alone"}
+  - {kind: midpoint, episode: 3, what: "Tilly wins a fight with her power but nearly burns Bog", pressures: "Tilly's flaw seems proven true"}
+  - {kind: dark-moment, episode: 4, what: "Bog, hiding a wound, collapses as the hunter catches them", pressures: "Bog's flaw costs them both"}
+  - {kind: climax, episode: 5, what: "Bog commands, Tilly calls the dragon on purpose, and they beat the hunter together", pressures: "both flaws resolved by trust"}
+  - {kind: resolution, episode: 5, what: "They walk on as partners; a second bounty letter flutters past", pressures: "the new normal"}
+
+setups:
+  - {id: white-blue-flame, what: "the white-blue glow in Tilly's eyes", planted_in: 1, paid_in: 5}
+  - {id: bounty-letter, what: "the letter found on a mercenary", planted_in: 1, paid_in: 2}
+  - {id: bog-wound, what: "Bog's arms shaking as he holds the blade", planted_in: 1, paid_in: 4}
+
+episodes:
+  - {n: 1, title: Plateau Ambush, file: episodes/ep01/episode.yaml, a_plot: "Survive the mercenary ambush", b_plot: "Tilly finds her nerve for the first time", focus: [tilly], arc_beats: {tilly: "uses her power for the first time, then fears what she did"}, register_mix: action-heavy, ending: "revelation: the bounty letter"}
+  - {n: 2, title: Embers, a_plot: "Track down who sent the mercenaries", b_plot: "Tilly refuses to practice her power", focus: [tilly, bog], arc_beats: {bog: "decides to protect her alone"}, register_mix: quiet-heavy, ending: "cliffhanger: the hunter is named"}
+  - {n: 3, title: Overgrown Ruin, a_plot: "Escape the owlbear in the ruin", b_plot: "Tilly's flame nearly burns Bog", focus: [tilly], arc_beats: {tilly: "wins with her power, then is terrified of it"}, register_mix: action-heavy, ending: "quiet-hook: Bog hides his burn"}
+  - {n: 4, title: The Collapse, a_plot: "Outrun the hunter", b_plot: "Bog's hidden wound gives out", focus: [bog], arc_beats: {bog: "his silence costs them; he finally asks for help"}, register_mix: balanced, ending: "cliffhanger: they're surrounded"}
+  - {n: 5, title: Dragon Command, a_plot: "Beat the hunter", b_plot: "Bog and Tilly fight as equals", focus: [tilly, bog], arc_beats: {tilly: "calls the dragon on purpose", bog: "lets her cover him"}, register_mix: action-heavy, ending: "resolution with a new bounty letter"}

@@ -1,0 +1,29 @@
+# anime-generator
+
+A generator for AI anime: plan a **season**, break it into **episodes**, break those into **scenes**, and build consistent keyframe and Kling prompts for every shot. Specs are YAML; a linter enforces everything learned so far (banned words, timing, weight on hits, static keyframes, screen sides, story structure), so quality doesn't depend on remembering the rules.
+
+It drafts only: keyframes are made in Google Flow (free) or Kling image, and video in Kling, by you.
+
+## The three generators
+| Level | Focus | Spec | Output |
+|---|---|---|---|
+| **Season** | Characters and the overarching plot: wants, needs, flaws, arcs, theme, plot points, setups and payoffs | `season.yaml` | `season.md`, the season bible |
+| **Episode** | Plot structure: cold open, A and B plots, three acts or kishōtenketsu, value shifts, ending hook | `episode.yaml` | `episode.md` plus scene spec stubs |
+| **Scene** | Shot structure and engagement: hook, turn, escalation, staging, acting, continuity | `spec.yaml` | `plan.md` plus per-shot keyframe instructions, Kling prompts and settings |
+
+## Quick start
+```
+pip install pyyaml pillow        # and ffmpeg for video commands
+python3 -I generator/animegen.py build examples/bog-and-tilly/season.yaml
+python3 -I generator/animegen.py build examples/bog-and-tilly/episodes/ep01/episode.yaml --stubs
+python3 -I generator/animegen.py build examples/bog-and-tilly/episodes/ep01/plateau-ambush/spec.yaml
+python3 -I tests/test_lint.py
+```
+
+## Using it with Claude
+Install it as a plugin (it bundles the skills), or attach the repo to a session; `CLAUDE.md` tells Claude how to work in it. Then ask for a season, an episode or a scene, and Claude interviews you, writes the spec, lints it and builds the prompts.
+
+## Extending
+- **New show style:** add `presets/<id>.yaml` with quiet and action registers and at least five signature devices each.
+- **New rule:** add it to `rules/rules.yaml` (and a test).
+- **New fundamentals:** add a file to `fundamentals/` and list it in its README.

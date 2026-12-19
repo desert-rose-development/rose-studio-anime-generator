@@ -1,0 +1,53 @@
+id: dandadan
+name: Dandadan (Science SARU), the exaggerated preset
+reminiscent_of: Dandadan
+exaggerated: true
+identity: simple character designs built to move freely; vibrancy in overdrive; rapid swings between horror, comedy,
+  romance and action; animation styles mixed for intensity or comedy; extreme perspective and elastic bodies.
+note: under this preset, faces and bodies may distort, but colors, outfits and identity stay exactly as the references.
+  Say so in the prompt.
+film_grain: false
+quiet:
+  devices:
+  - id: big-reactions
+    name: Comedic and romantic beats with big, wildly expressive react
+    how: Comedic and romantic beats with big, wildly expressive reactions (blushes, sweat drops, flailing) that
+      snap back to normal.
+  - id: bold-color-fields
+    name: Flat, bright color fields and graphic compositions; sudden g
+    how: Flat, bright color fields and graphic compositions; sudden genre shifts in color (a cozy scene turns eerie
+      with a color change).
+  - id: intimate-framing
+    name: Close, intimate framing for romance; snappy cuts for comedy.
+    how: Close, intimate framing for romance; snappy cuts for comedy.
+  keyframe_style: 'Style: a finished frame of a quiet comedic or romantic scene in a modern 2D TV anime, reminiscent
+    of Dandadan. Simple character designs with clean bold outlines, flat bright colors, very expressive faces, graphic
+    compositions with bold color fields, hand-painted backgrounds.'
+  kling_style: 2D TV anime, simple designs with bold outlines, flat bright colors, very expressive faces, graphic
+    bold color fields, reminiscent of Dandadan.
+  kling_flow: 'Snappy and expressive: quick reactions that exaggerate and snap back, playful camera, comedic timing.'
+action:
+  devices:
+  - id: elastic-bodies
+    name: Elastic bodies
+    how: 'Elastic bodies: stretching long into strikes, squashing on landings.'
+  - id: fisheye-perspective
+    name: Extreme fisheye-like perspective, spinning cameras and crash
+    how: Extreme fisheye-like perspective, spinning cameras and crash zooms.
+  - id: neon-color
+    name: Neon saturation
+    how: 'Neon saturation: hot pink, cyan, electric orange, acid green; a different color treatment for each enemy
+      or fight.'
+  - id: flat-bold-aura
+    name: Bold, thick, flat-colored aura and psychic effects with hard
+    how: Bold, thick, flat-colored aura and psychic effects with hard edges; the environment shatters.
+  keyframe_style: 'Style: a finished frame of a fight scene in a modern 2D TV action-comedy anime, reminiscent of
+    Dandadan. Simple character designs with clean bold outlines, flat color fills with one hard shadow tone, vivid
+    saturated neon colors (hot pink, cyan, electric orange, acid green), extreme perspective and foreshortening,
+    exaggerated poses and wildly expressive faces, bold flat-colored energy effects, hand-painted backgrounds.'
+  kling_style: 2D TV anime, hand-drawn cel animation, simple designs with bold outlines, flat cel shading, vivid
+    saturated neon colors, extreme perspective, exaggerated stretchy poses and wildly expressive faces, reminiscent
+    of Dandadan. Energy effects are bold, flat-colored and huge, and throw colored light on everything near them.
+  kling_flow: 'Explosive, elastic choreography: bodies stretch into every strike and squash on every landing, faces
+    exaggerate on impact and snap back; the camera spins and crash-zooms with the action and keeps the fighters
+    huge in the frame.'

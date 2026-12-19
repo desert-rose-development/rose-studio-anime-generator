@@ -1,0 +1,45 @@
+# Season spec: character-driven, overarching plot. See fundamentals/story-season.md.
+season:
+  id: SEASON_ID
+  title: ""
+  logline: ""
+  theme: ""                        # one sentence the season argues
+  question: ""                     # the one question the season answers
+  presets: {look: frieren, quiet: frieren, action: frieren, effects: frieren}
+  format: {aspect: "16:9", device: desktop, resolution: 480p}
+
+characters:
+  char_id:
+    name: ""
+    main: true
+    arc_type: positive             # positive, flat or negative
+    want: ""                       # what they consciously pursue
+    need: ""                       # what they actually lack
+    flaw: ""                       # the belief or habit in the way
+    wound: ""                      # where the flaw came from
+    arc: {start: "", midpoint: "", end: ""}
+    relationships: {}              # other_id: how it changes across the season
+    # visual fields, copied into scene stubs:
+    short: ""
+    look: ""
+    refs: []
+    acting: {posture: "", moves: "", effort: "", emotion: "", never: "", arc: ""}
+
+places: {}                         # place_id: {line: "", light: ""}, copied into scene stubs
+
+plot_points:                       # in order: hook, lock-in, midpoint, dark-moment, climax, resolution
+  - {kind: hook, episode: 1, what: "", pressures: ""}
+
+setups:                            # the setup/payoff ledger
+  - {id: "", what: "", planted_in: 1, paid_in: 2}
+
+episodes:
+  - n: 1
+    title: ""
+    file: episodes/ep01/episode.yaml
+    a_plot: ""
+    b_plot: ""
+    focus: []                      # whose arc moves most
+    arc_beats: {}                  # char_id: how they change in this episode
+    register_mix: action-heavy     # action-heavy, quiet-heavy, balanced
+    ending: ""

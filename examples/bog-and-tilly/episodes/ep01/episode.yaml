@@ -1,0 +1,58 @@
+episode:
+  id: ep01-plateau-ambush
+  n: 1
+  title: Plateau Ambush
+  season_file: ../../season.yaml
+  logline: On a high mountain road, Bog and Tilly are ambushed by three mercenaries, and Tilly's fear finally gives way to dragon fire.
+  structure: action
+  a_plot: Survive the mercenary ambush.
+  b_plot: Tilly finds her nerve for the first time, and is frightened by what she can do.
+  focus: [tilly]
+  target_seconds: 100
+  ending: {type: revelation, what: "A bounty letter on a fallen mercenary carries a sketch of Tilly's face."}
+
+beats:
+  - {part: cold-open, what: "A glint on a far boulder as two travelers walk the plateau road", scene: the-road}
+  - {part: calm, what: "Tilly fumbles her scrolls; Bog walks steady and watchful", scene: the-road}
+  - {part: threat, what: "The bald mercenary charges from hiding", scene: plateau-ambush}
+  - {part: first-clash, what: "Bog parries and takes a blow meant for Tilly", scene: plateau-ambush}
+  - {part: turn, what: "Tilly's fear clicks into focus", scene: plateau-ambush}
+  - {part: stillness, what: "One silent breath", scene: plateau-ambush}
+  - {part: climax, what: "The spirit-dragon breath", scene: plateau-ambush}
+  - {part: aftermath, what: "Tilly stares at her shaking hands; Bog finds the bounty letter", scene: the-letter}
+
+scenes:
+  - id: the-road
+    file: scenes/the-road/spec.yaml
+    purpose: Establish the pair, the place and Tilly's nerves before anything happens.
+    goal: Cross the plateau before dark.
+    conflict: Tilly's clumsiness; something watching them.
+    turn: Bog notices a glint on a boulder.
+    outcome: He says nothing and keeps walking, closer to her.
+    hook: A glint of steel behind a far boulder in the first second.
+    value_shift: {from: "peaceful", to: "uneasy", direction: down}
+    register: quiet
+    place: plateau
+    characters: [bog, tilly]
+    est_seconds: 20
+  - id: plateau-ambush
+    file: plateau-ambush/spec.yaml
+    purpose: The ambush, and Tilly's first use of her power.
+    value_shift: {from: "uneasy", to: "victorious, and Tilly changed", direction: up}
+    register: action
+    place: plateau
+    characters: [bog, tilly]
+    est_seconds: 50
+  - id: the-letter
+    file: scenes/the-letter/spec.yaml
+    purpose: Show the cost of the victory and turn a random ambush into a hunt.
+    goal: Tilly wants to understand what she did; Bog wants to know who sent them.
+    conflict: Tilly's fear of herself.
+    turn: Bog unfolds a letter with Tilly's face on it.
+    outcome: They aren't safe; they're hunted.
+    hook: Smoke curling from a long scorched trench.
+    value_shift: {from: "victorious", to: "hunted", direction: down}
+    register: quiet
+    place: plateau
+    characters: [bog, tilly]
+    est_seconds: 25

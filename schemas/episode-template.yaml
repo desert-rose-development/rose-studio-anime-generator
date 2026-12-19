@@ -1,0 +1,31 @@
+# Episode spec: plot structure. See fundamentals/story-episode.md.
+episode:
+  id: EPISODE_ID
+  n: 1
+  title: ""
+  season_file: ""                  # e.g. ../../season.yaml, to copy characters and places into scene stubs
+  logline: ""
+  structure: three-act             # three-act, kishotenketsu, action, short
+  a_plot: ""
+  b_plot: ""
+  focus: []
+  target_seconds: 180
+  ending: {type: cliffhanger, what: ""}   # cliffhanger, revelation, sting, quiet-hook, resolution
+
+beats:                             # every part of the structure, in order, each pointing at a scene
+  - {part: cold-open, what: "", scene: ""}
+
+scenes:
+  - id: ""
+    file: scenes/SCENE/spec.yaml
+    purpose: ""
+    goal: ""
+    conflict: ""
+    turn: ""
+    outcome: ""
+    hook: ""
+    value_shift: {from: "", to: "", direction: up}   # direction: up or down
+    register: action
+    place: ""
+    characters: []
+    est_seconds: 30

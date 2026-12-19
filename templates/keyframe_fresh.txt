@@ -1,0 +1,6 @@
+Same art style as the first image. {aspect} anime keyframe, a calm static moment before the action. {framing}: {staging}. {layers}
+Characters exactly as in the reference images: {characters}. Nobody looks at the camera.
+Place: {place}.
+Light: {light}. Faces clearly lit and readable.
+Style: {keyframe_style} Characters in crisp flat cel shading with smooth even outlines and no texture; only the background is softly painted.
+No text, lettering, speech bubbles or watermarks; no realistic skin texture, no 3D or CGI look{grain_clause}.

@@ -1,0 +1,74 @@
+# Rules the generator enforces. Edit these to change behavior; the linter reads this file.
+# Every entry was learned from a failed generation.
+
+prompt:
+  warn_chars: 2200        # Kling follows shorter prompts better; trim beats and acting first
+  max_chars: 2500         # hard limit for a Kling prompt
+  camera_sentence_max_words: 12
+  dialogue_max_words: 3
+
+# Words that break video generation. Checked in every text field of every shot.
+banned_everywhere:
+  - {pattern: '\bsakuga\b', why: 'draws white streaks'}
+  - {pattern: '\bsmears?\b', why: 'draws white streaks'}
+  - {pattern: 'speed[- ]lines?', why: 'draws white streaks'}
+  - {pattern: 'motion blur', why: 'draws streaks and smudges'}
+  - {pattern: '\barcs?\b', why: 'draws white crescents; write "sweeps in a wide curve"'}
+  - {pattern: 'silhouett', why: 'turns characters into black blobs (allowed only in a shot marked final_fade)'}
+  - {pattern: '\bbacklit\b', why: 'turns characters into black blobs (allowed only in a shot marked final_fade)'}
+  - {pattern: 'in shadow', why: 'turns characters into black blobs (allowed only in a shot marked final_fade)'}
+  - {pattern: 'white[- ]?(flash|out)', why: 'gives white-out frames; flashes go in the edit'}
+  - {pattern: 'flash frame', why: 'gives white-out frames; flashes go in the edit'}
+  - {pattern: 'slow[- ]motion', why: 'the model stalls; ramp speed in the edit'}
+  - {pattern: '\bgrim\b|\bovercast\b|\bweathered\b|\bgritty\b', why: 'pushes the look toward dull Western realism'}
+  - {pattern: '\brealistic\b|\bphotoreal', why: 'gives a 3D-rendered look'}
+  - {pattern: 'motion multiples|multiple limbs', why: 'creates extra limbs'}
+
+fade_words: ['silhouett', 'backlit', 'in shadow']   # allowed in a shot with final_fade: true
+
+# Extra words banned in keyframe prompts (characters must stay flat cel).
+banned_keyframe:
+  - {pattern: 'watercolou?r', why: 'spreads painterly texture onto the characters'}
+  - {pattern: '\bsketch', why: 'adds texture'}
+  - {pattern: '\bgrain\b', why: 'adds texture (unless the preset uses film grain)'}
+  - {pattern: 'flying toward the camera', why: 'adds streaks'}
+
+# Keyframes are static positioning shots: these verbs mean action leaked into a keyframe.
+keyframe_action_verbs: [strikes, striking, swings, swinging, slashes, slashing, lunges, lunging, clash, clashes, clashing,
+  parries, parrying, hits, hitting, punches, punching, kicks, kicking, fires, firing, explodes, exploding, leaps, leaping,
+  falls, falling, mid-swing, mid-strike, impact, collides, colliding]
+
+keyframe:
+  max_characters: 3
+
+# Minimum seconds per beat type (from the time budget).
+beat_minimums:
+  simple: 1.5      # a step, a look, a line
+  exchange: 2.0    # an exchange of blows
+  swap: 2.5        # a swap or teleport
+  forming: 3.0     # something forming: a spell, a creature
+  release: 2.5     # a big release
+  hold: 2.0        # the final hold
+  insert: 0.5      # a detail insert
+  pause: 1.5       # a held beat
+sheet_handle: 1.0  # extra second at the start when the start frame is a reference sheet
+
+# Beat types that are hits must describe the four parts of weight.
+hit_types: [exchange, release]
+hit_fields: [anticipation, impact, reaction, follow_through]
+
+# Signature devices per shot from the shot's register (quiet or action).
+min_devices_per_shot: 2
+
+modes:
+  kling-4.5-preview: {min: 3, max: 45, needs_start_frame: true, elements: false, end_frame: optional}
+  kling-omni-ref:    {min: 3, max: 30, needs_start_frame: false, elements: 7, end_frame: false}
+  kling-4.0-keyframes: {min: 3, max: 15, needs_start_frame: true, elements: false, end_frame: optional}
+  kling-motion-control: {min: 3, max: 30, needs_start_frame: true, elements: false, end_frame: false}
+  other: {min: 1, max: 60, needs_start_frame: false, elements: false, end_frame: optional}
+
+max_clip_seconds_recommended: 8   # colors drift on longer clips
+
+start_methods: [chain, crop, insert, edit, intro-sheet, fresh, sheet, none]
+shot_jobs: [establish, reveal, action, reaction, insert, pause, pillow, payoff, bridge]
+cut_reasons: [cause-effect, match-action, reaction, eyeline, bridge, match-shape, contrast, scene-change, end]

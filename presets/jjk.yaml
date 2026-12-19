@@ -1,0 +1,59 @@
+id: jjk
+name: Jujutsu Kaisen (MAPPA)
+reminiscent_of: Jujutsu Kaisen
+exaggerated: false
+identity: martial-arts close combat with real weight; a mobile camera that follows every strike; heavy use of perspective
+  and foreshortening; extremely expressive faces under strain; cinematic, often dark urban framing; cursed energy
+  as thick, dark-edged flowing energy.
+film_grain: false
+quiet:
+  devices:
+  - id: cinematic-framing
+    name: Cinematic, film-like framing in dialogue
+    how: 'Cinematic, film-like framing in dialogue: off-center compositions, deep focus, foreground objects partly
+      blocking the frame, occasional tilted angles for unease.'
+  - id: hard-light
+    name: Strong directional light
+    how: 'Strong directional light: hard shadows across faces, backlit windows, streetlights, dusk; urban spaces
+      (corridors, rooftops, classrooms, alleys).'
+  - id: loose-until-tense
+    name: Characters loose and casual until tension enters; small, sha
+    how: Characters loose and casual until tension enters; small, sharp shifts of expression signal danger.
+  - id: pause-before-violence
+    name: Long pauses with ambient city sound before violence.
+    how: Long pauses with ambient city sound before violence.
+  keyframe_style: 'Style: a finished frame of a quiet scene in a modern 2D TV action anime, reminiscent of Jujutsu
+    Kaisen. Characters in clean bold black outlines, flat color fills with one hard shadow tone, expressive anime
+    faces. Cinematic off-center composition, strong directional light with hard shadows, rich but slightly muted
+    urban colors, hand-painted background.'
+  kling_style: 2D TV anime, hand-drawn cel animation, bold clean outlines, flat cel shading with hard shadows, cinematic
+    framing and strong directional light, rich muted colors, reminiscent of Jujutsu Kaisen.
+  kling_flow: 'Still, tense and cinematic: slow camera moves, deliberate small gestures, sharp changes of expression,
+    silence before something breaks.'
+action:
+  devices:
+  - id: traveling-camera
+    name: The camera travels with each strike in one unbroken move, sw
+    how: The camera travels with each strike in one unbroken move, swinging around the fighters.
+  - id: foreshortening
+    name: Strong foreshortening
+    how: 'Strong foreshortening: fists and feet driven straight at the lens.'
+  - id: extreme-faces
+    name: Faces push to extremes mid-fight
+    how: 'Faces push to extremes mid-fight: gritted teeth, wide eyes, fierce grins, then snap back.'
+  - id: cursed-energy
+    name: Cursed energy
+    how: 'Cursed energy: thick flowing aura with dark edges and bright cores (blue, red, purple), crackling over
+      fists; impacts crater concrete and throw debris.'
+  - id: high-contrast-color
+    name: Saturated, high-contrast color with dramatic grading.
+    how: Saturated, high-contrast color with dramatic grading.
+  keyframe_style: 'Style: a finished frame of a fight scene in a modern 2D TV action anime, reminiscent of Jujutsu
+    Kaisen. Characters in clean bold black outlines, flat color fills with one hard shadow tone, fierce expressive
+    faces, dynamic perspective with foreshortening. Rich saturated colors with strong contrast, hand-painted urban
+    or natural background.'
+  kling_style: 2D TV anime, hand-drawn cel animation, clean bold black outlines, flat cel shading with one hard
+    shadow tone, rich saturated colors, strong contrast, reminiscent of Jujutsu Kaisen. Energy is thick and flowing
+    with dark edges and bright cores and throws colored light on everything near it.
+  kling_flow: Fluid, fast hand-to-hand choreography with weight on every blow; the camera travels with the fighters,
+    following each strike in one unbroken move, and keeps them large in the frame.

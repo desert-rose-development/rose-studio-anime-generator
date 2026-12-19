@@ -1,0 +1,67 @@
+id: demon-slayer
+name: Demon Slayer (ufotable)
+reminiscent_of: Demon Slayer
+exaggerated: false
+identity: 2D characters moving through fully realized 3D environments with sweeping camera paths; elemental technique
+  effects inspired by ukiyo-e woodblock prints (Hokusai-style curling waves, stylized flames, lightning); compositing
+  that layers light, haze, depth of field and particles like live-action cinematography; deep blacks and sharp highlights
+  on blades and effects.
+note: night scenes are part of this look; keep faces readable with strong moonlight or effect light and rim light.
+film_grain: false
+quiet:
+  devices:
+  - id: taisho-setting
+    name: Taisho-era Japan
+    how: 'Taisho-era Japan: wooden houses, paper screens, bamboo groves, snowy mountains, misty forests, lantern-lit
+      towns.'
+  - id: haze-and-depth
+    name: Atmospheric haze and depth of field
+    how: 'Atmospheric haze and depth of field: soft-focus foregrounds, drifting mist, falling snow or petals.'
+  - id: warm-vs-moonlight
+    name: Warm, gentle family and travel moments with soft light, cont
+    how: Warm, gentle family and travel moments with soft light, contrasted with cold blue moonlit nights.
+  - id: gliding-camera
+    name: Slow, smooth camera glides through 3D spaces.
+    how: Slow, smooth camera glides through 3D spaces.
+  keyframe_style: 'Style: a finished frame of a quiet scene in a modern 2D TV anime, reminiscent of Demon Slayer.
+    Characters in clean cel animation with crisp dark outlines and two-tone cel shading. Richly detailed hand-painted
+    Japanese setting with layered depth, soft atmospheric haze and shallow depth of field, gentle warm light or
+    cool moonlight, faces clearly lit.'
+  kling_style: 2D TV anime, hand-drawn cel animation on detailed 3D-feeling painted environments, crisp outlines,
+    two-tone cel shading, atmospheric haze and depth of field, gentle layered light, reminiscent of Demon Slayer.
+  kling_flow: 'Smooth and atmospheric: the camera glides slowly through deep spaces; mist, snow or petals drift;
+    small, sincere gestures.'
+action:
+  devices:
+  - id: sweeping-camera
+    name: Sweeping 3D camera paths
+    how: 'Sweeping 3D camera paths: the camera spins around fighters, races alongside them and dives through the
+      environment.'
+  - id: ukiyoe-effects
+    name: Ukiyo-e elemental techniques
+    how: 'Ukiyo-e elemental techniques: flowing water drawn as curling Hokusai-style waves trailing every sword
+      stroke; stylized flames, lightning and wind with bold outlines and painted textures; each fighter''s element
+      has its own color.'
+  - id: deep-blacks
+    name: Deep blacks and sharp highlights
+    how: 'Deep blacks and sharp highlights: strong contrast, glints on blade edges, effects glowing like real light
+      sources.'
+  - id: still-then-explosive
+    name: Contrast in timing
+    how: 'Contrast in timing: near-still slow moments right before a decisive strike, then explosive speed.'
+  - id: layered-compositing
+    name: Layered compositing
+    how: 'Layered compositing: dust, embers, sparks and haze in the foreground and background around the action;
+      strong camera shake on impacts.'
+  keyframe_style: 'Style: a finished frame of a fight scene in a modern 2D TV anime, reminiscent of Demon Slayer.
+    Characters in clean cel animation with crisp dark outlines and two-tone cel shading with deep shadows, intense
+    focused faces. Detailed painted environment with layered depth, deep blacks and sharp highlights on blades,
+    elemental technique effects drawn in ukiyo-e woodblock style (curling waves, stylized flames) that glow like
+    real light sources, embers and haze around the fighters.'
+  kling_style: 2D TV anime, hand-drawn cel animation in detailed 3D-feeling painted environments, crisp outlines,
+    two-tone cel shading with deep blacks and sharp highlights, layered haze, embers and depth of field, reminiscent
+    of Demon Slayer. Sword techniques trail elemental effects drawn in ukiyo-e woodblock style, curling Hokusai-like
+    waves or stylized flames, that glow and light the fighters.
+  kling_flow: The camera sweeps around and alongside the fighters through the 3D space; a near-still breath before
+    each decisive strike, then explosive speed; elemental effects trail every sword stroke; strong camera shake
+    on impacts.

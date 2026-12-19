@@ -1,0 +1,62 @@
+# Scene spec. Claude fills this in from the interview; `animegen build` turns it into prompts.
+# Field reference: schemas/spec-format.md. Run `python3 generator/animegen.py presets` for device ids.
+
+scene:
+  id: SCENE_ID
+  title: ""
+  logline: ""                      # one sentence: what happens and why it matters
+  format: {aspect: "16:9", device: desktop, resolution: 480p}   # 9:16 for phone
+  presets: {look: frieren, quiet: frieren, action: frieren, effects: frieren}
+  effects_note: ""                 # only if effects come from another preset: describe them in the look's rendering
+  keyframe_tool: flow              # flow (free) or kling (credits)
+  editor: capcut
+  style_anchor: ""                 # path to the approved image that defines the look
+  sides: {left: "", right: ""}     # fixed for the whole scene
+
+places:
+  place_id:
+    line: ""                       # the location in one sentence, with colors; pasted word for word
+    light: ""                      # direction, quality, color, sky; pasted word for word
+
+characters:
+  char_id:
+    name: ""
+    short: ""                      # name (3-5 visual identifiers with colors): used in Kling prompts
+    look: ""                       # full visual description with colors: used in keyframe prompts
+    refs: []                       # reference images to add as ingredients
+    element_id: ""                 # Kling Element, for Omni-Ref
+    acting: {posture: "", moves: "", effort: "", emotion: "", never: "", arc: ""}
+
+shots:
+  - id: 1
+    title: ""
+    job: establish                 # establish reveal action reaction insert pause pillow payoff bridge
+    purpose: ""                    # "This shot exists to show ..."
+    register: action               # quiet or action
+    devices: []                    # 2+ signature device ids from the register's direction preset
+    place: place_id
+    mode: kling-4.5-preview        # kling-4.5-preview kling-omni-ref kling-4.0-keyframes kling-motion-control other
+    size: wide                     # extreme-wide wide full medium medium-close close extreme-close insert
+    angle: eye-level               # eye-level low worms-eye high overhead dutch ots pov profile
+    in_frame: []                   # everyone visible in the first frame
+    enters: []                     # characters who arrive during the shot (needs intro-sheet in 4.5)
+    start:
+      method: fresh                # chain crop insert edit intro-sheet fresh sheet none
+    keyframe:                      # static positioning only: nobody mid-action
+      framing: ""
+      dominant: ""
+      staging: ""
+      pose: {}                     # char_id: line of action, weight, intent, eyeline
+      layers: ""                   # foreground / midground / background
+    scene: ""                      # SCENE line: what this moment is in the story
+    first_frame: ""
+    optics: ""
+    beats:
+      - {dur: 2, type: simple, action: "", camera: "The camera ..."}
+      # hits: {dur: 2.5, type: exchange, anticipation: "", impact: "", reaction: "", follow_through: "", camera: ""}
+    acting: {}                     # char_id: posture, weight, intent and reaction through the shot
+    physics: ""
+    lighting_effects: ""           # light thrown by effects in this shot
+    audio: ""
+    end_state: ""                  # the next shot starts exactly here
+    cut_to_next: {reason: cause-effect, why: ""}
