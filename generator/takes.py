@@ -179,7 +179,7 @@ def shot_text(sc, s, rules):
         who = sc.name(w.get("who", ""))
         outfit = sc.chars.get(w.get("who"), {}).get("outfit", [])
         outer = w.get("outer") or next((g["garment"] for g in outfit if g.get("layer") == "outer"), "outer garment")
-        under = w.get("shows") or next(("the " + g["garment"] for g in outfit if g.get("layer") == "under"), "the layer beneath")
+        under = w.get("shows") or next(("the " + g["garment"] for g in outfit if g.get("layer") in ("base", "under")), "the layer beneath")
         txt += (f" The cut lands across {who}'s {w.get('where', 'body').rstrip('.')}: the {outer} tears open along the line of the cut,"
                 f" showing {under} beneath; {who} clutches it and staggers.")
     if s.get("flash"):
@@ -363,6 +363,10 @@ def take_prompt(sc, ti, rules):
     if garments:
         cl += " Garments: " + "; ".join(garments) + "."
     out.append(cl)
+    bl = [f"{sc.name(ck)}'s {g['garment']}" + (f" in flat {g['colour']}" if g.get("colour") else "")
+          for ck in present for g in sc.chars[ck].get("outfit", []) if g.get("layer") == "base"]
+    if bl:
+        out.append(FX["base_layer"].format(list="; ".join(bl)))
     if any(s_.get("wound") for p_ in parts for s_ in p_.get("shots", [])):
         out.append(FX["wound"]["rule"])
     out.append(FX["cloth"]["hair"])
@@ -613,8 +617,8 @@ def lint(sc, rules):
             if not c.get("colors"):
                 r.warn(f"character {ck}", "no 'colors' (the plain colour list that keeps one hand, one line)")
             for g in c.get("outfit", []):
-                if g.get("layer") and g["layer"] not in ("outer", "mid", "under"):
-                    r.warn(f"character {ck}", f"outfit layer '{g['layer']}' should be outer, mid or under")
+                if g.get("layer") and g["layer"] not in ("outer", "mid", "under", "base"):
+                    r.warn(f"character {ck}", f"outfit layer '{g['layer']}' should be outer, mid, under or base")
             if c.get("creature") and not c["creature"].get("blood"):
                 r.warn(f"character {ck}", "creature has no 'blood' (ink, ichor, sap, sparks...); say what runs out of it")
             if not c.get("body"):
@@ -790,7 +794,7 @@ def lint(sc, rules):
                 if w_:
                     if w_.get("who") not in here:
                         r.err(sw, f"wound on '{w_.get('who')}' who isn't in this part")
-                    elif not (w_.get("shows") or any(g.get("layer") == "under" for g in sc.chars[w_["who"]].get("outfit", []))):
+                    elif not (w_.get("shows") or any(g.get("layer") in ("under", "base") for g in sc.chars[w_["who"]].get("outfit", []))):
                         r.warn(sw, f"wound but {sc.name(w_['who'])} has no 'under' layer and no 'shows': say what the tear reveals")
                 if s.get("storyboard") and not any(x.get("key") == s["storyboard"] for x in sc.panels):
                     r.err(sw, f"storyboard '{s['storyboard']}' is not a sheet panel key")

@@ -78,6 +78,10 @@ pw_ = T.take_prompt(scw, 0, RULES)
 ok = "WOUNDS THROUGH CLOTHES" in pw_ and "showing the his padded undershirt" not in pw_ and "tears open along the line of the cut" in pw_
 fails += not ok
 print(("PASS" if ok else "FAIL") + " wound through clothes")
+scb = scene(lambda d: d["characters"]["bog"]["outfit"].append({"garment": "fitted undershirt", "material": "light-cotton", "layer": "base", "colour": "pale grey"}))
+ok = "BASE LAYER: Bog's fitted undershirt in flat pale grey" in T.take_prompt(scb, 0, RULES)
+fails += not ok
+print(("PASS" if ok else "FAIL") + " base layer")
 sc = scene()
 p1 = T.take_prompt(sc, 0, RULES)
 for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",

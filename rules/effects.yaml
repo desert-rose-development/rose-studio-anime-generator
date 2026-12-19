@@ -45,6 +45,11 @@ wound:
     of the cut and the layer beneath shows through; the innermost layer over the torso never tears open. The cut line
     stays visible in every later shot. Wounds themselves are finished in the edit.
 
+base_layer: >-
+  BASE LAYER: {list}. A base layer is fitted and follows the body's shape exactly, in one flat matte colour with a
+  single shadow tone, with no folds, seams, prints, texture or highlights; it stays on and intact in every shot, even
+  when everything over it is torn away, so the body's shape always reads clearly through it.
+
 cloth:
   rule: >-
     CLOTH: every garment moves by its material: heavy cloth swings slowly and settles late; light cloth flutters fast

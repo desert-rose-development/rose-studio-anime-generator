@@ -39,6 +39,8 @@ characters:
     face: ""                       # the face in words, matched to the face panel
     physicality: ""                # mass, build, how they move, land and get thrown
     outfit: []                     # [{garment: "long coat", material: heavy-wool, layer: outer}, {garment: "linen shirt", material: light-cotton, layer: under}]
+                                   # layer: base = a fitted, flat-colour layer that always stays on: a clean surface for overlays in post
+                                   #   {garment: "fitted undershirt", material: light-cotton, layer: base, colour: "pale grey"}
     who: ""                        # acting: posture, how they move, how they show effort and feeling, what they never do
     voice: ""                      # voice profile, if they speak
     silent: ""                     # or how they sound without words
