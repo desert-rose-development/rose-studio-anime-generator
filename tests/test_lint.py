@@ -61,6 +61,9 @@ for must in ("START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY",
     ok = must in p1
     fails += not ok
     print(("PASS" if ok else "FAIL") + f" take prompt contains '{must}'")
+ok = "Tilly's face is drawn exactly as PANEL" in p1
+fails += not ok
+print(("PASS" if ok else "FAIL") + " close-ups point at the face panel")
 ok = len(p1) <= RULES["prompt"]["max_chars"]
 fails += not ok
 print(("PASS" if ok else "FAIL") + f" take prompt under the limit ({len(p1)} chars)")

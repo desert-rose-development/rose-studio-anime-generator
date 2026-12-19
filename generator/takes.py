@@ -350,7 +350,13 @@ def take_prompt(sc, ti, rules):
             dd = float(s.get("dur", 0))
             label = (s.get("label", "") + ". ") if s.get("label") else ""
             framing = (cap(s["framing"].rstrip(".")) + ": ") if s.get("framing") else ""
-            shots.append(f"{fmt(tt)}-{fmt(tt + dd)} | {label}{framing}{shot_text(sc, s, rules)}")
+            body = shot_text(sc, s, rules)
+            if "close" in s.get("framing", "").lower():   # close-ups drift to generic faces: point at the face panel
+                for ck in here:
+                    n = sc.char_panel(ck, "face")
+                    if n and re.search(r"\b" + re.escape(sc.name(ck)) + r"\b", s.get("framing", "") + " " + body, re.I):
+                        body += f" {sc.name(ck)}'s face is drawn exactly as PANEL {n}: the same proportions, eye size and features."
+            shots.append(f"{fmt(tt)}-{fmt(tt + dd)} | {label}{framing}{body}")
             tt += dd
         L.append("SHOTS: " + " ".join(shots))
         if p.get("order_of_events"):

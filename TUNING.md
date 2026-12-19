@@ -14,7 +14,7 @@ Any key in `rules/rules.yaml` can be overridden; story rules go under `story:`. 
 tuning:
   beat_minimums: {exchange: 2.5, forming: 3.5}
   tail: 0.75
-  sheet_handle: 3.0
+  sheet_handle: 1.0
   exaggeration_default: strong
   allow_default: [smears]
   prompt: {warn_chars: 2000}

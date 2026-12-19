@@ -15,7 +15,7 @@ Kling 4.5 can't combine reference assets with a start frame, so every reference 
 - **Place panels:** an empty establishing view; "take the place only, no figures from it."
 - Each take gets its own sheet with only what it needs; numbers follow the panel list. Keep it to about 16 panels.
 - **Kling copies what it sees:** name the panels a part doesn't use ("PANELS 4, 5 are NOT used in this part"), or characters appear early.
-- **The sheet lingers.** ITOKIRI reported a quarter second; our test showed about 3 seconds. Budget a 3-second handle (`sheet_handle`) and trim it in the edit, or Kling squeezes the film into what's left.
+- **The sheet hold depends on the wording.** With a weak sheet rule our first test held it for about 3 seconds and squeezed the film; with the current block ("show it for only the first 6 frames... do not linger") the second test cut away at 0.25 s and every part landed within a quarter second of its scripted time. Keep a 1-second handle and trim it in the edit.
 
 ## Prompt order (the generator assembles it)
 1. **Sheet rule:** what the sheet is, how fast to cut away, panels are design reference only, storyboards give staging only.
@@ -39,10 +39,11 @@ Wind-up, commitment through the whole body, hit-stop, blocks that give, knockbac
 Smears, speed lines, flash frames and silhouettes aren't banned outright; they're **allowed only where stated**. With `scene.allow`, the generator adds a sentence that limits them to exact moments (a flash only on the frame a blow lands, marked FLASH). Without it, they're forbidden. Our early white-outs came from unscoped flashes.
 
 ## Known failures and fixes
-- **The sheet stays on screen:** the 3-second handle; stronger sheet wording.
+- **The sheet stays on screen:** the current sheet block; if it still lingers, raise `sheet_handle` in tuning.
 - **Parts squeezed or stretched:** fixed part lengths in the clock and "never shortened" in each part; leave enough duration for the handle.
 - **Sparks become fireballs:** the impacts block ("a few small sparks; never an explosion").
-- **Faces drift younger or generic:** face panels, age in the faces block, storyboards excluded from design.
+- **Faces drift younger or generic, worst in close-ups:** face panels, age in the faces block, storyboards excluded from design, every close-up pointed at the face panel (automatic), and the face description saying what the face is never ("never large, round or doll-like eyes").
+- **Geography breaks in a complicated move:** keep moves on the line between the sides; a character who must stay put gets a rule ("Tilly stays at the far left edge").
 - **Blocks with no weight:** force rules plus a reaction that moves someone.
 - **Characters appear too early:** name unused panels in the input map; say exactly when entrances happen.
 - **A wound disappears in the next take:** wounds are carried forward automatically from each part's `wounds`.
