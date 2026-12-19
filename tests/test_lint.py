@@ -97,7 +97,7 @@ pn = T.take_prompt(scn, 0, RULES)
 ok = "STORYBOARD PANELS" not in pn and len(scn.use_take(0)) == 8 and "IDENTITY AT EVERY DISTANCE" in pn
 fails += not ok
 print(("PASS" if ok else "FAIL") + " take without storyboards: no storyboard panels, identity markers present")
-sc = scene()
+sc = scene(lambda d: d["takes"][0].pop("storyboards", None))   # the full feature set, storyboards on
 p1 = T.take_prompt(sc, 0, RULES)
 for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
