@@ -555,7 +555,7 @@ def take_prompt(sc, ti, rules):
     if "quiet" in regs or any(s.get("voice") or s.get("label") == "HELD" for p in parts for s in p.get("shots", [])):
         out.append(sc.block("holds"))
     world = sc.scene.get("world") or (place.get("line") and f"{place['line']}.")
-    if world and place.get("weather"):
+    if world and place.get("weather") and str(place["weather"]).strip().lower() not in ("none", "still"):
         world = sent(world) + " WEATHER, never still: " + sent(place["weather"])
     if world:
         pn = [str(n) for n in (sc.place_panel(p.get("place", sc.scene.get("place"))) for p in parts) if n]
@@ -1086,7 +1086,7 @@ def lint(sc, rules):
             if pk not in sc.places:
                 r.err(pw, f"place '{pk}' not in places")
             elif not sc.places[pk].get("weather"):
-                r.err(pw, f"place '{pk}' has no 'weather': every place has some (a mild wind, drifting cloud, mist, rain); a dead-still sky reads flat")
+                r.err(pw, f"place '{pk}' has no 'weather': give it some (a mild wind, drifting cloud, mist, rain), or `weather: none` for a deliberately still place; a still sky by accident reads flat")
             dpre = sc.preset(reg)
             ids = {d["id"] for d in dpre[reg]["devices"]}
             bad = [d for d in p.get("devices", []) if d not in ids]
