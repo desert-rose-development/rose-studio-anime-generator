@@ -35,6 +35,8 @@ python3 -I generator/animegen.py tuning <spec>
 python3 -I generator/animegen.py log <spec> --take N [--part P --shot S] --verdict rushed|ok|slow|failed [--issue X]
 python3 -I generator/animegen.py suggest [--apply]
 python3 -I generator/animegen.py issues
+python3 -I generator/animegen.py cuts CLIP
+python3 -I generator/animegen.py build SPEC --layout cards|topics
 python3 -I generator/animegen.py setpieces [--style ID] [--kind KIND] [--show ID]
 python3 -I generator/animegen.py patterns [--style ID]
 python3 -I generator/animegen.py example <spec> --take N --name NAME
@@ -48,6 +50,9 @@ Stories live in their own project repos (made with `animegen.py new project <nam
 
 ## Learning loop
 When a generation fails in a new way, add the fix where it will stick: a block in `rules/blocks.yaml`, a banned word or minimum in `rules/rules.yaml`, wording or a style description in a preset, or a linter check with a test in `tests/test_lint.py`. Then rerun the tests.
+
+## Reviews
+The `anime-review` skill reviews every returned clip against `out/take-N/manifest.yaml` and logs scores, set-piece verdicts (worked, weaker, missing, overdone), issues and the person's thoughts.
 
 ## Fight vocabulary
 `rules/setpieces.yaml` (39 set pieces: sequences of shots with slots), `rules/patterns.yaml` (rules that hold across a fight, added as FIGHT GRAMMAR), `rules/style_profiles.yaml` (each show's rhythm, palette, effects, patterns and favoured set pieces). All come from `reference/studies/` (show and Kling clips broken down shot by shot). Scenes should be built from set pieces; every build records them in `out/take-N/manifest.yaml` so reviews can score each one.

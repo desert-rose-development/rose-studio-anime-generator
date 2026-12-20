@@ -61,13 +61,15 @@ PRESETS = takes.PRESETS
 
 
 # ---------------------------------------------------------------- scenes (takes)
-def lint_scene(path):
+def lint_scene(path, layout=None):
     sc = takes.Scene(path, tuning.project_defaults(path))
+    if layout:
+        sc.scene["layout"] = layout
     return sc, takes.lint(sc, RULES)
 
 
-def build(spec_path, out=None):
-    sc, rep = lint_scene(spec_path)
+def build(spec_path, out=None, layout=None):
+    sc, rep = lint_scene(spec_path, layout)
     print(rep.text())
     if rep.errors:
         print(f"\n{len(rep.errors)} error(s): fix the spec before building.")
@@ -213,6 +215,21 @@ def cmd_contact(clip, out, fps):
     print(f"Wrote {out}")
 
 
+def cmd_cuts(clip, threshold=0.3):
+    """Hard cuts in a clip (ffmpeg scene detection), with shot lengths."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", clip, "-vf", f"select='gt(scene,{threshold})',metadata=print:file=-",
+                        "-an", "-f", "null", "-"], capture_output=True, text=True)
+    times = [float(m) for m in re.findall(r"pts_time:([0-9.]+)", r.stdout + r.stderr)]
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip],
+                               capture_output=True, text=True).stdout.strip() or 0)
+    prev = 0.0
+    print(f"{len(times)} cuts in {dur:.2f} s")
+    for i, t in enumerate(times + [dur], 1):
+        print(f"  shot {i}: {prev:6.2f} - {t:6.2f}  ({t - prev:.2f} s)")
+        prev = t
+    return times
+
+
 def cmd_new(kind, sid, d):
     if kind == "project":
         return cmd_new_project(sid, d)
@@ -252,6 +269,9 @@ def main():
     p = sp.add_parser("tuning"); p.add_argument("spec")
     p = sp.add_parser("log"); p.add_argument("spec"); p.add_argument("--take", required=True); p.add_argument("--part"); p.add_argument("--shot")
     p.add_argument("--verdict", required=True, choices=tuning.VERDICTS); p.add_argument("--issue", action="append", default=[]); p.add_argument("--score", action="append", default=[])
+    p.add_argument("--setpiece", action="append", default=[], help="ID=worked|weaker|missing|overdone, e.g. x-block.v1=weaker")
+    p.add_argument("--thought", action="append", default=[], help="what you wanted versus what you got, in your words")
+    p.add_argument("--build", help="the build folder the take came from (default: the spec's out/)")
     p.add_argument("--note"); p.add_argument("--clip")
     p = sp.add_parser("suggest"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--apply", action="store_true")
     p = sp.add_parser("issues")
@@ -261,7 +281,7 @@ def main():
     p = sp.add_parser("promote"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--min", type=float, default=8.0)
     p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene", "project"]); p.add_argument("id"); p.add_argument("--dir")
     p = sp.add_parser("lint"); p.add_argument("spec")
-    p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--stubs", action="store_true")
+    p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--layout", choices=["topics", "cards"]); p.add_argument("--stubs", action="store_true")
     p = sp.add_parser("sheet"); p.add_argument("out"); p.add_argument("imgs", nargs="+")
     p = sp.add_parser("intro-sheet"); p.add_argument("out"); p.add_argument("--main", required=True); p.add_argument("--new", action="append", required=True)
     p = sp.add_parser("numbered-sheet"); p.add_argument("out")
@@ -269,6 +289,7 @@ def main():
     p.add_argument("--big", dest="items", action="append", type=lambda v: (v, True))
     p = sp.add_parser("crop-watermark"); p.add_argument("inp"); p.add_argument("out")
     p = sp.add_parser("last-frame"); p.add_argument("clip"); p.add_argument("out"); p.add_argument("--crop", action="store_true")
+    p = sp.add_parser("cuts"); p.add_argument("clip"); p.add_argument("--threshold", type=float, default=0.3)
     p = sp.add_parser("contact-sheet"); p.add_argument("clip"); p.add_argument("out"); p.add_argument("--fps", type=float, default=4)
     p = sp.add_parser("stitch"); p.add_argument("rest", nargs=argparse.REMAINDER)
     a = ap.parse_args()
@@ -282,7 +303,8 @@ def main():
     elif a.cmd == "tuning":
         print(tuning.describe(configure(a.spec)))
     elif a.cmd == "log":
-        path, e = tuning.log_result(a.spec, a.take, a.part, a.shot, a.verdict, a.issue, a.note, a.clip, tuning.parse_scores(a.score))
+        path, e = tuning.log_result(a.spec, a.take, a.part, a.shot, a.verdict, a.issue, a.note, a.clip, tuning.parse_scores(a.score),
+                                    tuning.parse_setpieces(a.setpiece), a.thought, a.build)
         where = f"take {e['take']}" + (f" part {e['part']}" if "part" in e else "") + (f" shot {e['shot']} ({e['type']}, {e['dur']:g}s)" if "shot" in e else "")
         print(f"Logged to {path}: {where}: {e['verdict']}")
     elif a.cmd == "suggest":
@@ -333,7 +355,7 @@ def main():
         configure(a.spec)
         k = spec_kind(a.spec)
         if k == "scene":
-            return build(a.spec, a.out)
+            return build(a.spec, a.out, a.layout)
         import story
         return story.build_season(a.spec, a.out) if k == "season" else story.build_episode(a.spec, a.out, a.stubs)
     elif a.cmd == "sheet":
@@ -348,6 +370,8 @@ def main():
         print(f"Wrote {a.out}")
     elif a.cmd == "last-frame":
         cmd_last_frame(a.clip, a.out, a.crop)
+    elif a.cmd == "cuts":
+        cmd_cuts(a.clip, a.threshold)
     elif a.cmd == "contact-sheet":
         cmd_contact(a.clip, a.out, a.fps)
     elif a.cmd == "stitch":

@@ -103,6 +103,36 @@ def strip_magic(text):
     return " ".join(out)
 
 
+def character_card(sc, ck, speaks=False):
+    """Everything about one character, once (card layout)."""
+    c = sc.chars[ck]
+    n = sc.char_panel(ck)
+    fp = sc.face_panels(ck)
+    refs = ([f"PANEL {n}"] if n else []) + ([f"face PANEL{'S' if len(fp) > 1 else ''} {' and '.join(map(str, fp))}"] if fp else [])
+    bits = []
+    if c.get("age"):
+        bits.append(sent(cap(str(c["age"]))))
+    for label, key in (("Height", "height"), ("Body", "body"), ("Face", "face"), ("Colours", "colors"),
+                       ("Recognisable at any distance by", "identity"), ("Moves", "physicality")):
+        if c.get(key):
+            bits.append(f"{label}: {sent(str(c[key]))}")
+    wear = [f"{g['garment']}" + (f" ({g['material']})" if g.get("material") else (f" ({g['moves']})" if g.get("moves") else ""))
+            for g in c.get("outfit", [])]
+    if wear:
+        bits.append("Wears: " + "; ".join(wear) + ".")
+    who = c.get("who")
+    if not who and isinstance(c.get("acting"), dict):
+        a = c["acting"]
+        who = " ".join(sent(x) for x in (a.get("posture"), a.get("moves"), a.get("never") and f"never {a['never']}") if x)
+    if who:
+        bits.append(f"Who: {sent(who)}")
+    if c.get("silent"):
+        bits.append(f"Voice: {sent(c['silent'])}")
+    elif c.get("voice") and speaks:
+        bits.append(f"Voice: {sent(c['voice'])}")
+    return f"CARD {c.get('name', ck).upper()}" + (f" ({', '.join(refs)})" if refs else "") + ": " + " ".join(bits)
+
+
 def active_patterns(sc):
     p = sc.scene.get("patterns")
     if p in (None, "none", []):
@@ -374,6 +404,7 @@ def take_prompt(sc, ti, rules):
     film = take_film(take)
     aspect = sc.scene.get("format", {}).get("aspect", "16:9")
     allow = set(sc.scene.get("allow", rules.get("allow_default", [])))
+    cards = (take.get("layout") or sc.scene.get("layout")) == "cards"
     out = []
 
     out.append(sc.block("sheet").format(n_panels=len(sc.plist), aspect=aspect))
@@ -400,7 +431,10 @@ def take_prompt(sc, ti, rules):
         names = names if len(boards_used) == 1 else ", ".join(map(str, boards_used[:-1])) + " and " + str(boards_used[-1])
         out.append(sc.block("storyboards").format(panels=("PANEL " if len(boards_used) == 1 else "PANELS ") + names))
     faces = [(ck, sc.face_panels(ck)) for ck in present if sc.face_panels(ck) and sc.chars[ck].get("face")]
-    if faces:
+    if faces and cards:
+        out.append(sc.block("faces_cards").format(face_list="; ".join(
+            (f"PANEL {ns[0]} is" if len(ns) == 1 else "PANELS " + " and ".join(map(str, ns)) + " are") + f" {sc.name(ck)}'s face" for ck, ns in faces)))
+    elif faces:
         def pl(ns):
             return f"PANEL {ns[0]} is" if len(ns) == 1 else "PANELS " + " and ".join(map(str, ns)) + " are"
         out.append(sc.block("faces").format(
@@ -417,6 +451,11 @@ def take_prompt(sc, ti, rules):
     hook = take.get("hook") or (sc.scene.get("hook") if ti == 0 else "")
     if hook:
         out.append(sc.block("hook").format(hook=sent(hook)))
+    if cards:
+        out.append(sc.block("cards_header"))
+        talk = {s_["voice"]["who"] for p_ in parts for s_ in p_.get("shots", []) if s_.get("voice")}
+        for ck in present:
+            out.append(character_card(sc, ck, ck in talk))
 
     style_reg = "action" if action else "quiet"
     style = look[style_reg]["kling_style"]
@@ -439,15 +478,18 @@ def take_prompt(sc, ti, rules):
                                        light=place.get("light", "clear light").rstrip(".")))
     palette = [sc.chars[ck].get("colors") for ck in present if sc.chars[ck].get("colors")]
     palette += [pl.get("colors") for pl in sc.places.values() if pl.get("colors")]
-    if palette:
+    if cards:
+        pls = [pl.get("colors") for pl in sc.places.values() if pl.get("colors")]
+        out.append(sc.block("on_model").format(places=(", and the place in " + "; ".join(pls)) if pls else ""))
+    elif palette:
         out.append(sc.block("one_hand").format(palette="; ".join(palette)))
     out.append(sc.block("detail"))
-    mk = [f"{sc.name(ck)}: {sc.chars[ck]['identity'].rstrip('.')}" for ck in present if sc.chars[ck].get("identity")]
+    mk = [] if cards else [f"{sc.name(ck)}: {sc.chars[ck]['identity'].rstrip('.')}" for ck in present if sc.chars[ck].get("identity")]
     if mk:
         out.append(sc.block("identity").format(markers="; ".join(mk)))
     out.append(sc.block("acting")[look.get("acting_style", "film")])
     out.append(sc.block("composition"))
-    hts = [f"{sc.name(ck)}: {sc.chars[ck]['height'].rstrip('.')}" for ck in present if sc.chars[ck].get("height")]
+    hts = [] if cards else [f"{sc.name(ck)}: {sc.chars[ck]['height'].rstrip('.')}" for ck in present if sc.chars[ck].get("height")]
     if hts:
         out.append(sc.block("sizes").format(heights="; ".join(hts)))
     out.append(sc.block("colour_light").format(light=place.get("light", "the scene light").rstrip(".")))
@@ -477,10 +519,16 @@ def take_prompt(sc, ti, rules):
     if action or masses:
         phys = list(sc.block("physicality"))
         mass_line = phys.pop(0).format(masses="; ".join(masses)) if masses else phys.pop(0) and None
+        if cards:   # masses live in the cards; secondary motion, breath and contact are said by CLOTH and FORCE
+            mass_line = None
+            phys = [x for x in phys if not x.startswith(("SECONDARY MOTION", "BREATH", "CONTACT"))]
         out.append("PHYSICALITY: " + " ".join(f"{i}. {r}" for i, r in enumerate(([mass_line] if mass_line else []) + phys, 1)))
     ex = sc.scene.get("exaggeration") or ("extreme" if look.get("exaggerated") else rules.get("exaggeration_default", "strong"))
     if action:
-        out.append(sc.block("exaggeration")[ex])
+        exa = sc.block("exaggeration")[ex]
+        if cards:
+            exa = re.sub(r"\s*Faces and designs stay[^.]*\.(\s*only the bodies and the motion are pushed\.)?|;\s*only the bodies and the motion are pushed", "", exa, flags=re.I)
+        out.append(exa)
     if hits:
         out.append(sc.block("impacts"))
     # damage, cloth, skin, particles, effects
@@ -510,7 +558,7 @@ def take_prompt(sc, ti, rules):
     cl = FX["cloth"]["rule"]
     if mats_used:
         cl += " Materials: " + "; ".join(f"{m}: {FX['cloth']['materials'][m]}" for m in mats_used) + "."
-    if garments:
+    if garments and not cards:
         cl += " Garments: " + "; ".join(garments) + "."
     out.append(cl)
     bl = [f"{sc.name(ck)}'s {g['garment']}" + (f" in flat {g['colour']}" if g.get("colour") else "")
@@ -522,7 +570,7 @@ def take_prompt(sc, ti, rules):
     out.append(FX["cloth"]["hair"])
     out.append(FX["skin"]["rule"])
     bodies_ = [f"{sc.name(ck)}: {sc.chars[ck]['body'].rstrip('.')}" for ck in present if sc.chars[ck].get("body")]
-    out.append(FX["body"]["rule"] + (" " + "; ".join(bodies_) + "." if bodies_ else ""))
+    out.append(FX["body"]["rule"] + (" " + "; ".join(bodies_) + "." if bodies_ and not cards else ""))
     pts = sc.scene.get("particles", [])
     if pts:
         out.append("PARTICLES: " + "; ".join(f"{p_}: {FX['particles'][p_]}" for p_ in pts if p_ in FX["particles"]) + ". " + FX["particles"]["variety"])
@@ -537,12 +585,15 @@ def take_prompt(sc, ti, rules):
             f"{k.upper().replace('-', ' ')}: {custom.get(k) or FX['effects'].get(k, '')}" for k in used_fx) + ".")
     if action:
         out.append(sc.block("epic")[sc.scene.get("intensity", rules.get("intensity_default", "epic"))])
-    out.append(sc.block("cuts"))
+    out.append(sc.block("cuts_short" if cards else "cuts"))
     if action:
-        out.append(sc.block("positioning"))
+        out.append(sc.block("positioning_short" if cards else "positioning"))
     for reg in ("action", "quiet"):
         if reg in regs:
-            out.append(sc.block("camera")[reg] if len(regs) == 1 else f"In the {reg} parts, " + sc.block("camera")[reg][0].lower() + sc.block("camera")[reg][1:])
+            cam = sc.block("camera")[reg]
+            if cards:
+                cam = cam.replace(" It always stays on one side of the line between the sides.", "")
+            out.append(cam if len(regs) == 1 else f"In the {reg} parts, " + cam[0].lower() + cam[1:])
     rh = [sc.block("rhythm")[r] for r in ("action", "quiet") if r in regs]
     cats = ("impact_frames", "smears", "speed_lines", "flash_frames", "silhouettes")
     motion_bits = [sc.block("allow")[k] for k in cats if k in allow]
@@ -564,8 +615,9 @@ def take_prompt(sc, ti, rules):
         out.append(f"DIRECTION ({reg}): " + flow)
     if devs:
         out.append("SIGNATURE DEVICES: " + "; ".join(f"{n}: {h}" for n, h in devs) + ".")
-    out.append("CHARACTERS: each character's own acting below overrides the show's general acting.")
-    for ck in present:
+    if not cards:
+        out.append("CHARACTERS: each character's own acting below overrides the show's general acting.")
+    for ck in ([] if cards else present):
         c = sc.chars[ck]
         who = c.get("who")
         if not who and isinstance(c.get("acting"), dict):
@@ -575,7 +627,7 @@ def take_prompt(sc, ti, rules):
         if who:
             out.append(f"WHO {c['name'].upper()} IS: {who}")
     speakers = {s["voice"]["who"] for p in parts for s in p.get("shots", []) if s.get("voice")}
-    if speakers or any(sc.chars[ck].get("silent") for ck in present):
+    if speakers or (not cards and any(sc.chars[ck].get("silent") for ck in present)):
         vl = " ".join(f"{sc.name(ck).upper()}: {sc.chars[ck].get('voice', 'a clear natural voice').rstrip('.')}." for ck in speakers if ck in sc.chars)
         silent = "; ".join(f"{sc.name(ck)} ({sc.chars[ck]['silent'].rstrip('.')})" for ck in present if ck not in speakers and sc.chars[ck].get("silent"))
         out.append(sc.block("voices").format(voice_list=vl, silent=silent or "no one").strip())
@@ -584,7 +636,10 @@ def take_prompt(sc, ti, rules):
     out.append(sc.block("audio").format(music="" if sc.scene.get("music") else "; no music", audio_extra=(" " + sent(sc.scene["audio"])) if sc.scene.get("audio") else ""))
     for r in sc.scene.get("extra_rules", []):
         out.append(f"{r['title'].upper()}: {r['text']}")
-    out.append(sc.block("constraints").format(props="; ".join(sc.scene.get("props", [])) or "every object keeps its count"))
+    con = sc.block("constraints").format(props="; ".join(sc.scene.get("props", [])) or "every object keeps its count")
+    if cards:
+        con = re.sub(r" the camera is 30 degrees or more off the line of the action;| things of one kind differ in size, spacing and direction \([^)]*\);", "", con)
+    out.append(con)
 
     st = states(sc)
     t = 0.0
@@ -1148,5 +1203,6 @@ def manifest(sc, ti, rules, prompt=""):
     pats = active_patterns(sc)[:rules.get("max_patterns", 8)]
     if prompt and "FIGHT GRAMMAR" not in prompt:
         pats = []
-    return {"take": take.get("id", ti + 1), "setpieces": items, "patterns": pats,
+    return {"take": take.get("id", ti + 1), "layout": take.get("layout") or sc.scene.get("layout") or "topics",
+            "setpieces": items, "patterns": pats,
             "hand_written_shots": sum(1 for p in take.get("parts", []) for s in p.get("shots", []) if not s.get("from_setpiece"))}

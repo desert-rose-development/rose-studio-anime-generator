@@ -191,5 +191,14 @@ check("unknown set piece", lambda d: d["takes"][0]["parts"][0].update(shots=[{"s
 check("set piece missing cast", lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "slots": {"attacker": "bald"}}]), "needs slot 'defender'")
 check("unknown pattern", lambda d: d["scene"].update(patterns=["nope"]), "unknown pattern")
 
+
+# card layout: every character fact once, same story
+scx = scene(lambda d: d["scene"].update(layout="cards"))
+pc = T.take_prompt(scx, 0, RULES)
+pt = T.take_prompt(scene(), 0, RULES)
+ok = "CARD BOG" in pc and "WHO BOG IS" not in pc and "IDENTITY AT EVERY DISTANCE" not in pc and pt.split("=== PART")[1] == pc.split("=== PART")[1]
+fails += not ok
+print(("PASS" if ok else "FAIL") + " card layout: one card per character, parts unchanged")
+
 shutil.rmtree(tmp)
 sys.exit(1 if fails else 0)

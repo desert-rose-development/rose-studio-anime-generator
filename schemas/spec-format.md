@@ -82,7 +82,7 @@ A shot entry can be a set piece from rules/setpieces.yaml instead of a hand-writ
 Each build writes `out/take-N/manifest.yaml`: the set pieces and variants in the take with their times, the patterns used, and how many shots were hand-written. Reviews score each set piece.
 
 ## scene (take fields)
-`mode`, `place`, `style_anchor`, `allow` (smears, speed_lines, flash_frames, silhouettes), `exaggeration` (subtle, strong, extreme), `fight_rules`, `props`, `extra_rules`, `music`, `audio`, `blocks` (override any block in `rules/blocks.yaml`).
+`layout` (`topics`, the default, or `cards`: one card per character holding every fact about them once; also `build --layout`), `mode`, `place`, `style_anchor`, `allow` (smears, speed_lines, flash_frames, silhouettes), `exaggeration` (subtle, strong, extreme), `fight_rules`, `props`, `extra_rules`, `music`, `audio`, `blocks` (override any block in `rules/blocks.yaml`).
 
 ## characters (take fields)
 `age`, `height`, `body` (build and proportions), `outfit` (list of `{garment, material}` from rules/effects.yaml, or `moves`), `colors`, `face`, `physicality`, `who`, `voice` or `silent`, plus `name`, `short`, `look`.

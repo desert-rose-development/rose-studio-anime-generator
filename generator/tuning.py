@@ -112,9 +112,22 @@ def parse_scores(items):
     return out
 
 
-def snapshot_prompt(spec_path, take_id, pdir):
+SP_VERDICTS = ["worked", "weaker", "missing", "overdone"]
+
+
+def parse_setpieces(items):
+    out = {}
+    for it in items or []:
+        k, _, v = it.partition("=")
+        if v not in SP_VERDICTS:
+            raise SystemExit(f"set piece verdict must be ID=one of {SP_VERDICTS}; got {it!r}")
+        out[k if "." in k else k + ".v1"] = v
+    return out
+
+
+def snapshot_prompt(spec_path, take_id, pdir, build_dir=None):
     """Keep the exact prompt a logged take was built from, so results can be tied to wording."""
-    src = Path(spec_path).parent / "out" / f"take-{take_id}" / "prompt.txt"
+    src = (Path(build_dir) if build_dir else Path(spec_path).parent / "out") / f"take-{take_id}" / "prompt.txt"
     if not src.exists() or not pdir:
         return None
     import hashlib
@@ -127,7 +140,7 @@ def snapshot_prompt(spec_path, take_id, pdir):
     return h
 
 
-def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, clip, scores=None):
+def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, clip, scores=None, setpieces=None, thoughts=None, build_dir=None):
     """Record how a generated take (or one part or shot of it) came out."""
     spec_path = Path(spec_path).resolve()
     if verdict not in VERDICTS:
@@ -156,10 +169,21 @@ def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, cli
     else:
         entry["shots"] = [{"type": s.get("type", "simple"), "dur": float(s.get("dur", 0))} for p in parts for s in p.get("shots", [])]
     pdir, proj = find_project(spec_path.parent)
-    entry["prompt"] = snapshot_prompt(spec_path, take.get("id", take_id), pdir)
+    entry["prompt"] = snapshot_prompt(spec_path, take.get("id", take_id), pdir, build_dir)
     t = (proj.get("tuning") or {})
     active = sorted(f"extra:{b}" for b in (t.get("block_extra") or {})) + sorted(f"blocks:{b}" for b in (t.get("blocks") or {}))
-    for k, v in (("scores", scores), ("issues", issues), ("note", note), ("clip", clip), ("wording", active)):
+    bdir = Path(build_dir) if build_dir else Path(spec_path).parent / "out"
+    mf = bdir / f"take-{take.get('id', take_id)}" / "manifest.yaml"
+    if mf.exists():
+        m = yaml.safe_load(mf.read_text()) or {}
+        entry["layout"] = m.get("layout", "topics")
+        entry["patterns"] = m.get("patterns", [])
+        known = {x["id"] for x in m.get("setpieces", [])}
+        bad = [k for k in (setpieces or {}) if k not in known]
+        if bad:
+            raise SystemExit(f"set pieces {bad} are not in this take's manifest ({sorted(known) or 'none'})")
+    for k, v in (("scores", scores), ("setpieces", setpieces), ("thoughts", thoughts), ("issues", issues), ("note", note),
+                 ("clip", clip), ("wording", active)):
         if v:
             entry[k] = v
     path = results_path(spec_path)

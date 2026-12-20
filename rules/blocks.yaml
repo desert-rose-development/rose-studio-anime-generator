@@ -206,3 +206,22 @@ constraints: >-
   is 30 degrees or more off the line of the action; every character appears once per shot; hands have the right
   number of fingers; things of one kind differ in size, spacing and direction (stones, grass blades, sparks, debris,
   snowflakes); {props}; no subtitles, captions or written words on screen.
+
+# ---- card layout (scene or take `layout: cards`): every fact about a character once, in its card
+cards_header: >-
+  CHARACTERS: one card per character. Everything about a character is in their card and nowhere else; it holds in every
+  shot and at every distance, and each character's own acting here overrides the show's general acting.
+faces_cards: >-
+  FACES: {face_list}. Each face is drawn exactly as its panel and its card describe, above all in close-ups: never
+  different, prettier or more realistic.
+on_model: >-
+  ON MODEL: every shot is drawn by the same hand as the panels, with the same line colour and fills, and each character
+  in their own card's colours{places}. Proportions, sizes relative to each other and identity markers never change,
+  disappear or swap between characters; when faces are small, silhouettes and markers carry recognition. Props keep
+  their size relative to the body that holds them.
+cuts_short: >-
+  CUTS: each shot states its size and angle; every cut changes the size by two steps or more or moves the camera 45
+  degrees or more. Never a slightly different version of the same angle.
+positioning_short: >-
+  POSITIONING: bodies are exactly where each shot's POSITIONS put them; feet stay on the ground unless a jump is written;
+  bodies never float, slide without cause or swap places between shots.
