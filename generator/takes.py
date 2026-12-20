@@ -84,6 +84,25 @@ def expand_setpiece(entry, chars, name, where):
     return out, list(sp.get("fx", [])), []
 
 
+MAGIC = re.compile(r"\b(spells?|magic|energy|aura|psychic)\b", re.I)
+
+
+def strip_magic(text):
+    """For takes without effects: drop every clause about magic, keeping each section's label."""
+    out = []
+    for sec in re.split(r"(?<=\.)\s+(?=[A-Z][A-Z ]{2,}: )", text.strip()):
+        m = re.match(r"([A-Z][A-Z ]{2,}: )(.*)", sec, re.S)
+        label, body = (m.group(1), m.group(2)) if m else ("", sec)
+        keep = []
+        for sent_ in re.split(r"(?<=\.)\s+", body):
+            cl = [c for c in re.split(r";\s*", sent_.rstrip(".")) if c and not MAGIC.search(c)]
+            if cl:
+                keep.append("; ".join(cl) + ".")
+        if keep:
+            out.append(label + " ".join(keep))
+    return " ".join(out)
+
+
 def active_patterns(sc):
     p = sc.scene.get("patterns")
     if p in (None, "none", []):
@@ -411,6 +430,7 @@ def take_prompt(sc, ti, rules):
     if not has_fx:
         detail = re.sub(r"\s*EFFECTS: .*?(?= [A-Z][A-Z ]+:|$)", "", detail)
         detail = re.sub(r";?\s*when magic appears[^.]*\.", ".", detail)
+        detail = strip_magic(detail)
     if detail:
         style = f"Reminiscent of {look['reminiscent_of']}."
     if action and "quiet" in regs and look["quiet"].get("style_detail"):
