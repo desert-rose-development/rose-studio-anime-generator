@@ -97,12 +97,13 @@ fight_staging:
   - "A shot begins where the last ended: same places, poses, wounds and things in hands."
 
 force:
-  - "WIND-UP: every attack starts with a big, readable wind-up: the attacker coils far back, weight sinking onto the back foot, shoulders twisting away, the weapon drawn far back, held for a beat."
+  - "LOAD: every attack is loaded before it is thrown: weight shifts onto the back foot and the weapon cocks back, then it fires. The load is as quick as the strike: an instant for fast blows; only the biggest blow of the scene holds its load."
+  - "AIM: strikes go at the centre of the target's body unless the shot gives a reason; the line angles to wherever that is."
   - "COMMITMENT: the attack is thrown with the whole body: the back foot drives off the ground, hips then shoulders then arms whip through in order, the body leaning far past its own feet."
   - "CONTACT: most contacts are quick and flow straight into the next move; only the biggest blows land with something special, exactly as their shot says. Nothing stays still for more than an instant after a blow."
   - "A BLOCK NEVER STOPS DEAD: the force goes through the blocker: the weapon is driven back into his own body, his elbows fold, his arms are slammed back, his knees buckle, his feet plough the ground and he is pushed back a full body length or more."
   - "KNOCKBACK: whoever takes a blow is moved by it: thrown, spun, knocked off their feet, sent sliding; distances are big and clear."
-  - "FOLLOW-THROUGH: after the strike the attacker's momentum carries on: a stumble past, the weapon swinging through to the far side, cloaks and hair flying after the bodies stop."
+  - "MOMENTUM: every swing has real mass and keeps going in its own direction; the next move starts where the last one ended: a forehand that misses carries round into a backhand, a lunge carries the body a step past, cloaks and hair fly on after the bodies stop."
   - "RECOVERY: after every exchange bodies heave for breath and reset their stance; nobody snaps back to neutral."
 
 physicality:

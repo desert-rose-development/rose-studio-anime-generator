@@ -847,7 +847,7 @@ def story_checks(sc, rules, r):
             if x.get("type") in rules["hit_types"] and big:
                 before = text(shots[k - 1][2]) if k else ""
                 if not (W.search(t) or W.search(before)):
-                    r.err(sw, "a big blow with no wind-up: write the wind-up in this shot or the one before (test v2: a chop came from nowhere)")
+                    r.err(sw, "a big blow with no load: write it (weight back, weapon cocked; it can be quick) in this shot or the one before (test v2: a chop came from nowhere)")
             if D.search(t) and not L.search(t):
                 r.err(sw, "something dodges or misses here but the shot doesn't say where the blow ends up (into the ground, past a face, through a boulder)")
             if S.search(t):

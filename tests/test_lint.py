@@ -229,7 +229,7 @@ def _nowind(d):
             if isinstance(v, str):
                 x[k] = re.sub(r"(?i)inhal|gathers?|wind|raise|draw|coil|cock|rear|haul|lift", "x", v)
     sh[1].update(type="release", hit_size="big")
-check("big blow without a wind-up", _nowind, "no wind-up")
+check("big blow without a load", _nowind, "no load")
 def _dodge(d):
     x = d["takes"][0]["parts"][0]["shots"][0]
     for k in [k for k, v in x.items() if isinstance(v, str) and k not in ("camera", "size", "angle", "type")]:
