@@ -156,6 +156,8 @@ cut_reasons: [cause-effect, match-action, reaction, eyeline, bridge, match-shape
 # Beats layout (2026-12-20): modeled on the known-good owlbear prompt (bog-and-tilly references/known-good).
 beats:
   prefix: "REFERENCE SHEET. The first frame is not part of the film: it is a reference sheet. The sheet is silent and is not shown: the film begins on the very next frame with a hard cut to shot 1, full frame, and never shows the sheet or its panels again. The panels are design reference only. People and places look exactly like their panels. Poses, framing and action come only from the text. All timings count from the cut."
+  continuity: "Each shot begins exactly where the last one ended: same places, poses and things in hands; nobody slides or shifts between shots."
+  impact_words: "ring|burst|star|wave|crack|spray|blast|shockwave|flash|crater|gouge|furrow|smear"
   physical: "Every blow has physical weight: the air of a swing ruffles cloth and flattens grass, feet are driven down into the ground and gouge it, whoever holds off a blow is shoved by it, and thrown bodies arc and fall."
   camera: "Use extreme camera angles: very low angles, side views along the line of the fight, tight close-ups on eyes, hands and blades, wide lenses during action. Hard cuts at a varied rhythm: some quick, some held."
   effects:

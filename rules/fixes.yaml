@@ -103,6 +103,9 @@ issues:
   style-lost:
     why: both fighters fought the same way; the fighting styles on the cards didn't show in the beats
     advice: write each fighter's style into the verbs of every beat (the big one heaves, hacks, lumbers; the small one slips, darts, deflects), never neutral words like "clash" or "trade blows"
+  momentum-stops:
+    why: a counter beat froze the attacker's swing mid-motion and the weapon passed through a body (the forearm cut in v5)
+    advice: in every counter beat say what the attacker's body is still doing ("as the swing carries on past him, Bog nicks the passing forearm"); frame interactions medium so the space reads, not close
   scale-jump:
     why: one hit was far bigger than every other hit in the same fight; the escalation jumped instead of climbing
     advice: raise the earlier hits (more pushback, more of the place reacting) or bring the big one down so the fight climbs in steps
@@ -125,7 +128,7 @@ issues:
 # suggest averages them and points the weakest at the issues that usually cause it.
 scores:
   faces: [faces-morph, wrong-character]
-  bodies: [style-lost, flight-unphysical, extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
+  bodies: [momentum-stops, style-lost, flight-unphysical, extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
   positioning: [direction-flip, reaction-late, positions-reset, duplicate-character, scenery-pop, insert-mismatch, hiding-impossible, geography-broken, sides-flipped]
   weight: [scale-jump, weak-impact, static, dead-freeze]
   timing: [rushed, skipped, sheet-shown]

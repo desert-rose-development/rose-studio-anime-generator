@@ -40,7 +40,9 @@ Lessons from the plateau review (2026-12-19). The linter checks what it can; the
 - **Wounds come from blows we see,** and show on the cloth or skin where the blow landed.
 - **The beats fill the clip.** If the beats are shorter than the generation, Kling invents its own shots to fill the rest.
 
-## Working with the person
+- **The other fighter keeps moving.** In a counter beat, say what the attacker's body is still doing: his swing carries on past, and Bog's dagger meets it on the way. A swing that stops so the counter can land reads as broken (v5's forearm cut).
+- **Every hit gets one stylized impact,** sized to the blow: a spray of sparks and grit for a small one, a ring of dust snapping out for a medium one, a ring blasting across the ground with a flash for the big one. That's the "umph" (v5's kick).
+
 Planning is collaborative. The person has their own ideas and knows when one is bad; your job is to draw those ideas out, add options and craft, and build what you agree on together. Never plan a scene alone and present it as done.
 - **Ask before proposing.** Before suggesting any beats, ask what the scene is for and what they already picture: the moment they want to see, who wins, what should feel cool, any shot they have in mind, what to test. Offer choices where they help, but leave room for their own answer.
 - **Propose options, then narrow.** Offer two or three directions or a few candidate beats, say what each buys, and let them pick, cut and add. Ask about any beat you invented that they didn't ask for.

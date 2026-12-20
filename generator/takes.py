@@ -872,6 +872,8 @@ def story_checks(sc, rules, r):
                 sw = f"{tw} part {p.get('id', '?')} shot {si}"
                 if not x.get("action"):
                     r.err(sw, "the beats layout writes each sub-beat from its `action:`; this one has none")
+                if x.get("type") in rules["hit_types"] and not re.search(rules["beats"].get("impact_words", "x^"), str(x.get("action", "")) + " " + str(x.get("effect", "")), re.I):
+                    r.warn(sw, "a hit with no stylized impact: give it one sized to the blow (a spray of sparks, a ring of dust snapping out, a wave of air through the grass)")
                 if not (x.get("shot") or x.get("size")):
                     r.err(sw, "say the framing: `size:` and `angle:` (or a free `shot:` line like 'Hard cut on the swing, low angle')")
         slow = []
@@ -1516,7 +1518,7 @@ def beats_prompt(sc, ti, rules):
     d = "Direction (applies to every shot): " + sent(direction)
     if fx:
         d += " Effects: " + "; ".join(fx) + "."
-    d += " " + B["physical"] + " " + B["camera"]
+    d += " " + B["physical"] + " " + B.get("continuity", "") + " " + B["camera"]
     if "power_bands" in rules:
         d += " " + power_text(sc, rules).split(" THE AIR MOVES")[0].replace("POWER ", "Power ")
     if not any(p.get("fx") or p.get("effects") for p in take.get("parts", [])):
