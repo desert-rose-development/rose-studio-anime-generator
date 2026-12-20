@@ -88,6 +88,12 @@ issues:
   duplicate-character:
     why: the same character appeared twice in one shot (a foreground over-the-shoulder figure and the same man in the midground)
     advice: an over-the-shoulder shot must be over the shoulder of someone who really stands there in the previous shot; the linter checks that the foreground character isn't also placed elsewhere in the same shot.
+  flight-unphysical:
+    why: a thrown body flew in a straight line without dropping, too slowly for that (test weight-flurry, the kick)
+    extra: {constraints: "Thrown bodies obey gravity: they arc and drop, tumble, bounce and skid unless moving so fast they blur."}
+  scale-jump:
+    why: one hit was far bigger than every other hit in the same fight; the escalation jumped instead of climbing
+    advice: raise the earlier hits (more pushback, more of the place reacting) or bring the big one down so the fight climbs in steps
   scenery-pop:
     why: scenery appeared, grew or moved (a boulder growing out of the ground)
     extra: {constraints: "Scenery is fixed: rocks, boulders and trees never appear, grow, shrink or move between shots or within them."}
@@ -107,9 +113,9 @@ issues:
 # suggest averages them and points the weakest at the issues that usually cause it.
 scores:
   faces: [faces-morph, wrong-character]
-  bodies: [extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
+  bodies: [flight-unphysical, extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
   positioning: [positions-reset, duplicate-character, scenery-pop, insert-mismatch, hiding-impossible, geography-broken, sides-flipped]
-  weight: [weak-impact, static, dead-freeze]
+  weight: [scale-jump, weak-impact, static, dead-freeze]
   timing: [rushed, skipped, sheet-shown]
   camera: [weak-cut, camera-dead]
   composition: [flat-composition, duplicate-character]
