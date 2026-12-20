@@ -15,3 +15,4 @@ They are the evidence behind rules/setpieces.yaml, rules/patterns.yaml and rules
 | 08 | [Attack on Titan scale and traversal](08-aot-scale-traversal.md) | show |
 
 To add a study: make contact sheets (`animegen.py contact-sheet`), write the beats and devices here, then add or update set pieces, patterns and the style profile, with the study number in `studies`.
+| 09 | Air and force in three AI fight clips (sword duel in rain, city brawl, night-city summons) | visible moving air, clash rings, thrashing cloth, bursts of whole-frame motion, ride-along flights |

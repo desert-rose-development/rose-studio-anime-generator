@@ -1030,6 +1030,44 @@ setpieces:
       dur: 1.5
       type: simple
       action: 'full speed snaps back: the {weapon} whips past and {target} is already twisting away from it'
+  clash-ring:
+    name: Clash ring
+    kind: clash
+    intensity: [60, 100]
+    studies: ['09']
+    styles: [frieren, jjk, demon-slayer, kling-power-fight]
+    cast: [a, b]
+    slots:
+      weapon_a: a blade
+      weapon_b: a blade
+    shots:
+    - size: full
+      angle: low
+      camera: 'jolt: the clash'
+      dur: 0.6
+      type: contact
+      strike: horizontal-sweep
+      hit_size: medium
+      anticipation: '{a} and {b} both cock their weapons and swing at once'
+      impact: '{weapon_a} and {weapon_b} meet between them'
+      reaction: 'a ring of dust and grit blasts outward along the ground from the clash, grass flattening in a circle; both are pushed back, feet skidding'
+      follow_through: 'cloaks and hair thrash back with the blast'
+  ride-along-flight:
+    name: Ride-along flight
+    kind: consequence
+    intensity: [60, 100]
+    studies: ['09', '01']
+    styles: [jjk, kling-power-fight, frieren]
+    cast: [thrown]
+    slots:
+      obstacle: a boulder
+    shots:
+    - size: full
+      angle: profile
+      camera: 'follow: {thrown}'
+      dur: 1.5
+      type: simple
+      action: '{thrown} tumbles through the air in a low arc, the camera flying alongside, the ground streaking past below; {thrown} drops, skips off the ground in a spray, and slams into {obstacle}, which bursts into chunks'
   final-tableau:
     name: Final tableau
     kind: finish
