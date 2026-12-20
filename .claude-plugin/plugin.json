@@ -1,6 +1,6 @@
 {
   "name": "anime-generator",
   "version": "0.1.0",
-  "description": "Plan anime seasons, episodes and scenes for AI video (Kling, Flow keyframes): fundamentals, style presets, rules and a generator that builds and lints keyframe and Kling prompts. Drafts only, never generates.",
+  "description": "Plan anime seasons, episodes and scenes for Kling 4.5: fundamentals, style presets, fight set pieces and a generator that lints shot lists (clips, shots, one-action beats) and builds the reference sheet and prompt. Drafts only, never generates.",
   "author": {"name": "Bog and Tilly productions"}
 }

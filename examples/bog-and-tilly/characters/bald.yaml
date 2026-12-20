@@ -1,0 +1,32 @@
+# Character profile (planning; shared by every scene). Printed in prompts: lock, moves_like, fighting_style.
+character:
+  name: the bald mercenary
+  lock: tall and heavy, bald, ragged charcoal cloak, red-brown leather armor
+  moves_like: 'a falling tree: slow enormous wind-ups, swings that drag his whole body past his feet, every step shaking the
+    ground'
+  fighting_style: a few wide two-handed swings, his whole weight in each, slow to recover; shoves or kicks anyone inside his
+    reach
+  sheet:
+    full:
+      image: mercenaries-lineup.png
+      crop:
+      - 70
+      - 30
+      - 440
+      - 750
+  who: tall, heavy and patient; he commits his whole weight into every swing.
+  silent: grunts and breath only
+  physicality: tall and heavy; every step lands hard; slow to start, then all his weight goes into the swing; his ragged cloak
+    drags and swings like a heavy curtain
+  height: 'tall: a head and a half taller than Tilly, three times Bog''s height'
+  body: tall and heavily built, about seven and a half heads tall, broad shoulders, thick arms, a heavy stance
+  outfit:
+  - garment: ragged charcoal cloak
+    material: heavy-wool
+  - garment: red-brown armor
+    material: leather
+  - garment: chain shirt
+    material: chain
+  identity: a tall bald head, a ragged charcoal cloak, a red-brown chest
+  colors: the bald mercenary's red-brown leather and charcoal cloak
+  main: false

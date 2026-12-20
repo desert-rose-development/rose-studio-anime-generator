@@ -23,7 +23,6 @@ beats:
 
 scenes:
   - id: the-road
-    file: scenes/the-road/spec.yaml
     purpose: Establish the pair, the place and Tilly's nerves before anything happens.
     goal: Cross the plateau before dark.
     conflict: Tilly's clumsiness; something watching them.
@@ -36,7 +35,6 @@ scenes:
     characters: [bog, tilly]
     est_seconds: 20
   - id: plateau-ambush
-    file: plateau-ambush/spec.yaml
     purpose: The ambush, and Tilly's first use of her power.
     value_shift: {from: "uneasy", to: "victorious, and Tilly changed", direction: up}
     register: action
@@ -44,7 +42,6 @@ scenes:
     characters: [bog, tilly]
     est_seconds: 50
   - id: the-letter
-    file: scenes/the-letter/spec.yaml
     purpose: Show the cost of the victory and turn a random ambush into a hunt.
     goal: Tilly wants to understand what she did; Bog wants to know who sent them.
     conflict: Tilly's fear of herself.

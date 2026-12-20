@@ -1,0 +1,5 @@
+project:
+  name: bog-and-tilly (example)
+defaults:
+  presets: {look: frieren, quiet: frieren, action: frieren, effects: frieren}
+  format: {aspect: "16:9", device: desktop, resolution: 480p}

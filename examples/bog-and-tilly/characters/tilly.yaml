@@ -1,0 +1,50 @@
+# Character profile (planning; shared by every scene). Printed in prompts: lock, moves_like, fighting_style.
+character:
+  name: Tilly
+  lock: a freckled young woman of about twenty with copper-orange hair in a messy topknot and an olive-brown hooded cloak;
+    the mercenaries stand a head taller than her; she is always on foot
+  moves_like: 'someone slight and unsteady: she flinches, stumbles, sits down hard and scrambles on hands and heels; when
+    her nerve clicks she plants her feet wide and goes perfectly still'
+  fighting_style: 'a caster: keeps her distance, fights with spells from her palms, never trades blows'
+  sheet:
+    full:
+      image: tilly-full.png
+      crop:
+      - 440
+      - 40
+      - 880
+      - 740
+    face:
+    - image: tilly-face.png
+      crop:
+      - 400
+      - 40
+      - 1050
+      - 768
+    - image: tilly-expressions.png
+      crop:
+      - 963
+      - 0
+      - 1290
+      - 384
+  age: a young woman of about twenty, not a child
+  who: a nervous, clumsy young sorcerer, always on foot. She flinches, stumbles, drops things, clutches her scrolls; her eyes
+    go wide and dart. Until her nerve clicks, she never attacks.
+  silent: she never speaks; her feeling is in her breath, short gasps
+  physicality: slight and unsteady on her feet; she stumbles, sits down hard and scrambles on hands and heels; when her nerve
+    clicks she plants her feet wide and goes perfectly still; when she casts, she plants one hand on the ground and thrusts
+    the other open palm forward, utterly still
+  height: an average young woman; the mercenaries stand a head taller than her
+  body: a slight young woman about seven heads tall, narrow shoulders, slim arms, an ordinary unathletic build
+  outfit:
+  - garment: hooded cloak
+    material: cloak
+  - garment: dark skirt
+    material: skirt
+  - garment: scrolls
+    moves: paper scrolls that flap, unroll and scatter when dropped
+  identity: a messy copper-orange topknot, a long olive-brown hooded cloak, an armful of scrolls
+  colors: Tilly's copper-orange hair, olive-brown cloak and dark green collar
+  face: a soft face with freckles across the nose and cheeks drawn as small brown dots, warm brown eyes, small for an anime
+    face, with a calm shape, a small nose, a short fringe of copper-orange hair; never large, round, shiny or doll-like eyes,
+    never blush stickers, never younger, cuter or more generic than her face panel

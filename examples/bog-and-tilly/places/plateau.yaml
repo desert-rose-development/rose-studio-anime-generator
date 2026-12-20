@@ -1,0 +1,11 @@
+# Place profile (planning; shared by every scene set here). Printed: light and weather. The image sets the look.
+place:
+  weather: a steady mountain wind tugs at the grass, cloaks and hair; clouds drift across the sun, their shadows sliding over
+    the plateau; thin mist curls up over the cliff edge
+  line: 'a high mountain plateau in clear daylight: green-gold grass, a winding grey gravel path, a cliff edge on the left,
+    snowy peaks far behind, and three big pale grey boulders on the right of the path, each big enough to hide one man'
+  light: bright clear daylight from the upper left, pale blue sky
+  colors: green-gold grass, pale grey rock, pale blue sky
+  sheet:
+    image: plateau.png
+    big: false

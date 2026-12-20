@@ -1,0 +1,47 @@
+# Character profile (planning; shared by every scene). Printed in prompts: lock, moves_like, fighting_style.
+character:
+  name: Bog
+  lock: a small yellow frog warrior in a dark brown hooded scarf with the hood down, cream tunic and olive trousers, about
+    a third of the mercenary's height
+  moves_like: 'a frog: huge springing bounds, deep squashed crouches, rubbery rebounds off the ground, never a step when he
+    can hop'
+  fighting_style: fast and jumpy, many quick small dagger strikes; never meets a sword head-on, redirects it and slips inside
+  sheet:
+    full:
+      image: bog-turnaround.png
+      crop:
+      - 40
+      - 80
+      - 470
+      - 650
+    face:
+      image: bog-face.png
+      crop:
+      - 300
+      - 0
+      - 1100
+      - 756
+  age: an adult frog-folk warrior
+  who: a calm, economical tactical commander, small, low and coiled. His face barely moves; everything he feels is in his
+    body (the planted back foot, the grip tightening on his dagger, one slow breath). He never panics, never shouts, never
+    wastes a movement; small and springy, he bounds and rebounds like a coiled spring. He holds one short steel dagger in
+    his right hand.
+  voice: a low, dry, quiet voice, slightly croaky, never raised; English only
+  physicality: small and light but dense, with a low centre of gravity; springy frog legs that coil and explode; he lands
+    in deep crouches with his wide webbed feet splayed and gripping; small enough to be thrown far, quick enough to come straight
+    back
+  height: 'small: the top of his head reaches Tilly''s waist; about a third of a mercenary''s height'
+  body: a squat, round frog body about two heads tall, a wide head with a short neck, short strong arms, short thick springy
+    legs, wide webbed feet
+  outfit:
+  - garment: hooded scarf
+    material: scarf
+  - garment: cream tunic
+    material: light-cotton
+  - garment: leather belts and satchel
+    material: leather
+  identity: a squat yellow toad shape two heads tall, big round eyes on top of the head, a brown scarf wrapped round the neck
+    with the hood down, a short dagger
+  colors: Bog's yellow skin, brown scarf, cream tunic and olive trousers
+  face: 'a round toad face exactly as his face panel: big round bulging golden eyes set high on top of the head, a wide flat
+    mouth, yellow skin with darker yellow spots; never small, narrow or slit eyes, never a long frog snout'

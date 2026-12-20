@@ -1,0 +1,27 @@
+# Shot list: the implementation of one scene for Kling (beats are king).
+# A clip is one Kling generation. A shot is one camera setup, cut to cut: it holds the camera.
+# A beat is one action inside a shot; beats in a shot share its camera (add `camera:` to a beat only if the camera moves during it).
+# Looks come from the profiles' reference images (characters/, places/); the story lives in scene.yaml.
+shotlist:
+  scene: SCENE_ID
+  presets: frieren         # the style (presets/)
+  format: {aspect: '16:9', resolution: 480p}
+  power: 80                # 0-100: the one fight-wide line about how hard the world takes the blows
+  exaggeration: strong     # subtle, strong, extreme: write it into the beats (animegen.py guide)
+  allow: [smears, flash_frames]     # stylized effects this scene may use
+  cast: []                 # character profiles
+  place: ''                # place profile
+  sides: {left: '', right: ''}      # optional: lets the checks catch bodies thrown the wrong way
+  props: []                # one line each: what is held, how, how big
+  fight_rules: []          # one line each, printed with the characters
+clips:
+- id: 1
+  watch: []                # what to look for when the clip comes back
+  shots:
+  - camera: ''             # framing, angle, whose shoulder, any move: "Hard cut, low side view, wide lens, tracking"
+    size: wide             # optional (extreme-wide ... insert): lets the checks catch weak cuts
+    angle: profile         # optional (low, high, overhead, profile, over-shoulder ...)
+    sound: []
+    beats:
+    - dur: 1.0
+      action: ''           # who acts, one action; its physical consequence after ';'

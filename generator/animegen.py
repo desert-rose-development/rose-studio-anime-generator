@@ -1,34 +1,31 @@
 #!/usr/bin/env python3
-"""animegen: turns season, episode and scene specs (YAML) into plans, numbered reference sheets and long-take
-Kling prompts, with checks.
+"""animegen: turns season, episode and scene files (YAML) into plans, reference sheets and Kling prompts, with checks.
 
-It never generates images or video. It writes drafts that a person runs in Flow and Kling.
+It never generates images or video. It writes drafts that a person runs in Kling.
 
 Commands:
-  presets                         list presets and their signature device ids
-  new season|episode|scene ID [--dir DIR]   start a spec from its template
-  lint SPEC                       check a season, episode or scene spec (detected from its top key)
-  build SPEC [--out DIR] [--stubs]
-                                  season  -> season.md (arcs, plot points, setups, episode list)
-                                  episode -> episode.md (beat sheet, scenes) and, with --stubs, scene spec stubs
-                                  scene   -> plan.md, the numbered sheet, storyboard frame prompts, and per take
-                                             prompt.txt and settings.txt
-  sheet OUT IMG[@x0,y0,x1,y1]...  reference sheet: panels on a black 16:9 canvas, no labels
-  tuning SPEC                     show the settings in effect for a spec (defaults < project < spec)
-  log SPEC --take N [--part P] [--shot S] --verdict rushed|ok|slow|failed [--issue X] [--note TEXT] [--clip PATH]
+  presets                         list the show-style presets
+  new season|episode|scene|character|place|project ID [--dir DIR]   start a file (a scene is a folder: scene.yaml + shotlist.yaml)
+  lint FILE                       check a season, episode, scene plan or shot list (detected from its top key)
+  build FILE [--out DIR] [--stubs]
+                                  season   -> season.md (arcs, plot points, setups, episode list)
+                                  episode  -> episode.md (beat sheet, scenes) and, with --stubs, a folder per scene
+                                  shotlist -> the next v1, v2... beside it: plan.md, and per clip sheet.png (unnumbered),
+                                              prompt.txt, settings.txt and manifest.yaml
+  guide SHOTLIST                  what the style, power and exaggeration ask of the beats
+  beats SHOTLIST [--take N]       every beat in full, for review
+  tuning FILE                     show the settings in effect (defaults < project < file)
+  log SHOTLIST --take N [--part SHOT] [--shot BEAT] --verdict rushed|ok|slow|failed [--issue X] [--note TEXT] [--clip PATH]
                                   record how a generation came out
-  suggest [SPEC_OR_DIR] [--apply] propose timing changes from the results log
-  new project NAME [--dir DIR]    start a project repo (anime-project.yaml, folders, CLAUDE.md)
-  intro-sheet OUT --main IMG[@box] --new IMG[@box] [--new ...]
-                                  hybrid sheet: the real start frame large on the left, newcomers on the right
-  numbered-sheet OUT (--panel IMG[@box] | --big IMG[@box]) ...
-                                  numbered sheet in argument order; --big panels (storyboard frames, places) go on top
-  crop-watermark IN OUT           crop Kling's corner badges off a frame
-  last-frame CLIP OUT [--crop]    extract the last frame of a clip (optionally watermark-cropped)
+  suggest [FILE_OR_DIR] [--apply] propose timing changes from the results log
+  issues | setpieces | example | promote     see TUNING.md
+  numbered-sheet OUT (--panel IMG[@box] | --big IMG[@box]) ... [--no-numbers]
+                                  a reference sheet from images in argument order; --big panels (places) go on top
   contact-sheet CLIP OUT [--fps N]  grid of frames for review
+  cuts CLIP                       hard cuts in a clip, with shot lengths
   stitch EDL OUT [args...]        join clips from an edit list (see generator/stitch.py)
 """
-import argparse, math, os, re, shutil, subprocess, sys
+import argparse, math, re, subprocess, sys
 from pathlib import Path
 
 try:
@@ -39,11 +36,8 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "generator"))
 import takes
-import yaml
 import tuning
 RULES = tuning.DEFAULT_RULES
-TPL = {p.stem: p.read_text() for p in (ROOT / "templates").glob("*.txt")}
-KLING_CROP = (0.06, 0.0, 0.0, 0.084)  # left, top, right, bottom fractions covering Kling's badges
 
 
 def configure(spec_path):
@@ -60,49 +54,39 @@ def configure(spec_path):
 PRESETS = takes.PRESETS
 
 
-# ---------------------------------------------------------------- scenes (takes)
-def lint_scene(path, layout=None):
+# ---------------------------------------------------------------- shot lists
+def lint_scene(path):
     sc = takes.Scene(path, tuning.project_defaults(path))
-    if layout:
-        sc.scene["layout"] = layout
     return sc, takes.lint(sc, RULES)
 
 
-def build(spec_path, out=None, layout=None):
-    sc, rep = lint_scene(spec_path, layout)
+def next_version(folder):
+    """v1, v2, ... next to the spec: every build gets its own folder, so nothing you generated is overwritten."""
+    nums = [int(m.group(1)) for x in Path(folder).iterdir() if x.is_dir() for m in [re.fullmatch(r"(?:out-)?v(\d+)", x.name)] if m]
+    return Path(folder) / f"v{max(nums, default=0) + 1}"
+
+
+def build(spec_path, out=None):
+    sc, rep = lint_scene(spec_path)
     print(rep.text())
     if rep.errors:
         print(f"\n{len(rep.errors)} error(s): fix the spec before building.")
         return 1
-    out = Path(out or sc.dir / "out")
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    out = Path(out) if out else next_version(sc.dir)
+    out.mkdir(parents=True, exist_ok=True)   # files are overwritten in place; nothing is deleted
     (out / "plan.md").write_text(takes.plan_md(sc, rep, RULES, tuning.describe(tuning.effective(spec_path))))
-    sb = takes.storyboard_md(sc, TPL["keyframe_fresh"])
-    if sb:
-        (out / "storyboard_frames.md").write_text(sb)
     for ti, take in enumerate(sc.takes):
-        d = out / f"take-{take.get('id', ti + 1)}"
-        d.mkdir()
+        d = out if len(sc.takes) == 1 else out / f"clip-{take.get('id', ti + 1)}"
+        d.mkdir(exist_ok=True)
         prompt = takes.take_prompt(sc, ti, RULES)
         (d / "prompt.txt").write_text(prompt)
         (d / "manifest.yaml").write_text("# What went into this take, for the review: score each set piece (worked, weaker, missing, overdone).\n"
                                          + yaml.safe_dump(takes.manifest(sc, ti, RULES, prompt), sort_keys=False, allow_unicode=True))
         fmt = sc.scene.get("format", {})
-        args = takes.sheet_args(sc, ti)
-        missing = [x for x, _ in args if x == "MISSING" or not Path(x.partition("@")[0]).exists()]
-        if missing:
-            cmd = "python3 -I generator/animegen.py numbered-sheet sheet.png " + " ".join(
-                (f"--big {x}" if big else f"--panel {x}") for x, big in args)
-            (d / "sheet_command.txt").write_text("Some panel images aren't made yet (see storyboard_frames.md). When they are, run:\n" + cmd + "\n")
-        else:
-            beats_ = (take.get("layout") or sc.scene.get("layout")) == "beats"
-            cmd_numbered_sheet(str(d / "sheet.png"), args, vertical=fmt.get("aspect") == "9:16", labels=not beats_)
-        fmt = sc.scene.get("format", {})
+        cmd_numbered_sheet(str(d / "sheet.png"), takes.sheet_args(sc, ti), vertical=fmt.get("aspect") == "9:16", labels=False)
         (d / "settings.txt").write_text("\n".join([
             f"Mode: {take.get('mode', sc.scene.get('mode', 'kling-4.5-preview'))}",
-            "Start frame: sheet.png (the reference sheet" + (", no numbers: panels are named by position)" if (take.get("layout") or sc.scene.get("layout")) == "beats" else ", numbered)"), "End frame: none",
+            "Start frame: sheet.png (the reference sheet, no numbers: panels are named by position)", "End frame: none",
             f"Duration: {takes.take_seconds(take, RULES)}s ({takes.take_film(take):g}s of film plus the sheet handle and tail; set it explicitly)",
             f"Resolution: {fmt.get('resolution', '480p')} draft; upgrade the approved take",
             f"Aspect ratio: {fmt.get('aspect', '16:9')}",
@@ -128,29 +112,20 @@ def place(canvas, im, x, y, w, h, pad=24):
     canvas.paste(im, (x + (w - im.width) // 2, y + (h - im.height) // 2))
 
 
-def cmd_sheet(out, imgs, w=2560, h=1440):
-    from PIL import Image
-    c = Image.new("RGB", (w, h), "black")
-    ims = [open_img(a) for a in imgs]
-    n = len(ims)
-    cols = {1: 1, 2: 2, 3: 3, 4: 2, 5: 3, 6: 3}.get(n, math.ceil(math.sqrt(n)))
-    rows = math.ceil(n / cols)
-    for i, im in enumerate(ims):
-        place(c, im, (i % cols) * w // cols, (i // cols) * h // rows, w // cols, h // rows)
-    c.save(out)
-    print(f"Wrote {out} ({n} panels)")
-
-
 def cmd_numbered_sheet(out, items, w=2560, h=1440, vertical=False, labels=True):
-    """Numbered reference sheet. items: [(IMG[@box], big)] in panel order. Big panels (storyboard frames,
-    places) go large along the top, the rest along the bottom; numbers follow the list order."""
+    """Reference sheet. items: [(IMG[@box], big)] in panel order. Big panels (places) go large along the top,
+    the rest along the bottom; with labels, numbers follow the list order. Shot-list builds use no numbers."""
     from PIL import Image, ImageDraw, ImageFont
     c = Image.new("RGB", (w, h), (17, 17, 17))
     d = ImageDraw.Draw(c)
-    try:
-        font = ImageFont.truetype("DejaVuSans-Bold.ttf", 44)
-    except OSError:
-        font = ImageFont.load_default()
+    font = None
+    for name in ("DejaVuSans-Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf", "Arial Bold.ttf"):
+        try:
+            font = ImageFont.truetype(name, 44)
+            break
+        except OSError:
+            pass
+    font = font or ImageFont.load_default(size=44)   # Pillow 10.1+: a scalable default, so numbers stay readable
     if vertical:
         w, h = 1440, 2560
         c = Image.new("RGB", (w, h), (17, 17, 17))
@@ -182,35 +157,6 @@ def cmd_numbered_sheet(out, items, w=2560, h=1440, vertical=False, labels=True):
     print(f"Wrote {out} ({len(items)} {'numbered ' if labels else ''}panels)")
 
 
-def cmd_intro_sheet(out, main, news, w=2560, h=1440):
-    from PIL import Image
-    c = Image.new("RGB", (w, h), "black")
-    mw = int(w * 0.70)
-    place(c, open_img(main), 0, 0, mw, h)
-    n = len(news)
-    for i, a in enumerate(news):
-        im = open_img(a)
-        place(c, im, mw, i * h // n, w - mw, h // n)
-        if min(im.size) < 256:
-            print(f"warning: {a} is small ({im.size}); use a bigger crop", file=sys.stderr)
-    c.save(out)
-    print(f"Wrote {out} (main + {n} newcomers)")
-
-
-def kling_crop(im):
-    l, t, r, b = KLING_CROP
-    W, H = im.size
-    return im.crop((int(W * l), int(H * t), int(W * (1 - r)), int(H * (1 - b))))
-
-
-def cmd_last_frame(clip, out, crop):
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.5", "-i", clip, "-frames:v", "1", out], check=True)
-    if crop:
-        from PIL import Image
-        kling_crop(Image.open(out).convert("RGB")).save(out)
-    print(f"Wrote {out}")
-
-
 def cmd_contact(clip, out, fps):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", clip, "-vf", f"fps={fps},scale=480:-1,tile=7x4",
                     "-frames:v", "1", out], check=True)
@@ -235,12 +181,25 @@ def cmd_cuts(clip, threshold=0.3):
 def cmd_new(kind, sid, d):
     if kind == "project":
         return cmd_new_project(sid, d)
+    if kind in ("character", "place"):
+        d = Path(d or ".")
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / f"{sid}.yaml"
+        if f.exists():
+            sys.exit(f"{f} already exists")
+        f.write_text((ROOT / "schemas" / f"{kind}-profile-template.yaml").read_text().replace("PROFILE_ID", sid))
+        print(f"Wrote {f}")
+        return
     d = Path(d or sid)
     d.mkdir(parents=True, exist_ok=True)
-    name = {"scene": "spec.yaml", "episode": "episode.yaml", "season": "season.yaml"}[kind]
-    txt = (ROOT / "schemas" / f"{kind}-template.yaml").read_text().replace(f"{kind.upper()}_ID", sid)
-    (d / name).write_text(txt)
-    print(f"Wrote {d / name}")
+    files = {"scene": [("scene.yaml", "scene-plan-template.yaml"), ("shotlist.yaml", "shotlist-template.yaml")],
+             "episode": [("episode.yaml", "episode-template.yaml")], "season": [("season.yaml", "season-template.yaml")]}[kind]
+    for name, tpl in files:
+        if (d / name).exists():
+            print(f"kept existing {d / name}")
+            continue
+        (d / name).write_text((ROOT / "schemas" / tpl).read_text().replace(f"{kind.upper()}_ID", sid))
+        print(f"Wrote {d / name}")
 
 
 def cmd_new_project(name, d):
@@ -252,12 +211,16 @@ def cmd_new_project(name, d):
     txt = (ROOT / "schemas" / "project-template.yaml").read_text().replace("PROJECT_NAME", name)
     (d / tuning.PROJECT_FILE).write_text(txt)
     (d / "CLAUDE.md").write_text((ROOT / "schemas" / "project-CLAUDE.md").read_text().replace("PROJECT_NAME", name))
-    (d / ".gitignore").write_text("out/\nclips/\n*.mp4\n")
+    (d / ".gitignore").write_text("out/\nv[0-9]*/\nout-v[0-9]*/\nclips/\n*.mp4\n.DS_Store\n")
     print(f"Wrote project {d}")
 
 
 def spec_kind(path):
     d = yaml.safe_load(Path(path).read_text()) or {}
+    if "shotlist" in d:
+        return "scene"
+    if "scene_plan" in d:
+        return "plan"
     for k in ("season", "episode", "scene"):
         if k in d:
             return k
@@ -278,28 +241,23 @@ def main():
     p = sp.add_parser("suggest"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--apply", action="store_true")
     p = sp.add_parser("issues")
     p = sp.add_parser("setpieces"); p.add_argument("--kind"); p.add_argument("--style"); p.add_argument("--show")
-    p = sp.add_parser("patterns"); p.add_argument("--style")
     p = sp.add_parser("example"); p.add_argument("spec"); p.add_argument("--take", required=True); p.add_argument("--name", required=True)
     p = sp.add_parser("promote"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--min", type=float, default=8.0)
-    p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene", "project"]); p.add_argument("id"); p.add_argument("--dir")
+    p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene", "character", "place", "project"]); p.add_argument("id"); p.add_argument("--dir")
+    p = sp.add_parser("guide"); p.add_argument("spec")
+    p = sp.add_parser("beats"); p.add_argument("spec"); p.add_argument("--take", type=int, default=1)
     p = sp.add_parser("lint"); p.add_argument("spec")
-    p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--layout", choices=["topics", "cards", "beats"]); p.add_argument("--stubs", action="store_true")
-    p = sp.add_parser("sheet"); p.add_argument("out"); p.add_argument("imgs", nargs="+")
-    p = sp.add_parser("intro-sheet"); p.add_argument("out"); p.add_argument("--main", required=True); p.add_argument("--new", action="append", required=True)
-    p = sp.add_parser("numbered-sheet"); p.add_argument("out")
+    p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--stubs", action="store_true")
+    p = sp.add_parser("numbered-sheet"); p.add_argument("out"); p.add_argument("--no-numbers", action="store_true")
     p.add_argument("--panel", dest="items", action="append", type=lambda v: (v, False), default=[])
     p.add_argument("--big", dest="items", action="append", type=lambda v: (v, True))
-    p = sp.add_parser("crop-watermark"); p.add_argument("inp"); p.add_argument("out")
-    p = sp.add_parser("last-frame"); p.add_argument("clip"); p.add_argument("out"); p.add_argument("--crop", action="store_true")
     p = sp.add_parser("cuts"); p.add_argument("clip"); p.add_argument("--threshold", type=float, default=0.3)
     p = sp.add_parser("contact-sheet"); p.add_argument("clip"); p.add_argument("out"); p.add_argument("--fps", type=float, default=4)
     p = sp.add_parser("stitch"); p.add_argument("rest", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     if a.cmd == "presets":
         for k, p in PRESETS.items():
-            print(f"{k}: {p['reminiscent_of']}{' (exaggerated)' if p.get('exaggerated') else ''}")
-            for r in ("quiet", "action"):
-                print(f"  {r}: " + ", ".join(d["id"] for d in p[r]["devices"]))
+            print(f"{k:16} {p['reminiscent_of']}{' (exaggerated)' if p.get('exaggerated') else ''}{'' if k in takes.PROFILES else '  (no style profile yet)'}")
     elif a.cmd == "new":
         cmd_new(a.kind, a.id, a.dir)
     elif a.cmd == "tuning":
@@ -326,11 +284,6 @@ def main():
             print(f"{'*' if k in fav else ' '} {k:24} {v['kind']:10} {lo:>3}-{hi:<3} cast: {', '.join(v.get('cast', [])) or '-':22} {v['name']}")
         if a.style:
             print("\n* favoured by the style profile")
-    elif a.cmd == "patterns":
-        fav = (takes.PROFILES.get(a.style) or {}).get("patterns", []) if a.style else list(takes.PATTERNS)
-        for k, v in takes.PATTERNS.items():
-            if k in fav:
-                print(f"{k:24} {v['register']:6} seen in {v['confirmed']} studies  {v['rule']}")
     elif a.cmd == "issues":
         for k, v in tuning.FIXES["issues"].items():
             fix = "; ".join([f"+{b}" for b in (v.get("extra") or {})] + [f"{k2}={v2}" for k2, v2 in (v.get("tuning") or {}).items()]) or "advice"
@@ -342,11 +295,18 @@ def main():
     elif a.cmd == "promote":
         p, n = tuning.promote(a.spec, a.min)
         print(f"Wrote {p} ({n} example(s) to push up)")
+    elif a.cmd in ("guide", "beats"):
+        configure(a.spec)
+        sc = takes.Scene(Path(a.spec), tuning.project_defaults(a.spec))
+        print(takes.beats_guide(sc, RULES) if a.cmd == "guide" else takes.beat_cards(sc, a.take - 1, RULES), end="")
     elif a.cmd == "lint":
         configure(a.spec)
         k = spec_kind(a.spec)
         if k == "scene":
             _, r = lint_scene(a.spec)
+        elif k == "plan":
+            import story
+            r = story.lint_scene_plan(yaml.safe_load(Path(a.spec).read_text()))
         else:
             import story
             path, d = story.load(a.spec)
@@ -357,21 +317,13 @@ def main():
         configure(a.spec)
         k = spec_kind(a.spec)
         if k == "scene":
-            return build(a.spec, a.out, a.layout)
+            return build(a.spec, a.out)
+        if k == "plan":
+            sys.exit(f"{a.spec} is a scene plan; build the shotlist.yaml beside it")
         import story
         return story.build_season(a.spec, a.out) if k == "season" else story.build_episode(a.spec, a.out, a.stubs)
-    elif a.cmd == "sheet":
-        cmd_sheet(a.out, a.imgs)
-    elif a.cmd == "intro-sheet":
-        cmd_intro_sheet(a.out, a.main, a.new)
     elif a.cmd == "numbered-sheet":
-        cmd_numbered_sheet(a.out, a.items)
-    elif a.cmd == "crop-watermark":
-        from PIL import Image
-        kling_crop(Image.open(a.inp).convert("RGB")).save(a.out)
-        print(f"Wrote {a.out}")
-    elif a.cmd == "last-frame":
-        cmd_last_frame(a.clip, a.out, a.crop)
+        cmd_numbered_sheet(a.out, a.items, labels=not a.no_numbers)
     elif a.cmd == "cuts":
         cmd_cuts(a.clip, a.threshold)
     elif a.cmd == "contact-sheet":

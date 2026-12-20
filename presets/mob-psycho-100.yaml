@@ -6,58 +6,13 @@ identity: very simple, rough character designs that become infinitely flexible i
   that erupts into psychedelic psychic chaos; mixed-media effects (paint-on-glass, ink and paint) at emotional peaks;
   hand-drawn effects animation (smoke, fire, energy) instead of CG.
 note: like Dandadan, distortion is the point here; keep colors, outfits and identity fixed while poses distort.
-film_grain: false
 quiet:
-  devices:
-  - id: simple-rough-designs
-    name: Very simple, slightly rough designs with flat colors; deadpa
-    how: Very simple, slightly rough designs with flat colors; deadpan, minimal expressions; characters standing
-      still while small details change.
-  - id: mundane-settings
-    name: Mundane suburban settings
-    how: 'Mundane suburban settings: streets, schools, offices, drawn with a slightly old-school painted look.'
-  - id: dry-timing
-    name: Dry comedic timing
-    how: 'Dry comedic timing: long blank pauses, sudden small reactions.'
-  keyframe_style: 'Style: a finished frame of a quiet scene in a 2D TV anime, reminiscent of Mob Psycho 100. Very
-    simple, slightly rough character designs with loose dark outlines, flat colors and deadpan minimal expressions;
-    an ordinary suburban setting in a slightly old-school hand-painted background.'
   kling_style: 2D TV anime, simple rough character designs, loose outlines, flat colors, deadpan expressions, old-school
     hand-painted backgrounds, reminiscent of Mob Psycho 100.
-  kling_flow: 'Deadpan and still: long blank pauses, tiny reactions, dry comedic timing.'
-  style_detail: 'LINE: loose rough outlines, very simple designs, flat colours. BACKGROUNDS: ordinary suburban places
-    in a slightly old-school painted look. FACES: every face is drawn exactly as that character''s own face panel;
-    the style never redraws a face. ACTING IN FACES: deadpan and minimal. FEEL: long blank pauses, dry comedy.'
 action:
-  devices:
-  - id: off-model-bodies
-    name: Bodies go wildly off-model
-    how: 'Bodies go wildly off-model: fluid, rubbery, exaggerated gestures and poses.'
-  - id: psychedelic-psychic
-    name: Psychic power as hand-drawn swirling energy, smoke and debri
-    how: Psychic power as hand-drawn swirling energy, smoke and debris with rich color; at the peak, the image dissolves
-      into abstract, psychedelic ink-and-paint shapes and shifting colors.
-  - id: world-lifts
-    name: Objects and whole environments lifted, twisted and shattered
-    how: Objects and whole environments lifted, twisted and shattered by invisible force.
-  - id: palette-shifts
-    name: Rapid shifts in color palette as emotion rises.
-    how: Rapid shifts in color palette as emotion rises.
-  keyframe_style: 'Style: a finished frame of a psychic fight in a 2D TV anime, reminiscent of Mob Psycho 100. Simple
-    character designs with loose dark outlines and flat colors, an exaggerated off-model pose, swirling hand-drawn
-    psychic energy and smoke in rich saturated colors, debris and objects floating, the background beginning to
-    dissolve into painterly abstract shapes.'
   kling_style: 2D TV anime, simple rough designs with loose outlines, flat colors, hand-drawn swirling psychic energy
     and smoke in rich saturated colors, objects lifting and shattering, the image dissolving into abstract painted
     shapes at the peak, reminiscent of Mob Psycho 100.
-  kling_flow: 'Erupts from stillness into chaos: bodies bend and stretch off-model, invisible force lifts and shatters
-    everything, colors shift and the world dissolves into abstract paint as the power peaks.'
-  style_detail: 'LINE: loose, rough dark outlines on very simple designs. COLOUR: flat colours that shift rapidly
-    as emotion rises. BODIES: wildly off-model, fluid and rubbery at the peak. EFFECTS: hand-drawn swirling psychic
-    energy and smoke in rich saturated colour; objects lift and shatter; at the peak the image dissolves into abstract
-    painted ink shapes. FEEL: deadpan stillness erupting into chaos.'
-compositing: 'simple until the peak: flat colour with little compositing, then saturated glows, colour shifts and
-  painterly overlays at the psychic climax.'
 acting_style: broad
-# One line for the beats layout (2026-12-20).
+# The prompt's art-style line (2026-12-20).
 art_style: 'exactly the style of the panels. Simple rough designs with loose outlines, flat colours, hand-drawn swirling psychic energy and smoke in rich saturated colours; at the peak the image dissolves into abstract painted shapes. Reminiscent of Mob Psycho 100. No polished or glossy rendering.'

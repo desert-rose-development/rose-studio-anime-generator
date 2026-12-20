@@ -1,4 +1,4 @@
-> **Current default:** Kling 4.5 Preview with the long-take method (reference/kling-prompts.md): one numbered sheet as the start frame, several parts per take, prompts up to 32,768 characters. Older advice below about short clips, keyframe start frames and short prompts applies to other modes and one-off shots.
+> **Current default:** Kling 4.5 Preview with shot lists: one unnumbered reference sheet as the start frame, several shots per clip, each made of one-action beats, prompts focused (warned past 10,000 characters; Kling accepts 32,768). Older advice below about keyframe start frames applies to other modes and one-off shots.
 
 # Kling modes, frame formats and tools
 

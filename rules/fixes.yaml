@@ -69,7 +69,7 @@ issues:
     extra: {constraints: "Every tear in clothing follows the exact line the blade travelled, at the place it touched, and nowhere else."}
   dead-freeze:
     why: a clash froze in place instead of carrying force (the hit-stop held and never released)
-    tuning: {hitstop_text: "the blow jolts both bodies for a split second, then the force carries straight on"}
+    extra: {force: "A blow jolts both bodies for a split second, then the force carries straight on; nothing freezes."}
   hiding-impossible:
     why: more people came out of cover than it could hide (three men from behind one boulder)
     advice: give every hidden person their own cover, big enough for them, and say which; the linter checks reveals have cover.

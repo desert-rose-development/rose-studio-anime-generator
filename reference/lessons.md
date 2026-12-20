@@ -4,8 +4,10 @@ The generator baseline: lessons that hold for every project. Projects test new l
 
 What we've learned from takes we actually ran, and where each lesson now lives (a rule block, a check or a habit). Add to this file after every review that teaches something new.
 
+> **Old method (removed 2026-12-20).** Many lessons below were learned with the long-take method (numbered sheets, storyboard frames, prompt blocks such as FACES or HOLDS) and name where they lived then, in italics. That machinery is gone: scenes are now shot lists (see STATUS.md). The lessons still hold; storyboard frames were dropped because they leaked off-model faces.
+
 ## Structure and timing
-- **One take beats many clips.** Three shots as one long take from a numbered sheet came out far more consistent and more anime than three separate clips. *(The take method; reference/kling-prompts.md.)*
+- **One take beats many clips.** Three shots as one long take from a numbered sheet came out far more consistent and more anime than three separate clips. *(The take method, now the shot list's clips.)*
 - **Kling follows the clock.** With fixed part lengths in the prompt, every cut landed within a quarter second of its scripted time. Timing is real: give every shot the time it needs. *(Clock block; shot minimums.)*
 - **Sheet wording decides how long the sheet shows.** A weak rule held it about 3 s and squeezed the film; "show it for only the first 6 frames... do not linger" cut away at 0.25 s. *(Sheet block; 1 s handle.)*
 

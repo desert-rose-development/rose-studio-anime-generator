@@ -1,0 +1,187 @@
+# Example shot list (the bog-and-tilly weight test, v10, reviewed shot by shot 2026-12-20). Images are placeholders. Shots and beats are king: every shot holds its camera; every beat is one action.
+shotlist:
+  scene: weight-test
+  presets: frieren
+  format:
+    aspect: '16:9'
+    device: desktop
+    resolution: 480p
+  power: 80
+  exaggeration: extreme
+  allow:
+  - smears
+  - speed_lines
+  - flash_frames
+  - impact_frames
+  cast:
+  - bog
+  - bald
+  place: plateau
+  sides:
+    left: Bog
+    right: the bald mercenary
+  props:
+  - Bog holds one short dagger in a forward grip, its blade no longer than his forearm; never a sword
+  - the mercenary holds one plain steel longsword in both hands
+  - Bog's scarf stays wrapped round his neck with the hood down
+  fight_rules:
+  - 'Bog is tiny and has the shorter reach: he wins by timing, footwork and turning the attacker''s weight, never by strength.'
+clips:
+- id: 1
+  watch:
+  - the bandit visibly charges in before the first swing
+  - Bog's eyes go wide before he springs back
+  - 'the flurry rides along in one shot: two hits, gold sparks'
+  - the wind-up holds, then he lunges across the gap and swings
+  - the duck is seen from the ground, blade overhead
+  - the kick reads as a spinning heel kick from the side
+  - the flight is short, seen from above at an angle
+  - the boulder craters where he hits, and dust settles over the frame at the end
+  shots:
+  - camera: Extreme close-up on the bald mercenary's hands, locked
+    size: insert
+    angle: three-quarter
+    sound:
+    - wind
+    - leather creaking on the grip
+    beats:
+    - dur: 0.3
+      type: insert
+      action: the bald mercenary's knuckles whiten as his hands tighten on the longsword's grip; a cloud shadow slides over
+        them
+  - camera: Hard cut, low side view, wide lens, tracking the bald mercenary
+    size: wide
+    angle: profile
+    sound:
+    - heavy boots pounding gravel
+    - the whoosh of a huge blade through air
+    beats:
+    - dur: 0.6
+      action: the bald mercenary charges in from the right across the gravel toward Bog, the ground shaking under each heavy
+        stride, stones jumping
+    - dur: 0.8
+      type: contact
+      hit_size: medium
+      action: the bald mercenary heaves his longsword in a huge flat swing at Bog's chest, his whole body twisting after it,
+        the blade a long curved smear; a wave of air flattens the grass ahead of it and his planted front foot cracks the
+        ground
+  - camera: Hard cut, extreme close-up on Bog's face
+    size: extreme-close
+    angle: front
+    beats:
+    - dur: 0.4
+      type: insert
+      action: Bog's big golden eyes snap wide as the blade's shadow sweeps across his face
+  - camera: Hard cut on the swing, low angle
+    size: medium
+    angle: low
+    beats:
+    - dur: 0.6
+      action: mid-swing, Bog springs back in one huge frog bound; the blade passes a hand's width from his chest, its wind
+        snapping his scarf back
+  - camera: Hard cut, low side view at ground level
+    size: full
+    angle: profile
+    beats:
+    - dur: 0.6
+      action: Bog lands squashed into a deep crouch in front of the lone pale grey boulder; his feet gouge two furrows in
+        the dirt as he skids
+  - camera: Hard cut, low three-quarter view, riding along with the exchange, jolting on each impact
+    size: medium
+    angle: three-quarter
+    sound:
+    - two hard rings of steel
+    - gravel spraying
+    - a grunt
+    beats:
+    - dur: 0.5
+      type: contact
+      hit_size: small
+      action: the bald mercenary hacks down at Bog with his whole weight; Bog's angled dagger sends the heavy blade skidding
+        off it in a hard-edged gold star-burst of sparks, the weight driving his feet down into the gravel
+    - dur: 0.5
+      type: contact
+      hit_size: small
+      action: the bald mercenary chops straight down, bent nearly double behind it; the blade skims past Bog's dagger in a
+        second gold burst of sparks and bites deep into the gravel, stones blasting up in a spray
+  - camera: Hard cut, medium side view
+    size: medium
+    angle: profile
+    beats:
+    - dur: 0.5
+      action: Bog pushes off the gravel in one springy hop, opening a gap of two body lengths; he lands squashed low, dust
+        puffing from under his feet
+  - camera: Hard cut, wide, from a little higher, locked
+    size: wide
+    angle: high
+    sound:
+    - short breaths
+    - wind dropping to near silence
+    beats:
+    - dur: 1.0
+      type: hold
+      action: Bog and the bald mercenary hold still facing each other two body lengths apart, chests heaving, a ring of dust
+        settling around their feet
+  - camera: Hard cut, low angle looking up at the bald mercenary against the sky, following him
+    size: medium
+    angle: worms-eye
+    sound:
+    - heavy strides
+    - the whoosh of a huge blade through air
+    beats:
+    - dur: 0.6
+      action: the bald mercenary holds his longsword drawn far back level with his shoulder, his whole torso twisted until
+        his shoulders almost face away from Bog, perfectly still; his cloak lifts and the grass bends toward him in the wind
+    - dur: 0.5
+      action: the bald mercenary lunges across the gap in two heavy strides, the ground shaking, the grass flattening ahead
+        of him
+    - dur: 0.5
+      action: the bald mercenary snaps into a huge flat swing at Bog's head, the blade a long curved smear
+  - camera: Hard cut, at ground level beside Bog, looking up past him at the sky
+    size: close
+    angle: low
+    sound:
+    - a deep thrum of the blade passing overhead
+    - a rush of wind
+    beats:
+    - dur: 0.6
+      action: Bog squashes flat into the gravel as the blade sweeps overhead with a deep thrum; the wind of it tears at his
+        scarf and blasts a sheet of grit off the ground
+  - camera: Hard cut, very low side view, close to the ground, jolting on the impact
+    size: full
+    angle: low
+    sound:
+    - a thick thud of a boot
+    beats:
+    - dur: 0.8
+      type: contact
+      hit_size: big
+      impact_frame: true
+      effect: camera shake
+      action: the swing's momentum spins the bald mercenary all the way round and his heel whips out at hip height into Bog's
+        side; Bog folds round the boot as a ring of dust blasts out across the gravel
+  - camera: Hard cut, high angle, flying just above and slightly behind Bog, tilted down so the ground and the horizon ahead
+      both show
+    size: full
+    angle: high
+    sound:
+    - wind roaring past
+    beats:
+    - dur: 0.8
+      action: Bog tumbles through the air to the left splayed out, arms and legs flung wide, scarf streaming, while far below
+        him the gravel and grass stream past
+  - camera: Hard cut, side view, the camera locked dead still
+    size: wide
+    angle: profile
+    sound:
+    - a huge crack of stone
+    - rock raining down
+    - then only wind
+    beats:
+    - dur: 0.9
+      flash: true
+      action: Bog slams back-first into the lone boulder; a crater blasts into its face where he hits, big chunky rock blocks
+        burst outward and a wall of dust erupts
+    - dur: 1.0
+      type: hold
+      action: the dust rolls out and settles over the whole frame

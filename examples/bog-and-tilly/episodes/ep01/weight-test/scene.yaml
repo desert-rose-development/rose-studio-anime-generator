@@ -1,0 +1,25 @@
+# Scene plan (story only; never printed). The camera and beats go in shotlist.yaml.
+scene_plan:
+  id: weight-test
+  title: 'Test: weight and flurry'
+  purpose: 'A test: the bald mercenary rushes Bog; a fast flurry where neither gains ground ends with a kick that sends Bog
+    through a boulder.'
+  register: action
+  place: plateau
+  characters:
+  - bog
+  - bald
+  goal: Bog wants to wear the bigger man down.
+  conflict: The mercenary is twice his size with twice his reach.
+  turn: a redirected slice turns into a kick Bog never sees.
+  outcome: Bog is buried in the dust; the fight is not over.
+  hook: the mercenary is already charging in the first second.
+  value_shift:
+    from: even
+    to: Bog thrown
+  est_seconds: 13
+  moments:
+  - Rush
+  - Flurry
+  - The catch
+  - The flight

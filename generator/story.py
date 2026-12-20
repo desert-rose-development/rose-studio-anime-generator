@@ -148,8 +148,42 @@ def season_md(d, rep):
 
 
 # ---------------------------------------------------------------- episode
+def scene_plans(d, base):
+    """Each scene's plan lives in its folder (<episode>/<scene id>/scene.yaml); the episode lists the order."""
+    out = []
+    for s in d.get("scenes", []):
+        s = dict(s)
+        f = Path(base) / s.get("dir", s.get("id", "")) / "scene.yaml"
+        if s.get("id") and f.exists():
+            plan = (yaml.safe_load(f.read_text()) or {}).get("scene_plan") or {}
+            s = {**plan, **{k: v for k, v in s.items() if v not in (None, "")}}
+            s["_plan_file"] = str(f)
+        out.append(s)
+    return out
+
+
+def lint_scene_plan(d):
+    """A scene plan: story only (no camera, no beats)."""
+    r = Report()
+    sp = (d or {}).get("scene_plan") or {}
+    for f in ("id", "title", "purpose"):
+        if not sp.get(f):
+            r.err("scene_plan", f"missing '{f}'")
+    for f in ("goal", "conflict", "turn", "outcome"):
+        if not sp.get(f):
+            r.warn("scene_plan", f"no '{f}'")
+    vs = sp.get("value_shift") or {}
+    if vs and vs.get("from") == vs.get("to"):
+        r.err("scene_plan", "value_shift doesn't change: the scene is padding; cut or merge it")
+    for k in ("clips", "shots", "beats", "takes"):
+        if k in sp:
+            r.err("scene_plan", f"'{k}' belongs in shotlist.yaml, not the plan")
+    return r
+
+
 def lint_episode(d, base):
     r = Report()
+    d = {**d, "scenes": scene_plans(d, base)}
     for n in find_nulls(d):
         r.err("yaml", f"empty value at {n}: quote text that contains commas")
     if r.errors:
@@ -192,9 +226,8 @@ def lint_episode(d, base):
         if prev and prev.get("register") == s.get("register") and prev.get("place") == s.get("place") \
                 and set(prev.get("characters", [])) == set(s.get("characters", [])):
             r.warn(w, "same register, place and characters as the scene before; vary them or merge")
-        f = s.get("file")
-        if f and not (base / f).exists():
-            r.warn(w, f"scene spec {f} doesn't exist yet (build with --stubs to create it)")
+        if not (Path(base) / s.get("dir", s.get("id", "")) / "shotlist.yaml").exists():
+            r.warn(w, "no shotlist.yaml in its folder yet (build with --stubs to create the folder)")
         prev = s
     if len(ups) > 2 and all(u == ups[0] for u in ups):
         r.warn("rhythm", "every scene moves value the same direction; alternate up and down")
@@ -219,53 +252,13 @@ def episode_md(d, rep):
          "## Beat sheet", "", "| Part | What happens | Scene |", "|---|---|---|"]
     for b in d.get("beats", []):
         L.append(f"| {b.get('part')} | {b.get('what', '')} | {b.get('scene', '')} |")
-    L += ["", "## Scenes", "", "| Scene | Purpose | Value shift | Register | Characters | Seconds | Spec |", "|---|---|---|---|---|---|---|"]
-    for s in d.get("scenes", []):
+    L += ["", "## Scenes", "", "| Scene | Purpose | Value shift | Register | Characters | Seconds |", "|---|---|---|---|---|---|"]
+    for s in d.get("_plans", d.get("scenes", [])):
         vs = s.get("value_shift") or {}
         L.append(f"| {s['id']} | {s.get('purpose', '')} | {vs.get('from', '')} → {vs.get('to', '')} | {s.get('register', '')} | "
-                 f"{', '.join(s.get('characters', []))} | {s.get('est_seconds', '')} | {s.get('file', '')} |")
+                 f"{', '.join(s.get('characters', []))} | {s.get('est_seconds', '')} |")
     L += ["", "## Checks", "", "```", rep.text(), "```", ""]
     return "\n".join(L)
-
-
-def scene_stub(d, s, season):
-    """A take-based scene spec prefilled from the episode and the season's character data."""
-    import tuning
-    tpl = yaml.safe_load((ROOT / "schemas" / "scene-template.yaml").read_text())
-    ep = d["episode"]
-    sc = tpl["scene"]
-    sc.update({"id": s["id"], "title": s.get("title", s["id"]), "logline": s.get("purpose", ""),
-               "goal": s.get("goal", ""), "conflict": s.get("conflict", ""), "turn": s.get("turn", ""),
-               "outcome": s.get("outcome", ""), "hook": s.get("hook", ""),
-               "value_shift": {k: v for k, v in (s.get("value_shift") or {}).items() if k in ("from", "to")}})
-    proj = tuning.project_defaults(Path(d.get("_path", ".")) / "x")
-    for k in ("presets", "format", "keyframe_tool", "editor", "style_anchor"):
-        src = ep.get(k) or (season or {}).get("season", {}).get(k) or proj.get(k)
-        if src:
-            sc[k] = src
-    if s.get("place"):
-        sc["place"] = s["place"]
-    sch = (season or {}).get("characters", {})
-    chars, panels = {}, []
-    for k in s.get("characters", []):
-        c = sch.get(k, {})
-        chars[k] = {f: c[f] for f in ("name", "age", "identity", "height", "body", "outfit", "short", "look", "colors", "face", "physicality", "who", "voice", "silent", "creature", "main")
-                    if c.get(f)} or {"name": k}
-        if not chars[k].get("who") and isinstance(c.get("acting"), dict):
-            chars[k]["acting"] = c["acting"]
-        for r in c.get("refs", [])[:1]:
-            panels.append({"kind": "character", "char": k, "image": r})
-        if c.get("face_ref"):
-            panels.append({"kind": "face", "char": k, "image": c["face_ref"]})
-    tpl["characters"] = chars or tpl["characters"]
-    if panels:
-        tpl["sheet"]["panels"] = panels + [p for p in tpl["sheet"]["panels"] if p.get("kind") == "storyboard"]
-    if s.get("place") and season and s["place"] in season.get("places", {}):
-        tpl["places"] = {s["place"]: season["places"][s["place"]]}
-    part = tpl["takes"][0]["parts"][0]
-    part["register"] = s.get("register", "action")
-    part["in_frame"] = list(s.get("characters", []))
-    return tpl
 
 
 def build_episode(path, out, stubs):
@@ -277,22 +270,20 @@ def build_episode(path, out, stubs):
     if rep.errors:
         print(f"\n{len(rep.errors)} error(s): fix the episode before building.")
         return 1
-    season = None
-    if d["episode"].get("season_file"):
-        season = yaml.safe_load((base / d["episode"]["season_file"]).read_text())
     out = Path(out or base / "out")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "episode.md").write_text(episode_md(d, rep))
+    (out / "episode.md").write_text(episode_md({**d, "_plans": scene_plans(d, base)}, rep))
     if stubs:
         for s in d.get("scenes", []):
-            f = base / s.get("file", f"scenes/{s['id']}/spec.yaml")
-            if f.exists():
-                print(f"kept existing {f}")
-                continue
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text("# Scene stub from the episode. Fill in the shots, then: animegen build this file\n"
-                         + yaml.safe_dump(scene_stub(d, s, season), sort_keys=False, allow_unicode=True, width=110))
-            print(f"wrote stub {f}")
+            sd = base / s.get("dir", s["id"])
+            sd.mkdir(parents=True, exist_ok=True)
+            if not (sd / "scene.yaml").exists():
+                plan = {k: v for k, v in s.items() if k != "dir"}
+                (sd / "scene.yaml").write_text("# Scene plan (story only). The camera and beats go in shotlist.yaml.\n"
+                                               + yaml.safe_dump({"scene_plan": plan}, sort_keys=False, allow_unicode=True, width=110))
+            if not (sd / "shotlist.yaml").exists():
+                (sd / "shotlist.yaml").write_text((ROOT / "schemas" / "shotlist-template.yaml").read_text().replace("SCENE_ID", s["id"]))
+            print(f"scene folder {sd}")
     print(f"\nWrote {out / 'episode.md'}")
     return 0
 

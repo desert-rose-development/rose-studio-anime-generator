@@ -3,80 +3,17 @@ name: Castlevania (Powerhouse Animation; directed by Sam and Adam Deats)
 reminiscent_of: Castlevania (the Netflix animated series)
 tradition: western
 exaggerated: false
-film_grain: false
 acting_style: film
 identity: 'gothic horror drawn with anime technique: elegant, angular character designs inspired by Ayami Kojima''s
   game art, without big anime eyes; an earth-toned palette lit by candles, fire and moonlight; slow, literate conversations
   in libraries and war rooms that erupt into fast, brutal, fluid action; graphic violence against monsters.'
-compositing: 'dark and atmospheric: candle and fire glow with soft bloom, moonlight rim light on figures, drifting
-  dust and embers in shafts of light, deep shadows held back from faces, occasional heavy depth of field in close-ups.'
 quiet:
-  devices:
-  - id: talking-heads
-    name: Slow-burn conversations
-    how: long dialogue scenes in libraries, crypts and war rooms, mostly still, carried by small expression changes
-      and pointed lines
-  - id: gothic-interiors
-    name: Gothic interiors
-    how: vaulted stone halls, bookshelves, candelabras and stained glass painted in rich detail
-  - id: candlelight
-    name: Candle and fire light
-    how: warm pools of candle or firelight against deep shadow, faces half lit
-  - id: still-menace
-    name: Still menace
-    how: a vampire sits perfectly still while the threat is all in the eyes and the voice
-  - id: reaction-closeups
-    name: Intense reaction close-ups
-    how: tight close-ups on eyes and mouths at turning points of a conversation
-  keyframe_style: 'Style: a finished frame of a quiet scene in a western gothic animated series with anime technique,
-    reminiscent of Castlevania (the Netflix animated series). Elegant, angular character designs with sharp features
-    and normal-sized eyes, clean dark outlines, cel shading with deep shadows. Richly painted gothic interior or
-    night landscape, warm candle or fire light against deep shadow, an earth-toned palette with crimson and gold
-    accents.'
   kling_style: 2D animation with anime technique, elegant angular gothic character designs with normal-sized eyes,
     clean dark outlines, cel shading with deep shadows, richly painted gothic backgrounds, warm candlelight and
     cold moonlight, earth tones with crimson and gold, reminiscent of Castlevania (the Netflix animated series).
-  kling_flow: 'Slow and tense: long still conversations, small expression changes, candle flames flickering, the
-    menace held in stillness.'
-  style_detail: 'LINE: clean, confident dark outlines with sharp angular construction; long faces, defined cheekbones
-    and jaws, eyes of normal size with sharp lids. FACES: every face is drawn exactly as that character''s own face
-    panel; the style never redraws a face. COLOUR AND SHADING: cel shading with deep, hard shadows; an earth-toned
-    palette (stone, umber, bone, wine red, tarnished gold) with crimson for blood and vampires. BACKGROUNDS: richly
-    painted gothic architecture and night landscapes, heavy with texture and detail. LIGHT: candles, hearths and
-    torches against cold moonlight; faces half in warm light.'
 action:
-  devices:
-  - id: fluid-brutal-action
-    name: Fluid, brutal choreography
-    how: fast, hand-drawn fights with real weight, whips, blades and magic flowing into each other, every hit landing
-      hard
-  - id: sweeping-camera
-    name: Sweeping camera moves
-    how: the camera wheels around fighters and races through spaces with strong perspective
-  - id: monster-violence
-    name: Violence against monsters
-    how: creatures torn apart in sprays of dark blood or ichor, heads and limbs struck off
-  - id: elemental-magic
-    name: Bright elemental magic
-    how: fire, ice and lightning spells thrown in big bright shapes that light the dark
-  - id: stillness-to-explosion
-    name: Stillness to explosion
-    how: a long still standoff or conversation that erupts into action in an instant
-  keyframe_style: 'Style: a finished frame of a fight scene in a western gothic animated series with anime technique,
-    reminiscent of Castlevania (the Netflix animated series). Elegant, angular character designs with normal-sized
-    eyes, clean dark outlines, cel shading with deep shadows, dynamic perspective. A dark painted gothic setting
-    lit by fire, magic or moonlight, earth tones with crimson and gold accents.'
   kling_style: 2D animation with anime technique, elegant angular gothic character designs with normal-sized eyes,
     clean dark outlines, cel shading with deep shadows, dark painted gothic settings, fire, magic and moonlight,
     earth tones with crimson and gold, reminiscent of Castlevania (the Netflix animated series).
-  kling_flow: 'Explosive, fluid and brutal: hand-drawn fights with real weight, whips and blades flowing into magic,
-    the camera wheeling around the fighters, every blow landing hard, then sudden stillness.'
-  style_detail: 'LINE: clean, confident dark outlines; angular construction; fast action loosens into fluid, stretched
-    poses but returns to the sharp designs. FACES: every face is drawn exactly as that character''s own face panel;
-    the style never redraws a face. ACTING IN FACES: intense reaction close-ups at turning points. COLOUR AND SHADING:
-    deep hard shadows; earth tones with crimson and gold; magic and fire are the brightest things on screen. BACKGROUNDS:
-    dark gothic architecture, burning towns, moonlit forests, painted in rich detail. LIGHT: fire, magic and moonlight;
-    rim light separates fighters from the dark. EFFECTS: bold drawn fire, ice and lightning; blood and ichor as
-    dark drawn shapes.'
-# One line for the beats layout (2026-12-20).
+# The prompt's art-style line (2026-12-20).
 art_style: 'exactly the style of the panels. Elegant angular designs with normal-sized eyes, clean dark outlines, cel shading with deep shadows, dark painted gothic settings, earth tones with crimson and gold, fire and moonlight. Reminiscent of Castlevania (the Netflix animated series). No glossy rendering, no bright pastel colours.'

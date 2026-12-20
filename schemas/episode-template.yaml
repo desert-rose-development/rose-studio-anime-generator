@@ -17,7 +17,6 @@ beats:                             # every part of the structure, in order, each
 
 scenes:
   - id: ""
-    file: scenes/SCENE/spec.yaml
     purpose: ""
     goal: ""
     conflict: ""

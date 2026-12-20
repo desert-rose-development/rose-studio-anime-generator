@@ -5,113 +5,16 @@ exaggerated: false
 identity: 'a director drawn to loneliness and the passing of time; meaning carried by small details of body language; restraint in quiet scenes,
   so that when battle comes it is graphic and loud: spells as crisp shapes of light, frames flooded with colour, the world breaking around the
   fighters. Casters keep calm faces at full power; fighters strain.'
-film_grain: false
 quiet:
-  devices:
-  - id: detail-inserts
-    name: Detail inserts
-    how: 'a close-up on one body part or object carries the emotion: a hand brushing a flower, fingers tightening on a staff, boots on a path,
-      an eye half-closing, a cup set down, a hair ornament in the wind.'
-  - id: pillow-shots
-    name: Pillow shots
-    how: 'cutaways to the landscape between story moments: grass rippling, clouds crossing a valley, a tree in wind, light on water. No people,
-      held for a breath.'
-  - id: tiny-figures
-    name: Tiny figures in big landscapes
-    how: wide shots with lots of negative space and the characters small, conveying isolation and the length of the journey.
-  - id: stillness
-    name: Stillness
-    how: a locked-off or very slowly drifting camera; long holds; motion limited to wind, breathing, blinking and a small gesture.
-  - id: deadpan-faces
-    name: Deadpan faces
-    how: expressions change by tiny amounts (eyelids, the corner of the mouth); humor comes from understatement and timing.
-  - id: soft-light
-    name: Soft, airy light
-    how: diffuse daylight, gentle golden hour, pale skies; memories and flashbacks softened with a warm haze.
-  - id: sound
-    name: Sound
-    how: wind, birds, footsteps, silence; music that swells only at emotional peaks.
-  keyframe_style: 'Style: a finished frame of a quiet scene in a modern 2D TV fantasy anime, reminiscent of Frieren: Beyond Journey''s End. Characters
-    in crisp, clean cel animation: thin smooth dark-brown outlines, flat color fills with one soft shadow tone, simple anime faces with calm,
-    understated expressions, no texture. Backgrounds softly hand-painted with airy, light pastel greens, blues and warm creams, wide pale skies
-    and lots of open space. Gentle diffuse daylight. Calm, still and a little lonely.'
   kling_style: '2D TV anime, hand-drawn cel animation, thin clean outlines, flat soft cel shading, airy light pastel colors, softly painted backgrounds
     with wide pale skies, gentle diffuse daylight, reminiscent of Frieren: Beyond Journey''s End.'
-  kling_flow: 'Calm and unhurried: the camera holds still or drifts very slowly; the characters move only a little (breathing, blinking, a small
-    gesture); wind moves grass, hair and cloaks; long quiet holds.'
-  style_detail: 'LINE: thin, smooth, even dark-brown contour lines, minimal interior detail in wide shots, rich detail in close-ups. COLOUR AND
-    SHADING: flat cel fills with one soft shadow tone; airy, light pastel palette of greens, creams and pale blues; soft detailed shading on faces
-    only in close-ups. FACES: every face is drawn exactly as that character''s own face panel; the style never redraws a face. ACTING IN FACES:
-    simple, calm and understated; tiny changes in eyelids and the corners of the mouth carry the feeling; deadpan humour. BACKGROUNDS: softly
-    painted, airy, lots of open sky and empty space; grass and leaves moving in the wind as soft shapes; distant hills pale with haze. LIGHT:
-    gentle diffuse daylight or warm low sun; soft flat shadows. FEEL: still, quiet and a little lonely; small figures in big spaces; close-ups
-    on a hand, a foot, an eye, an object carry the emotion.'
 action:
-  devices:
-  - id: calm-faces
-    name: Calm casters, straining fighters
-    how: 'mages stay blank-faced and still while their spells are enormous; sword and axe fighters strain in close-ups between bursts: gritted
-      teeth, sweat, a scream. Composure is power.'
-  - id: fight-inserts
-    name: Detail inserts that load each move
-    how: a foot sliding back to brace, fingers spreading as a spell forms, a hand tightening on a haft, a blade glinting alone across the frame.
-      Half-second cuts before every big move.
-  - id: geometric-spells
-    name: Effects as crisp graphic shapes
-    how: white crescent slashes, thin bright beams, sharp magic circles, walls of glowing hexagonal panels, lightning strokes, debris in chunky
-      outlined blocks. Hard edges, never fog or soft glow.
-  - id: colour-flood
-    name: Each spell floods the frame
-    how: when a spell lands the whole frame takes its colour for a beat (violet, ice blue, crimson, gold), then returns to the cool base.
-  - id: barrages
-    name: Barrages and clashes of shapes
-    how: volleys of beams streak across the sky; an attack meets a barrier and the two shapes push against each other, panels cracking one by
-      one, held for a beat.
-  - id: world-breaks
-    name: The world takes the damage
-    how: pillars and walls sliced clean through and sliding apart, floors cracked with glowing seams, a stone wall erupting from the ground as
-      a shield, dust waves rolling along the floor.
-  - id: wind-up-release
-    name: Wind-up hold, then release
-    how: a weapon raised overhead and held for a full beat, cloth lifting; then the blow lands as a pillar of light; a crossed guard braced against
-      it, knees bending.
-  - id: weighty-footwork
-    name: Fluid, weighty full-body animation
-    how: precise economical footwork, cloaks and hair whipping with each move, leaps and dives with momentum, allies lifting and launching each
-      other into strikes.
-  - id: pov-framing
-    name: Point of view, over the shoulder
-    how: an ally in the foreground with their back to us watches an attack come; an ambush seen from the victim's eye line; a tiny figure against
-      a huge foe.
-  - id: light-contrast
-    name: Cool base, warm hits
-    how: the world stays cool (blue night, dim stone, pale day); orange sparks, embers and gold flashes appear only where blows land; magic is
-      the brightest light in the frame.
-  - id: sound
-    name: Sound
-    how: sudden silence before a spell, then a sharp crack or a deep resonant hum; ringing steel; music drives the climax.
-  keyframe_style: 'Style: a finished frame of a battle in a modern 2D TV fantasy anime, reminiscent of Frieren: Beyond Journey''s End. Crisp clean
-    cel animation: thin smooth dark-brown outlines, flat fills with one hard shadow tone. A cool, muted base (blue night or dim stone or pale
-    day) flooded by the colour of a spell; crisp white crescent slashes, glowing hexagonal barrier panels or bright beams with hard edges; chunky
-    outlined debris; orange sparks where steel meets steel. The moment of impact, the environment breaking.'
   kling_style: '2D TV fantasy anime, hand-drawn cel animation, thin clean outlines, flat cel shading with one hard shadow tone, reminiscent of
     Frieren: Beyond Journey''s End in battle: graphic and loud. Spells and strikes are crisp shapes with hard edges (white crescent slashes, thin
     bright beams, sharp magic circles, walls of glowing hexagonal panels, lightning strokes) and each one floods the frame with its colour for
     a beat; stone breaks into chunky outlined blocks; sparks are orange on a cool base.'
-  kling_flow: Casters stand calm while their spells are enormous; fighters strain and crash with full-body weight; half-second inserts of feet,
-    hands and blades load each move; big blows can hold a heavy wind-up, then land with the world breaking around them.
-  style_detail: 'LINE: thin, smooth, even dark-brown contours, never scratchy or heavy; few interior lines in wides, more in close-ups. COLOUR:
-    flat cel fills with one hard-edged, cool-tinted shadow tone; a muted base palette (moss, olive, cream, sand, slate, night blue); in battle
-    the base goes cool and dim, and each spell floods the frame with its own colour for a beat. FACES: every face exactly as its face panel; casters
-    keep calm faces, fighters strain in close-ups. HAIR AND CLOTH: hair in clean grouped locks, cloaks as big simple shapes that whip with each
-    move and settle. BACKGROUNDS: softly painted, built from a few big shapes (pillars, walls, cliffs, a tower) that read clearly when they break.
-    LIGHT: magic is the brightest thing in the frame and throws hard light on faces, cloth and ground; warm sparks and gold flashes only where
-    blows land. EFFECTS: crisp graphic shapes with hard edges, sized exactly as written; debris as chunky outlined blocks with one shadow tone.
-    FEEL: a held beat of stillness, then overwhelming force; the drawing stays clean even at the biggest moment.'
-compositing: 'soft and restrained: a gentle bloom on the brightest sky and on magic light, light atmospheric haze toward distant mountains, a
-  slightly shallow focus in close-ups with the background softened; nothing glossy.'
 acting_style: film
-# One line for the beats layout, from the known-good owlbear prompt (2026-12-19).
+# The prompt's art-style line, from the known-good owlbear prompt (2026-12-19).
 art_style: 'exactly the style of the panels. Thin clean dark-brown lineart, soft flat cel shading, muted desaturated pastel colors, painterly
   watercolor backgrounds like the setting panel. Reminiscent of Frieren: Beyond Journey''s End. No glossy rendering, no heavy shadows, no saturated
   colors.'

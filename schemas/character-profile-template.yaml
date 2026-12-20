@@ -1,0 +1,15 @@
+# Character profile: written during planning, used by every scene. The reference images carry the look.
+character:
+  name: PROFILE_ID
+  lock: ''                 # printed in every prompt: size against the others, anything the sheet can't show
+  moves_like: ''           # printed: how the body moves ("a frog: huge springing bounds, deep squashed crouches")
+  fighting_style: ''       # printed: how they fight ("never meets a sword head-on, redirects it and slips inside")
+  sheet:                   # reference images, relative to this file; crop: [left, top, right, bottom]
+    full: {image: '', crop: []}
+    face: {image: ''}
+  # Planning notes (not printed): who they are, voice, age, physicality, height, outfit...
+  age: ''
+  who: ''
+  voice: ''
+  physicality: ''
+  height: ''

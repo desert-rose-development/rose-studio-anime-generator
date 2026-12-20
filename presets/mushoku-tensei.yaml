@@ -6,75 +6,15 @@ identity: a lived-in, lush fantasy world with richly detailed painted background
   light film-grain filter; lighting used symbolically at key moments; characters who feel real through detailed,
   grounded acting; magic as tangible elemental matter (water, earth, fire, wind) with weight.
 note: this preset wants a light film grain; it overrides the default "no film grain" constraint for this look only.
-film_grain: true
 quiet:
-  devices:
-  - id: lived-in-world
-    name: Richly detailed, vivid painted backgrounds
-    how: 'Richly detailed, vivid painted backgrounds: farmland, villages, forests and towns full of texture and
-      life; the world feels inhabited.'
-  - id: warm-light
-    name: Warm, naturalistic light
-    how: 'Warm, naturalistic light: sunbeams through leaves and windows, golden afternoons, warm interiors lit by
-      lamps; light used symbolically (a figure stepping out of shadow into sun).'
-  - id: grounded-acting
-    name: Grounded character acting
-    how: 'Grounded character acting: small realistic gestures, posture and fidgeting that reveal inner life; characters
-      often hide feelings behind a polite expression.'
-  - id: film-grain
-    name: A light, even film grain over the image for a cinematic feel
-    how: A light, even film grain over the image for a cinematic feel.
-  - id: observational-camera
-    name: Steady, observational camera; mid shots of everyday life; oc
-    how: Steady, observational camera; mid shots of everyday life; occasional sweeping wide shots of the world.
-  keyframe_style: 'Style: a finished frame of a quiet scene in a modern 2D TV fantasy anime, reminiscent of Mushoku
-    Tensei: Jobless Reincarnation. Characters in clean cel animation with fine dark outlines, soft two-tone cel
-    shading and natural, expressive faces. Lush, richly detailed hand-painted background full of life, vivid natural
-    colors, warm naturalistic sunlight with soft light shafts, a light even film grain over the whole image.'
   kling_style: '2D TV anime, hand-drawn cel animation, fine clean outlines, soft cel shading, lush richly detailed
     painted backgrounds, vivid natural colors, warm naturalistic sunlight, a light cinematic film grain, reminiscent
     of Mushoku Tensei: Jobless Reincarnation.'
-  kling_flow: 'Grounded and observational: small, natural gestures; warm light shifting slowly; a steady camera
-    with gentle moves; the world feels alive around the characters.'
-  style_detail: 'LINE: fine clean outlines. COLOUR: soft cel shading, vivid natural colours. BACKGROUNDS: lush,
-    richly detailed and inhabited. LIGHT: warm naturalistic sunlight, soft light shafts. A light film grain. FEEL:
-    observational, grounded, small realistic gestures.'
 action:
-  devices:
-  - id: heavy-elemental-magic
-    name: Elemental magic with physical weight
-    how: 'Elemental magic with physical weight: a sphere of water that splashes and soaks, stone spikes that tear
-      up the ground, fireballs that scorch; magic follows real physics.'
-  - id: grounded-swordplay
-    name: Grounded sword fights
-    how: 'Grounded sword fights: real footwork, parries and weight shifts; momentum and exhaustion show.'
-  - id: turning-point-light
-    name: Dramatic lighting changes in fights
-    how: 'Dramatic lighting changes in fights: the light of a spell or the sun breaking through clouds marks the
-      turning point.'
-  - id: readable-choreography
-    name: Fast, readable choreography with a mix of wide geography sho
-    how: Fast, readable choreography with a mix of wide geography shots and tight impacts; debris, dust and water
-      spray everywhere.
-  keyframe_style: 'Style: a finished frame of a fight scene in a modern 2D TV fantasy anime, reminiscent of Mushoku
-    Tensei: Jobless Reincarnation. Characters in clean cel animation with fine dark outlines, two-tone cel shading
-    with a hard shadow, intense focused faces. Richly detailed painted background, vivid natural colors, dramatic
-    natural light, elemental magic drawn as heavy physical matter (water, stone, fire), a light film grain over
-    the image.'
   kling_style: '2D TV anime, hand-drawn cel animation, fine clean outlines, cel shading with a hard shadow, richly
     detailed painted backgrounds, vivid natural colors, a light cinematic film grain, reminiscent of Mushoku Tensei:
     Jobless Reincarnation. Elemental magic behaves like real heavy matter: water splashes and soaks, stone cracks
     and flies, fire scorches, and it lights everything near it.'
-  kling_flow: 'Grounded, weighty combat: real footwork and parries, momentum and fatigue; magic hits with physical
-    force and changes the ground; the camera mixes clear wide shots with tight impacts.'
-  style_detail: 'LINE: fine, clean dark outlines with natural detail. COLOUR AND SHADING: two-tone cel shading with
-    a hard shadow; vivid natural colours. FACES: every face is drawn exactly as that character''s own face panel;
-    the style never redraws a face. BACKGROUNDS: richly detailed, lived-in painted worlds full of texture. LIGHT:
-    dramatic natural light, sunbeams breaking through at turning points. EFFECTS: elemental magic as heavy physical
-    matter: water that splashes and soaks, stone that cracks and flies, fire that scorches. A light, even film grain
-    over the image. FEEL: grounded, weighty combat with real footwork and fatigue.'
-compositing: 'warm and filmic: a light even film grain, soft sunbeams and light shafts, gentle bloom on bright skies,
-  depth of field in close-ups.'
 acting_style: film
-# One line for the beats layout (2026-12-20).
+# The prompt's art-style line (2026-12-20).
 art_style: 'exactly the style of the panels. Fine clean outlines, cel shading with a hard shadow, richly detailed painted backgrounds, vivid natural colours, a light film grain; magic behaves like heavy real matter. Reminiscent of Mushoku Tensei: Jobless Reincarnation. No glossy rendering.'

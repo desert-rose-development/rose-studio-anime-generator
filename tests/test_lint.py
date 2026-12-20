@@ -1,296 +1,250 @@
-import re
-"""Run: python3 -I tests/test_lint.py  (the example passes, and known mistakes are caught)"""
-import copy, shutil, sys, tempfile
+"""Run: python3 -I tests/test_lint.py  (the example shot list passes, and known mistakes are caught)"""
+import copy, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import yaml as Y
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "generator"))
 import takes as T, tuning, story
-from PIL import Image
 
 EX = ROOT / "examples" / "bog-and-tilly"
 RULES = tuning.DEFAULT_RULES
 tmp = Path(tempfile.mkdtemp())
-spec = Y.safe_load((EX / "episodes/ep01/plateau-ambush/spec.yaml").read_text())
-for i, p in enumerate(spec["sheet"]["panels"]):   # placeholder images so the fixture needs no art
-    f = tmp / f"panel{i}.png"
-    Image.new("RGB", (1400, 800), (120, 140, 160)).save(f)
-    p["image"] = str(f)
-    p.pop("crop", None)
+PJ = tmp / "proj"
+shutil.copytree(EX, PJ)        # a copy of the example project, so tests can write next to it
+SD = PJ / "episodes/ep01/weight-test"
+SL = Y.safe_load((SD / "shotlist.yaml").read_text())
+CAST = ["bog", "tilly", "bald"]
 fails = 0
 
 
-def scene(mutate=None):   # the example predates one-action beats; it opts out (one_action: false)
-    d = copy.deepcopy(spec)
+def report(name, ok, extra=""):
+    global fails
+    fails += not ok
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"\n   {extra}"))
+
+
+def scene(mutate=None, name="shotlist.yaml"):
+    d = copy.deepcopy(SL)
     if mutate:
         mutate(d)
-    f = tmp / "spec.yaml"
+    f = SD / name
     f.write_text(Y.safe_dump(d, sort_keys=False, allow_unicode=True))
     return T.Scene(f)
 
 
 def check(name, mutate, expect, level="ERROR"):
-    global fails
     r = T.lint(scene(mutate), RULES)
     msgs = " | ".join(m for lvl, w, m in r.items if lvl == level)
     ok = (not r.errors) if expect == "" else expect in msgs
-    fails += not ok
-    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"\n   got: {msgs}"))
+    report(name, ok, f"got: {msgs[:600]}")
 
 
-P = lambda d, t, p: d["takes"][t]["parts"][p]
-check("example has no errors", None, "")
-check("banned word", lambda d: P(d, 0, 0)["shots"][0].update(action="motion blur everywhere"), "banned")
-check("flash without allow", lambda d: P(d, 0, 0)["shots"][1].update(flash=True), "allow: [flash_frames]")
-check("smear without allow", lambda d: (d["scene"].update(allow=[]), P(d, 0, 0)["shots"][0].update(action="a smear on the swing")), "needs scene.allow")
-check("hit without a reaction", lambda d: P(d, 0, 0)["shots"][1].pop("reaction"), "missing ['reaction']")
-check("block that stops dead", lambda d: P(d, 0, 0)["shots"][1].update(reaction="Bog holds firm"), "stop dead", "WARN")
-check("rushed shot", lambda d: P(d, 1, 1)["shots"][0].update(dur=0.2), "minimum")
-check("character acts but isn't in the part", lambda d: P(d, 1, 2)["shots"][0].update(action="Bog nods"), "isn't in in_frame")
-check("action in a storyboard frame", lambda d: next(p for p in d["sheet"]["panels"] if p.get("make"))["make"].update(staging="Bog swings his dagger"), "static positioning")
-check("unknown signature device", lambda d: P(d, 0, 0).update(devices=["nope", "pov-framing"]), "unknown")
-check("scene that changes nothing", lambda d: d["scene"].update(value_shift={"from": "a", "to": "a"}), "changes nothing")
-check("missing cut reason", lambda d: P(d, 0, 0).pop("cut_to_next"), "cut_to_next")
-check("take too long", lambda d: [s.update(dur=6) for p in d["takes"][0]["parts"] for s in p["shots"]], "split it into two takes")
-check("voice by someone absent", lambda d: P(d, 1, 0)["shots"][0].update(voice={"who": "bog", "how": "calm", "line": "Hi"}), "isn't in this part")
-check("hit that doesn't touch the place", lambda d: P(d, 0, 0)["shots"][1].update(reaction="Bog is pushed back", follow_through="he resets", impact="steel meets steel", anticipation="he winds up"), "place doesn't react", "WARN")
-check("weak cut (same angle, one size apart)", lambda d: P(d, 0, 1)["shots"][1].update(size="wide", angle="three-quarter"), "weak cut")
-check("action shot without a camera move", lambda d: P(d, 0, 2)["shots"][1].pop("camera"), "no camera move", "WARN")
-check("two bodies without blocking", lambda d: P(d, 0, 2)["shots"][1].pop("blocking"), "no blocking", "WARN")
-check("filter word warns", lambda d: P(d, 0, 0)["shots"][0].update(action="a naked blade flashes"), "content filter", "WARN")
-check("unknown particle", lambda d: d["scene"].update(particles=["glitter-bombs"]), "particle library")
-check("unknown effect", lambda d: P(d, 1, 1).update(fx=["mega-laser"]), "effects library")
-check("blood with damage none", lambda d: (d["scene"].update(damage="none"), P(d, 0, 2).update(wounds={"bog": "a cut that bleeds"})), "damage is none")
-check("bad creature level", lambda d: d["characters"]["bald"].update(creature={"blood": "ink", "level": "extreme"}), "creature level")
-check("wound on someone absent", lambda d: P(d, 1, 0)["shots"][0].update(wound={"who": "bald", "where": "chest"}), "isn't in this part")
-check("no identity warns", lambda d: d["characters"]["bog"].pop("identity"), "no 'identity'", "WARN")
-check("no body warns", lambda d: d["characters"]["bog"].pop("body"), "no 'body'", "WARN")
-check("impact frame without allow", lambda d: P(d, 0, 0)["shots"][1].update(impact_frame=True), "allow: [impact_frames]")
-check("unknown shot storyboard", lambda d: P(d, 0, 0)["shots"][0].update(storyboard="nope"), "not a sheet panel key")
-check("no audience warns", lambda d: d["scene"].pop("audience"), "no 'audience'", "WARN")
-check("no height warns", lambda d: d["characters"]["bog"].pop("height"), "no 'height'", "WARN")
-check("no age warns", lambda d: d["characters"]["tilly"].pop("age"), "no 'age'", "WARN")
+def shots(d):
+    return d["clips"][0]["shots"]
 
-scc = scene(lambda d: d["characters"]["bald"].update(creature={"nature": "a demon made of paper and ink", "material": "thick paper", "blood": "black ink", "damage": "it tears like thick paper", "level": "light"}))
-ok = "CREATURE DAMAGE: the bald mercenary is not human" in T.take_prompt(scc, 0, RULES)
-fails += not ok
-print(("PASS" if ok else "FAIL") + " creature damage block")
-scw = scene(lambda d: P(d, 0, 2)["shots"][1].update(wound={"who": "bog", "where": "shoulder", "shows": "his padded undershirt", "post": ["paint the wound"]}))
-pw_ = T.take_prompt(scw, 0, RULES)
-ok = "WOUNDS THROUGH CLOTHES" in pw_ and "showing the his padded undershirt" not in pw_ and "tears open along the line of the cut" in pw_
-fails += not ok
-print(("PASS" if ok else "FAIL") + " wound through clothes")
-scb = scene(lambda d: d["characters"]["bog"]["outfit"].append({"garment": "fitted undershirt", "material": "light-cotton", "layer": "base", "colour": "pale grey"}))
-ok = "BASE LAYER: Bog's fitted undershirt in flat pale grey" in T.take_prompt(scb, 0, RULES)
-fails += not ok
-print(("PASS" if ok else "FAIL") + " base layer")
-scs = scene(lambda d: d["sheet"]["panels"].append({"kind": "style", "key": "style", "image": d["sheet"]["panels"][0]["image"]}))
-ok = "STYLE REFERENCE: PANEL" in T.take_prompt(scs, 0, RULES)
-fails += not ok
-print(("PASS" if ok else "FAIL") + " style reference panel")
+
+def beat(d, si, bi=0):
+    return shots(d)[si]["beats"][bi]
+
+
+def first(d, pred):
+    """The first (shot index, beat index) whose beat matches."""
+    return next((si, bi) for si, s in enumerate(shots(d)) for bi, b in enumerate(s.get("beats", [])) if pred(b))
+
+
+def contact(d):
+    si, bi = first(d, lambda b: b.get("type") == "contact")
+    return beat(d, si, bi)
+
+
+# ---- the example
 sc0 = scene()
+r0 = T.lint(sc0, RULES)
+report("example shot list has no errors", not r0.errors, r0.text())
 p0 = T.take_prompt(sc0, 0, RULES)
-ok = p0.count("Close-up detail: Tilly") == 1 and "Close-up detail: Bog" in p0 and "spells erupt" not in p0 and "barrier" not in p0
-fails += not ok
-print(("PASS" if ok else "FAIL") + " close-up locks hit the right faces; no magic text in a take without effects")
-scn = scene(lambda d: d["takes"][0].update(storyboards=False))
-pn = T.take_prompt(scn, 0, RULES)
-ok = "STORYBOARD PANELS" not in pn and len(scn.use_take(0)) == 8 and "IDENTITY AT EVERY DISTANCE" in pn
-fails += not ok
-print(("PASS" if ok else "FAIL") + " take without storyboards: no storyboard panels, identity markers present")
-sc = scene(lambda d: d["takes"][0].pop("storyboards", None))   # the full feature set, storyboards on
-import copy as _copy
-_big = _copy.deepcopy(RULES); _big["prompt"]["budget_chars"] = 10 ** 6   # every block present; dropping is tested on its own
-p1 = T.take_prompt(sc, 0, _big)
-for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "POWER 80/100", "FACES IN THIS PART", "feet skidding",
-             "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
-    ok = must in p1
-    fails += not ok
-    print(("PASS" if ok else "FAIL") + f" take prompt contains '{must}'")
-ok = "Tilly's face is drawn with full detail exactly as PANEL" in p1 and "DETAIL BY DISTANCE" in p1
-import yaml as _y
-ok = ok and not any("noses" in _y.safe_load(open(f))[r]["style_detail"] for f in (ROOT / "presets").glob("*.yaml") for r in ("quiet", "action"))
-fails += not ok
-print(("PASS" if ok else "FAIL") + " close-ups point at the face panel")
-ok = ("COMPOSITING" in p1) or ("COMPOSITING" in sc.dropped.get(0, []))
-fails += not ok
-print(("PASS" if ok else "FAIL") + " optional blocks are kept or reported as dropped")
-p1b = T.take_prompt(sc, 0, RULES)
-ok = len(p1b) <= RULES["prompt"]["max_chars"]
-fails += not ok
-print(("PASS" if ok else "FAIL") + f" take prompt under the limit ({len(p1b)} chars)")
-st = T.states(sc)
-ok = "scarf torn" in st[(1, 1)]["bog"][0]
-fails += not ok
-print(("PASS" if ok else "FAIL") + " wounds carry forward into the next take")
+ok = all(k in p0 for k in ("REFERENCE SHEET.", "Panel Map:", "Art style (never changes)", "Direction (applies to every shot)",
+                           "Character lock:", "Shot 1 (0-", "Single-frame white impact flash.", "Sound:")) \
+    and "PANEL" not in p0 and len(p0) < RULES["prompt"]["warn_chars"]
+report(f"prompt: sheet opener, panel map, art style, direction, locks, timed shots, sound ({len(p0)} chars)", ok, p0[:400])
+ok = "Moves like a frog: huge springing bounds" in p0 and "Fights: fast and jumpy" in p0 and "act like real human actors" in p0 \
+    and "Power 80/100" in p0 and "THE AIR MOVES" not in p0 and "exaggerated anime" not in p0
+report("prompt: moves_like, fighting_style, faces, one short power line; no fight-wide weight or exaggeration rules", ok)
+ok = "Rush" not in p0 and "Flurry" not in p0
+report("prompt: no moment labels from the scene plan", ok)
+ok = len(sc0.panels) == 4 and len(T.sheet_args(sc0, 0)) == 4
+report("sheet: the cast's full-body and face images and the place, from the profiles", ok, str(sc0.panels))
 
-_, season = story.load(EX / "season.yaml")
-assert not story.lint_season(season).errors, story.lint_season(season).text()
-p, ep = story.load(EX / "episodes" / "ep01" / "episode.yaml")
-assert not story.lint_episode(ep, p.parent).errors
-bad = copy.deepcopy(ep); bad["beats"] = [b for b in bad["beats"] if b["part"] != "turn"]
-ok = any("turn" in m for _, _, m in story.lint_episode(bad, p.parent).errors)
-fails += not ok
-print(("PASS" if ok else "FAIL") + " episode without a turn")
+# ---- old scenes are refused with a clear message
+old = SD / "spec.yaml"
+old.write_text("scene: {id: x}\ntakes: []\n")
+try:
+    T.Scene(old)
+    report("an old spec.yaml is refused", False, "no error")
+except SystemExit as e:
+    report("an old spec.yaml is refused", "no longer supported" in str(e), str(e))
+old.unlink()
 
+# ---- words and effects
+check("banned word", lambda d: beat(d, 1).update(action="the bald mercenary charges in, motion blur everywhere"), "banned")
+check("flash without allow", lambda d: (d["shotlist"].update(allow=["smears"])), "allow: [flash_frames]")
+check("smear without allow", lambda d: (d["shotlist"].update(allow=["flash_frames", "impact_frames"]), beat(d, 1).update(action="the bald mercenary charges in, a smear on his boots")), "needs allow: [smears]")
+check("unknown effect", lambda d: shots(d)[1].update(fx=["mega-laser"]), "effects library")
+check("bad hit_size", lambda d: contact(d).update(hit_size="huge"), "hit_size 'huge'")
+check("filter word warns", lambda d: beat(d, 1).update(action="the bald mercenary charges, a naked blade flashing"), "content filter", "WARN")
+
+# ---- power
+check("power out of range is an error", lambda d: d["shotlist"].update(power=150), "must be a number from 0 to 100")
+def _nobreak(d):
+    d["shotlist"]["power"] = 85
+    for s in shots(d):
+        for b in s["beats"]:
+            b["action"] = re.sub(r"(?i)break|broke|split|cleave|crater|trench|burst|shatter|crack|carve|gouge|smash|explod|collapse|tear|torn", "hit", b["action"])
+check("high power with nothing breaking is an error", _nobreak, "must break the place")
+
+# ---- beats
+check("a beat without an action", lambda d: beat(d, 1).pop("action"), "has none")
+check("one action per beat", lambda d: beat(d, 1).update(action="the bald mercenary charges in, then swings, then kicks"), "one action per beat")
+check("the beat names who acts", lambda d: beat(d, 1).update(action="a blade sweeps across the gravel; dust rises"), "doesn't name who acts", "WARN")
+check("a shot without a camera", lambda d: shots(d)[1].pop("camera"), "needs its `camera:`")
+check("a shot without beats", lambda d: shots(d)[1].update(beats=[]), "no beats")
+check("rushed beat", lambda d: beat(d, 1).update(dur=0.1), "minimum")
+ok = not any("minimum" in m for lvl, w, m in T.lint(scene(lambda d: contact(d).update(dur=0.4)), RULES).items if lvl == "ERROR")
+report("a 0.4 s contact cut is allowed", ok)
+def _wind(d):
+    for s in shots(d):
+        for b in s["beats"]:
+            b["action"] = re.sub(r"(?i)inhal|gathers?|wind|raise|draw|coil|cock|rear|haul|lift", "x", b["action"])
+    contact(d).update(hit_size="big")
+check("big blow without a load", _wind, "no load")
+check("a dodge that lands nowhere", lambda d: beat(d, 1).update(action="Bog ducks"), "where the blow ends up")
+def _slow(d):
+    beat(d, 1)["action"] = "the bald mercenary charges, slowed to a crawl"
+    beat(d, 2)["action"] = "time slows as Bog's eyes go wide"
+check("two slow-motion moments in one clip", _slow, "slow-motion moments")
+check("someone acts who isn't in the shot", lambda d: shots(d)[0].update(in_frame=["bald"]) or beat(d, 0).update(action="the bald mercenary's knuckles whiten as Bog watches"), "isn't in its in_frame")
+check("a line by someone absent", lambda d: shots(d)[0].update(in_frame=["bald"]) or beat(d, 0).update(voice={"who": "bog", "how": "calm", "line": "Hi"}), "isn't in this shot")
+check("over-the-shoulder needs whose shoulder", lambda d: shots(d)[2].update(angle="over-shoulder"), "whose shoulder")
+def _thrown(d):
+    si, bi = first(d, lambda b: "tumbles through the air" in b["action"])
+    beat(d, si, bi)["blocking"] = {"bog": "thrown from left to right"}
+check("a thrown body flies away from whoever hit it", _thrown, "thrown bodies fly away")
+def _clash(d):
+    b = beat(d, 1)
+    b["action"] = "the bald mercenary swings and Bog blocks it with his dagger"
+    b["blocking"] = {"bog": "left third"}
+check("a fighter who never meets a blow head-on doesn't block", _clash, "never meets a blow head-on", "WARN")
+def _rocks(d):
+    b = beat(d, 1)
+    b["action"] = "the bald mercenary slams into the boulder, which bursts into chunky rock blocks; dust"
+    b["blocking"] = {"bog": "left third"}
+_rb = T.lint(scene(_rocks), RULES)
+report("'chunky rock blocks' is not a block", not any("head-on" in m for lvl, w, m in _rb.items))
+
+# ---- place and sheet
+check("weather: none is allowed", lambda d: None, "")
+pl = PJ / "places/plateau.yaml"
+pl_txt = pl.read_text()
+pl.write_text(pl_txt.replace("  weather:", "  old_weather:"))
+check("a place with no weather fails", None, "has no 'weather'")
+pl.write_text(pl_txt.replace("  sheet:", "  old_sheet:"))
+check("no picture of the look fails", None, "no picture of the look")
+pl.write_text(pl_txt)
+check("a cast member with no profile", lambda d: d["shotlist"]["cast"].append("nobody"), "no profile")
+
+# ---- set pieces
+bad, bad_b = [], {}
+for sid, sp in T.SETPIECES.items():
+    def _m(d, sid=sid, sp=sp):
+        d["shotlist"]["cast"] = CAST
+        d["clips"][0]["shots"] = [{"setpiece": sid, "why": "test", "in_frame": CAST, "slots": {c: CAST[i] for i, c in enumerate(sp.get("cast", []))}}]
+    rr = T.lint(scene(_m), RULES)
+    errs = [m for lvl, w, m in rr.items if lvl == "ERROR" and (" beat " in w or w == "shotlist")]
+    if errs:
+        bad.append(f"{sid}: {errs[:2]}")
+    hit = [m for lvl, w, m in rr.items if " beat " in w and any(x in m for x in ("one action", "who acts", "stylized impact", "has none", "no load", "blow ends up"))]
+    if hit:
+        bad_b[sid] = hit[:2]
+report(f"all {len(T.SETPIECES)} set pieces expand into valid beats", not bad, "; ".join(bad[:5]))
+report("every set piece passes the beat checks (one action, who acts, impact, load)", not bad_b, str(bad_b)[:600])
+def _sp(d):
+    d["shotlist"]["cast"] = CAST
+    shots(d).append({"setpiece": "footwork-into-strike", "why": "test", "in_frame": ["bog", "bald"], "slots": {"attacker": "bald", "target": "bog"}})
+sc_sp = scene(_sp)
+n0 = len(sc0.takes[0]["parts"])
+mf = T.manifest(sc_sp, 0, RULES, "")
+ok = len(sc_sp.takes[0]["parts"]) > n0 + 1 and all(p.get("camera_line") for p in sc_sp.takes[0]["parts"]) \
+    and len(mf["setpieces"]) == 1 and mf["setpieces"][0]["id"] == "footwork-into-strike.v1" and len(mf["setpieces"][0]["shots"]) > 1
+report("a set piece expands into one shot per cut, each with a camera, and is one manifest entry", ok, str(mf["setpieces"]))
+check("unknown set piece", lambda d: shots(d).append({"setpiece": "nope", "why": "x"}), "unknown set piece")
+check("set piece missing cast", lambda d: shots(d).append({"setpiece": "x-block", "why": "x", "slots": {"attacker": "bald"}}), "needs slot 'defender'")
+check("set piece without a reason", lambda d: shots(d).append({"setpiece": "x-block", "slots": {"attacker": "bald", "defender": "bog"}}), "needs a `why:`")
+
+# ---- tuning reaches the prompt and resets
+_r2 = copy.deepcopy(RULES)
+_r2["block_extra"] = {"constraints": "Scenery is fixed: rocks never move."}
+_r2["character_notes"] = {"bog": "NOTE-BOG."}
+T.apply_tuning(_r2)
+pk = T.take_prompt(scene(), 0, _r2)
+T.apply_tuning(RULES)
+pk2 = T.take_prompt(scene(), 0, RULES)
+ok = "Keep in mind: Scenery is fixed: rocks never move." in pk and "NOTE-BOG." in pk and "NOTE-BOG." not in pk2 and "Keep in mind" not in pk2
+report("logged fixes (Keep in mind) and character notes reach the prompt and reset", ok)
 with tempfile.TemporaryDirectory() as d:
     d = Path(d)
     (d / "anime-project.yaml").write_text(Y.safe_dump({"tuning": {"beat_minimums": {"exchange": 3}, "tail": 1}}))
     (d / "s").mkdir()
-    s2 = copy.deepcopy(spec); s2["tuning"] = {"tail": 2}
-    (d / "s/spec.yaml").write_text(Y.safe_dump(s2))
-    eff = tuning.effective(d / "s/spec.yaml")
-    ok = eff.rules["beat_minimums"]["exchange"] == 3 and eff.rules["tail"] == 2
-    fails += not ok
-    print(("PASS" if ok else "FAIL") + " project and spec tuning layer in order")
+    s2 = copy.deepcopy(SL); s2["tuning"] = {"tail": 2}
+    (d / "s/shotlist.yaml").write_text(Y.safe_dump(s2))
+    eff = tuning.effective(d / "s/shotlist.yaml")
+    report("project and file tuning layer in order", eff.rules["beat_minimums"]["exchange"] == 3 and eff.rules["tail"] == 2)
 
-# tuning: wording overrides, character notes and scores
-import tuning as TU
-T.apply_tuning({"block_extra": {"faces": "EXTRA-FACES-LINE."}, "character_notes": {"tilly": "NOTE-TILLY."}})
-scx = scene()
-px = T.take_prompt(scx, 0, RULES)
-ok = "EXTRA-FACES-LINE." in px and "NOTE-TILLY." in px
-T.apply_tuning({})
-ok = ok and "EXTRA-FACES-LINE." not in T.take_prompt(scene(), 0, RULES)
-fails += not ok
-print(("PASS" if ok else "FAIL") + " tuning: block_extra and character_notes reach the prompt and reset")
+# ---- guide and beat cards
+g = T.beats_guide(sc0, RULES)
+ok = "wildly exaggerated anime" in g and "POWER" in g and "physical weight" in g and "moves_like: a frog" in g
+report("the beat-writing guide carries power, weight, exaggeration and how each fighter moves", ok, g[:300])
+cards = T.beat_cards(sc0, 0, RULES)
+report("beat cards list every beat with its action", "### 1a" in cards and "- Action:" in cards)
+
+# ---- build, log, plan
+gen = [sys.executable, "-I", str(ROOT / "generator" / "animegen.py")]
+(SD / "shotlist.yaml").write_text(Y.safe_dump(SL, sort_keys=False, allow_unicode=True))
+o1 = subprocess.run(gen + ["build", str(SD / "shotlist.yaml")], capture_output=True, text=True)
+o2 = subprocess.run(gen + ["build", str(SD / "shotlist.yaml")], capture_output=True, text=True)
+ok = o1.returncode == 0 and all((SD / "v1" / f).exists() for f in ("prompt.txt", "sheet.png", "settings.txt", "manifest.yaml", "plan.md")) \
+    and (SD / "v2" / "prompt.txt").exists() and not (SD / "v1" / "storyboard_frames.md").exists()
+report("a shot list builds into v1, then v2 (nothing overwritten)", ok, o1.stdout[-400:] + o1.stderr[-400:])
+mf = Y.safe_load((SD / "v1" / "manifest.yaml").read_text())
+report("the manifest records the build", mf["layout"] == "shotlist" and mf["power"] == 80 and "patterns" not in mf, str(mf))
+(PJ / "tuning").mkdir(exist_ok=True)
+_path, _e = tuning.log_result(SD / "shotlist.yaml", "1", None, None, "ok", [], "test", "clip", thoughts=["fine"])
+report("log works on a shot list (reads the newest vN build)", bool(_e.get("prompt")) and _e["take"] == 1 and len(_e["shots"]) == 18, str(_e)[:300])
+rp = story.lint_scene_plan(Y.safe_load((SD / "scene.yaml").read_text()))
+report("scene plan lints (story only)", not rp.errors, rp.text())
+report("scene plan: shots belong in the shot list", story.lint_scene_plan({"scene_plan": {"id": "x", "title": "x", "purpose": "x", "shots": []}}).errors != [])
+ok = T.take_seconds({"parts": [{"shots": [{"dur": d_} for d_ in [0.3, 0.6, 0.8, 0.4, 0.6, 0.6, 0.5, 0.5, 0.5, 1.0, 0.6, 0.5, 0.5, 0.6, 0.8, 0.8, 0.9, 1.0]]}]}, RULES) == 13
+report("clip length: 11.5 s of film plus 1.5 s overhead is 13 s, not 14 (float rounding)", ok)
+
+# ---- season and episode
+_, season = story.load(EX / "season.yaml")
+report("example season lints", not story.lint_season(season).errors, story.lint_season(season).text())
+p, ep = story.load(EX / "episodes" / "ep01" / "episode.yaml")
+report("example episode lints", not story.lint_episode(ep, p.parent).errors, story.lint_episode(ep, p.parent).text())
+bad = copy.deepcopy(ep); bad["beats"] = [b for b in bad["beats"] if b["part"] != "turn"]
+report("episode without a turn", any("turn" in m for _, _, m in story.lint_episode(bad, p.parent).errors))
+
+# ---- scores and issues
 try:
-    sc_ok = TU.parse_scores(["faces=7", "weight=10"]) == {"faces": 7, "weight": 10}
+    sc_ok = tuning.parse_scores(["faces=7", "weight=10"]) == {"faces": 7, "weight": 10}
     try:
-        TU.parse_scores(["faces=11"]); sc_ok = False
+        tuning.parse_scores(["faces=11"]); sc_ok = False
     except SystemExit:
         pass
 except SystemExit:
     sc_ok = False
-fails += not sc_ok
-print(("PASS" if sc_ok else "FAIL") + " scores parse 1-10 and reject others")
-ok = all(i in TU.ISSUES for v in TU.FIXES["scores"].values() for i in v)
-fails += not ok
-print(("PASS" if ok else "FAIL") + " every score points at known issues")
+report("scores parse 1-10 and reject others", sc_ok)
+report("every score points at known issues", all(i in tuning.ISSUES for v in tuning.FIXES["scores"].values() for i in v))
+dead = [k for k, v in tuning.FIXES["issues"].items() for t in (v.get("tuning") or {}) if t not in RULES and t != "camera"]
+report("every fix's tuning names a real setting", not dead, str(dead))
 
-
-# set pieces: every one expands into shots that pass the house rules, and reaches the prompt and manifest
-CAST = ["bog", "tilly", "bald"]
-bad = []
-for sid, sp in T.SETPIECES.items():
-    entry = {"setpiece": sid, "why": "test", "slots": {c: CAST[i] for i, c in enumerate(sp.get("cast", []))}}
-    def mut(d, entry=entry):
-        d["takes"][0]["parts"][0]["shots"] = [entry]
-        d["takes"][0]["parts"][0]["in_frame"] = CAST
-    scx = scene(mut)
-    r = T.lint(scx, RULES)
-    errs = [m for lvl, w, m in r.items if lvl == "ERROR" and (w.startswith("take 1 part 1 shot") or w == "setpiece")]
-    if errs or not scx.takes[0]["parts"][0]["shots"]:
-        bad.append(f"{sid}: {errs[:2]}")
-ok = not bad
-fails += not ok
-print(("PASS" if ok else "FAIL") + f" all {len(T.SETPIECES)} set pieces expand into valid shots" + ("" if ok else ": " + "; ".join(bad[:5])))
-scx = scene(lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "why": "test", "slots": {"attacker": "bald", "defender": "bog"}}]) or d["scene"].update(patterns=["wounds-build"]))
-px = T.take_prompt(scx, 0, RULES)
-mf = T.manifest(scx, 0, RULES, px)
-ok = "is driven down" in px and "Bog" in px and "FIGHT GRAMMAR" in px and mf["setpieces"][0]["id"] == "x-block.v1"
-fails += not ok
-print(("PASS" if ok else "FAIL") + " set piece fills its slots, reaches the prompt and the manifest")
-check("unknown set piece", lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "nope"}]), "unknown set piece")
-check("set piece missing cast", lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "slots": {"attacker": "bald"}}]), "needs slot 'defender'")
-check("unknown pattern", lambda d: d["scene"].update(patterns=["nope"]), "unknown pattern")
-
-
-# card layout: every character fact once, same story
-scx = scene(lambda d: d["scene"].update(layout="cards"))
-pc = T.take_prompt(scx, 0, RULES)
-pt = T.take_prompt(scene(), 0, RULES)
-ok = "CARD BOG" in pc and "WHO BOG IS" not in pc and "IDENTITY AT EVERY DISTANCE" not in pc and pt.split("=== PART")[1] == pc.split("=== PART")[1]
-fails += not ok
-print(("PASS" if ok else "FAIL") + " card layout: one card per character, parts unchanged")
-
-
-# weight by hit size: small hits stay quick, no freeze by default
-scx = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(hit_size="small"))
-px = T.take_prompt(scx, 0, RULES)
-ok = "the exchange flows straight on" in px and "both freeze" not in px.lower()
-fails += not ok
-print(("PASS" if ok else "FAIL") + " hit size sets the weight; no freeze by default")
-
-check("power out of range is an error", lambda d: d["scene"].__setitem__("power", 150), "must be a number from 0 to 100")
-def _nobreak(d):
-    d["scene"]["power"] = 85
-    for t in d["takes"]:
-        for p in t["parts"]:
-            for x in p.get("shots", []):
-                for k, v in list(x.items()):
-                    if isinstance(v, str):
-                        x[k] = re.sub(r"(?i)break|broke|split|cleave|crater|trench|burst|shatter|crack|carve|gouge|smash|explod|collapse|tear|torn", "hit", v)
-                x.pop("overrides", None)
-check("high power with nothing breaking is an error", _nobreak, "must break the place")
-
-check("set piece without a reason", lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "slots": {"attacker": "bald", "defender": "bog"}}]), "needs a `why:`")
-def _nowind(d):
-    sh = d["takes"][0]["parts"][0]["shots"]
-    for x in sh:
-        for k, v in list(x.items()):
-            if isinstance(v, str):
-                x[k] = re.sub(r"(?i)inhal|gathers?|wind|raise|draw|coil|cock|rear|haul|lift", "x", v)
-    sh[1].update(type="release", hit_size="big")
-check("big blow without a load", _nowind, "no load")
-def _dodge(d):
-    x = d["takes"][0]["parts"][0]["shots"][0]
-    for k in [k for k, v in x.items() if isinstance(v, str) and k not in ("camera", "size", "angle", "type")]:
-        x.pop(k)
-    x.pop("blocking", None)
-    x["action"] = "Bog ducks"
-check("a dodge that lands nowhere", _dodge, "where the blow ends up")
-def _slow(d):
-    sh = d["takes"][0]["parts"][0]["shots"]
-    sh[0]["action"] = "in slow motion, " + str(sh[0].get("action", ""))
-    sh[1]["action"] = "time slows; " + str(sh[1].get("action", ""))
-check("two slow-motion moments in one take", _slow, "slow-motion moments")
-check("weather: none is allowed", lambda d: [pl.__setitem__("weather", "none") for pl in d["places"].values()], "")
-check("a place with no weather fails", lambda d: [pl.pop("weather", None) for pl in d["places"].values()], "has no 'weather'")
-def _beats(d):
-    d["scene"]["layout"] = "beats"
-    for t in d["takes"]:
-        for p in t["parts"]:
-            for x in p.get("shots", []):
-                x.setdefault("action", x.get("impact") or "Bog crouches")
-scb = scene(_beats)
-pb = T.take_prompt(scb, 0, RULES)
-ok = all(k in pb for k in ("REFERENCE SHEET.", "Panel Map:", "Art style (never changes)", "Direction (applies to every shot)", "Character lock:", "1a (0-")) \
-    and "PANEL " not in pb and "FORCE AND WEIGHT" not in pb and len(pb) < 12000
-fails += not ok
-print(("PASS" if ok else "FAIL") + f" beats layout: prefix, panel map by position, direction, locks, timed sub-beats ({len(pb)} chars)")
-import copy as _c2
-_r2 = _c2.deepcopy(RULES); _r2["block_extra"] = {"constraints": "Scenery is fixed: rocks never move."}
-T.apply_tuning(_r2)
-pk = T.take_prompt(scene(_beats), 0, _r2)
-T.apply_tuning(RULES)
-ok = "Keep in mind: Scenery is fixed: rocks never move." in pk
-fails += not ok
-print(("PASS" if ok else "FAIL") + " logged fixes reach beats prompts (Keep in mind line)")
-bad = {}
-for sid, sp in T.SETPIECES.items():
-    def _m(d, sid=sid, sp=sp):
-        d["scene"]["layout"] = "beats"; d["scene"]["one_action"] = True
-        d["takes"][0]["parts"][0]["shots"] = [{"setpiece": sid, "why": "test", "slots": {c: CAST[i] for i, c in enumerate(sp.get("cast", []))}}]
-    rr = T.lint(scene(_m), RULES)
-    hit = [m for lvl, w, m in rr.items if (w.startswith("take 1 part 1 shot") or w == "setpiece")
-           and any(x in m for x in ("one action", "who acts", "stylized impact", "has none", "framing", "no load", "blow ends up"))]
-    if hit:
-        bad[sid] = hit[:2]
-ok = not bad
-fails += not ok
-print(("PASS" if ok else "FAIL") + f" every set piece passes the beats checks (one action, who acts, impact, load)" + ("" if ok else f": {bad}"))
-ex_b = T.Scene(ROOT / "examples/bog-and-tilly/episodes/ep01/weight-test/spec.yaml")
-rb = T.lint(ex_b, RULES)
-errs_b = [m for lvl, w, m in rb.items if lvl == "ERROR" and "not found" not in m]
-pbx = T.take_prompt(ex_b, 0, RULES)
-ok = not errs_b and "Shot 4" in pbx and "Single-frame white impact flash." in pbx and "PANEL" not in pbx
-fails += not ok
-print(("PASS" if ok else "FAIL") + " beats example lints clean (bar missing images) and builds" + ("" if ok else f": {errs_b[:3]}"))
-check("beats layout needs an action per sub-beat", lambda d: (_beats(d), d["takes"][0]["parts"][0]["shots"][0].pop("action")), "has none")
-contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))
-ok = not any("minimum" in m for lvl, w, m in T.lint(contact, RULES).items if lvl == "ERROR")
-fails += not ok
-print(("PASS" if ok else "FAIL") + " a 0.4 s contact cut is allowed")
 shutil.rmtree(tmp)
 sys.exit(1 if fails else 0)

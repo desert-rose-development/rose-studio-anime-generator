@@ -10,7 +10,7 @@
 #
 # Slots: names in {braces}. Character slots (listed in `cast`) take a character key and render as the name;
 # the rest take text. {<slot>_side} gives that character's screen side (left/right).
-# Every build records which set pieces and variants went into each take (out/take-N/manifest.yaml), so
+# Every build records which set pieces and variants went into each clip (vN/manifest.yaml), so
 # reviews can score each one and the plugin can learn which wording works first time.
 #
 # Fields: name, kind, intensity [min, max] (0-100), studies, styles (presets it suits), cast (character

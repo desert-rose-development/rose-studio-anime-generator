@@ -1,0 +1,7 @@
+# Place profile: written during planning, used by every scene set here. The reference image carries the look.
+place:
+  line: ''                 # what it is and what's in it
+  light: ''                # printed
+  weather: ''              # printed; `none` for a deliberately still place
+  colors: ''
+  sheet: {image: ''}       # relative to this file; this panel sets the look of the film

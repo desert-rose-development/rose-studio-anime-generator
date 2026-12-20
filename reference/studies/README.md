@@ -1,7 +1,7 @@
 # Studies
 
 Show and Kling clips broken down shot by shot. Studied for structure only: nothing is copied, characters are not reproduced.
-They are the evidence behind rules/setpieces.yaml, rules/patterns.yaml and rules/style_profiles.yaml (each entry lists its `studies`).
+They are the evidence behind rules/setpieces.yaml and rules/style_profiles.yaml (each entry lists its `studies`), and the menu of devices Claude chooses from when writing beats.
 
 | # | Study | Kind |
 |---|---|---|
@@ -15,4 +15,4 @@ They are the evidence behind rules/setpieces.yaml, rules/patterns.yaml and rules
 | 08 | [Attack on Titan scale and traversal](08-aot-scale-traversal.md) | show |
 | 09 | [Air and force in three AI fight clips](09-kling-air-and-force.md) | AI (Kling-class) |
 
-To add a study: make contact sheets (`animegen.py contact-sheet`), write the beats and devices here, then add or update set pieces, patterns and the style profile, with the study number in `studies`.
+To add a study: make contact sheets (`animegen.py contact-sheet`), write the beats and devices here, then add or update set pieces and the style profile, with the study number in `studies`.

@@ -1,0 +1,18 @@
+# Scene plan: the story of one scene (planning). No camera and no beats here: those go in shotlist.yaml.
+# The episode lists its scenes in order; each scene's folder holds this plan, its shot list and its builds (v1, v2...).
+scene_plan:
+  id: SCENE_ID
+  title: ''
+  purpose: ''              # why the scene exists in the episode
+  register: action         # action or quiet
+  place: ''                # a profile in places/
+  characters: []           # profiles in characters/
+  goal: ''                 # what someone wants
+  conflict: ''             # what's in the way
+  turn: ''                 # where it changes direction
+  outcome: ''              # how it ends
+  hook: ''                 # what grabs the viewer in the first seconds
+  value_shift: {from: '', to: '', direction: up}
+  est_seconds: 15
+  moments:                 # story moments in order (labels for planning and reviews; never printed in a prompt)
+  - ''

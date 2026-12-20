@@ -10,8 +10,8 @@ Reviews are the only link between Kling and the plugin: every take that isn't re
 `$ROOT` is the anime-generator folder; run its commands as `python3 -I $ROOT/generator/animegen.py ...`. Work on a copy of the clip, never the person's original.
 
 ## 1. Find what the take was meant to be
-- The spec and take: ask only if it isn't obvious from the conversation.
-- Read `out/take-N/manifest.yaml` (set pieces with their times, patterns, layout), `out/take-N/settings.txt` and the "What to look at" list in `out/plan.md`.
+- The shot list and clip: ask only if it isn't obvious from the conversation.
+- Read the build the clip came from: `vN/manifest.yaml` and `vN/settings.txt` beside the shot list (`vN/clip-N/` when the scene has several clips), and the "What to look at" list in `vN/plan.md`.
 
 ## 2. Look
 1. `animegen.py cuts CLIP`: hard cuts and shot lengths. Very short "shots" (under 0.15 s) are flashes or impact frames, not cuts.
@@ -37,18 +37,18 @@ Their answers always win over your proposal.
 
 ## 4. Log it, once
 ```
-animegen.py log SPEC --take N --verdict ok|rushed|slow|failed \
+animegen.py log SHOTLIST --take N --verdict ok|rushed|slow|failed \
   --score faces=6 --score weight=8 ... \
   --setpiece x-block.v1=weaker --setpiece consequence-wide.v1=worked \
   --issue faces-morph --thought "the parry should knock Bog off his feet" --clip CLIP
 ```
-Add `--build DIR` when the take was built into another folder (for example a `--layout cards` build in `out-cards/`). Issue names: `animegen.py issues`. Logging also saves the exact prompt, the layout and the active wording.
+Add `--build DIR` when the clip came from an older build than the newest (for example `--build v9`). Issue names: `animegen.py issues`. Logging also saves the exact prompt and the active wording (logged fixes).
 
 ## 5. Say what happens next
 - Run `animegen.py suggest` and report in two or three lines: the weakest score, any fix it proposes, and whether to apply it (`suggest --apply`, project only).
-- Turn each thought into one concrete change: a new wording variant of a set piece, a spec change, or a lesson to test in `tuning/lessons.yaml`.
+- Turn each thought into one concrete change: a new wording variant of a set piece, a shot-list change, or a lesson to test in `tuning/lessons.yaml`.
 - Recommend exactly one change for the next generation, so its effect can be seen.
-- If the take scored 8+ on average and they approved it, offer `animegen.py example SPEC --take N --name NAME`.
+- If the take scored 8+ on average and they approved it, offer `animegen.py example SHOTLIST --take N --name NAME`.
 - Every few reviews, remind them that `promote` and updating the plugin is how cold builds get better.
 
 Never generate anything yourself; the person generates.

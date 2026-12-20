@@ -2,11 +2,8 @@
 # anime-project.yaml (tuning:), in a spec (tuning:), or in a shot (tuning:). See TUNING.md.
 
 prompt:
-  warn_chars: 32000       # Kling 4.5 accepts 32,768
+  warn_chars: 10000       # past this, focus slips (the known-good owlbear prompt is ~6,000)
   max_chars: 32768        # Kling 4.5 prompt limit
-  budget_chars: 31800     # above this, optional blocks are dropped in drop_order (listed in plan.md)
-  drop_order: ["SIGNATURE DEVICES", "COMPOSITING", "HAIR", "SKIN", "DIRECTION (quiet)", "HOLDS AND SMALL MOTION", "COMPOSITION", "FIGHT GRAMMAR"]
-  camera_sentence_max_words: 12
   dialogue_max_words: 14
 
 # Words that break video generation. Checked in every text field of every shot.
@@ -27,8 +24,8 @@ filter_words:
   - {pattern: '\b(blood (pours|gushes|sprays)|pool of blood|bloodbath)\b', why: 'heavy blood'}
   - {pattern: '\b(sexy|seductive|sensual|erotic)\b', why: 'sexual framing'}
 
-# Restricted words: banned in spec text unless the scene allows the category (scene.allow).
-# When allowed, the generator adds a sentence that limits them to the exact moment.
+# Restricted words: banned in beats unless the shot list allows the category (`allow:`).
+# When allowed, the prompt's direction says how each one is used.
 restricted:
   impact_frames: 'impact frame'
   smears: '\bsmears?\b'
@@ -37,26 +34,8 @@ restricted:
   silhouettes: 'silhouett|\bbacklit\b|in shadow'
 allow_default: [smears]
 exaggeration_default: strong     # subtle, strong or extreme
-intensity_default: epic
-damage_default: light            # none, light or stylized (rules/effects.yaml)          # grounded, epic or mythic (the EPIC SCALE block)
 # Words that show the place reacting to a hit; a hit without one feels small.
 place_words: [gravel, dust, grass, ground, stone, stones, rock, rocks, debris, earth, dirt, snow, water, floor, wall, air, wind, sand, mud, leaves, splinters, sparks]
-
-# Extra words banned in keyframe prompts (characters must stay flat cel).
-banned_keyframe:
-  - {pattern: 'watercolou?r', why: 'spreads painterly texture onto the characters'}
-  - {pattern: '\bsketch', why: 'adds texture'}
-  - {pattern: '\bgrain\b', why: 'adds texture (unless the preset uses film grain)'}
-  - {pattern: 'flying toward the camera', why: 'adds streaks'}
-
-# Keyframes are static positioning shots: these verbs mean action leaked into a keyframe.
-keyframe_action_verbs: [strikes, striking, swings, swinging, slashes, slashing, lunges, lunging, clash, clashes, clashing,
-  parries, parrying, hits, hitting, punches, punching, kicks, kicking, fires, firing, explodes, exploding, leaps, leaping,
-  falls, falling, mid-swing, mid-strike, impact, collides, colliding]
-
-keyframe:
-  max_characters: 3
-  fresh_budget: 4      # fresh generations per scene before the linter warns
 
 # Minimum seconds per beat type (from the time budget).
 beat_minimums:    # one action per beat (2026-12-20): the old 1.5-3 s minimums made every shot fill up with extra actions
@@ -74,31 +53,8 @@ tail: 0.5          # extra seconds at the end of every clip, for trimming
 rhythm:
   first_hit_by: 7  # seconds into the scene
 
-# Words that show a block or hit moved someone; a hit's reaction without one 'stops dead'.
-force_words: [pushed, push, skid, skids, skidding, slide, slides, sliding, thrown, throws, knocked, knocks, drives, driven,
-  slammed, slams, buckle, buckles, stagger, staggers, stumble, stumbles, fold, folds, sent, flies, flying, reel, reels,
-  plough, ploughs, furrow, spins, spun, falls, drops, crushes, crushed, lifted, hurled, bounces, rolls]
-# Beat types that are hits must describe the four parts of weight.
+# Beat types that are hits.
 hit_types: [exchange, release, contact]
-hitstop_text: "both freeze for three drawings, then the force releases"   # test A: a clash froze 1.7 s and never released
-# Weight by hit size, from the studies: most hits are small and quick (flurries), a few are medium, and only the
-# one or two biggest are announced and land with something special. A hit's `size:` (small | medium | big) picks
-# how its weight is sold; a shot's own `trick:` overrides. Freezes are for the biggest hit only, never the default.
-# Every hit names its strike, so the wind-up and the blow match (test v2: an overhand wind-up became a stab).
-strike_types:
-  overhead-chop: "an overhead chop: the weapon raised high behind the head comes straight down"
-  diagonal-cut: "a diagonal cut from high on one side down across the body"
-  horizontal-sweep: "a flat horizontal sweep from one side to the other"
-  rising-cut: "a rising cut from low on one side up across the body"
-  thrust: "a straight thrust: the weapon drawn straight back, then driven point first"
-  backhand: "a backhand swing from the far side of the body"
-  pommel-strike: "a short strike with the hilt or pommel"
-  flurry: "a flurry of quick strikes from both sides, too fast to follow one by one"
-  parry: "a parry: the defender's blade meets and turns the attacker's"
-  punch: "a straight punch"
-  kick: "a kick"
-  shove: "a shove with the shoulder or both hands"
-  spell: "a spell released from the hand"
 # Angles that need to know whose shoulder or eyes they look through.
 pov_angles: [over-shoulder, pov]
 # POWER: the scene's place on the 0-100 action scale (scene setting `power:`; default: the style profile's intensity).
@@ -122,22 +78,10 @@ slowmo_words: "slow motion|time slows|slows to a crawl|slowed|half speed"
 max_slowmo_per_take: 1
 power_soft_words: "\\b(grounded|realistic|real-life|real life|down-to-earth|low-key)\\b"
 power_world_words: "break|broke|split|cleave|crater|trench|burst|shatter|crack|carve|gouge|smash|explod|collapse|tear|torn"
-hit_sizes:
-  small: "a quick, hard contact: sparks and grit jump, the struck body is jolted back a step, feet scraping, and the exchange flows straight on"
-  medium: "the force throws the struck body back, feet skidding, dust spraying"
-  big: "the biggest blow of the scene: it lands with full weight and the world reacts around it"
-hit_tricks:
-  hitstop: "on contact both bodies jolt to a stop for an instant, then the force carries straight on"
-  plough: "a ground-level glimpse of the defender's feet ploughing back through the dirt, gouging two furrows"
-  knockback: "the force throws the struck body back a full body length, feet skidding, dust spraying"
-  crack: "the ground cracks under the planted feet and stones jump into the air"
-  shudder: "the force shudders up the arms into the shoulders; both bodies are pushed sideways and stagger to keep their footing"
-  camera-jolt: "the camera jolts hard once and dust bursts outward from the point of contact"
-max_patterns: 8          # most FIGHT GRAMMAR patterns in one take prompt
+# A hit's `hit_size:`. Most hits are small and quick (flurries), a few medium, and only the one or two biggest are big.
+hit_sizes: [small, medium, big]
+# Old per-hit fields; a beat that uses them packs several actions into one (the linter warns).
 hit_fields: [anticipation, impact, reaction, follow_through]
-
-# Signature devices per shot from the shot's register (quiet or action).
-min_devices_per_shot: 2
 
 modes:
   kling-4.5-preview: {min: 3, max: 45, needs_start_frame: true, elements: false, end_frame: optional}
@@ -146,14 +90,10 @@ modes:
   kling-motion-control: {min: 3, max: 30, needs_start_frame: true, elements: false, end_frame: false}
   other: {min: 1, max: 60, needs_start_frame: false, elements: false, end_frame: optional}
 
-take_max_seconds: 45      # Kling 4.5 take limit
-part_max_seconds: 12      # parts longer than this usually need splitting into two parts
+take_max_seconds: 45      # Kling 4.5 clip limit
+part_max_seconds: 12      # shots longer than this usually need splitting
 
-start_methods: [chain, crop, insert, edit, intro-sheet, fresh, sheet, none]
-shot_jobs: [establish, reveal, action, reaction, insert, pause, pillow, payoff, bridge]
-cut_reasons: [cause-effect, match-action, reaction, eyeline, bridge, match-shape, contrast, scene-change, end]
-
-# Beats layout (2026-12-20): modeled on the known-good owlbear prompt (bog-and-tilly references/known-good).
+# The prompt (2026-12-20): modeled on the known-good owlbear prompt (bog-and-tilly references/known-good).
 beats:
   prefix: "REFERENCE SHEET. The first frame is not part of the film: it is a reference sheet. The sheet is silent and is not shown: the film begins on the very next frame with a hard cut to shot 1, full frame, and never shows the sheet or its panels again. The panels are design reference only. People and places look exactly like their panels. Poses, framing and action come only from the text. All timings count from the cut."
   continuity: "Each shot begins exactly where the last one ended: same places, poses and things in hands; nobody slides or shifts between shots."
@@ -168,3 +108,12 @@ beats:
     silhouettes: "silhouettes against bright light only where a shot asks for them"
   flash: "Single-frame white impact flash."
   impact_frame: "Two-frame black-and-white impact frame."
+  # Exaggeration (scene.exaggeration, default exaggeration_default; an `exaggerated: true` preset means extreme).
+  # Anime pushes the bodies, the motion and each fighting_style; faces are the one thing never pushed (person's rule, 2026-12-20).
+  exaggeration:
+    subtle: "Motion is restrained and precise, true to the show; the weight comes from timing and stillness."
+    strong: "Everything moves as exaggerated anime: bodies stretch long into lunges and squash low into landings, wind-ups are extreme and held, impacts overshoot and settle back, and each fighter's way of moving is pushed to its extreme."
+    extreme: "Everything moves as wildly exaggerated anime: elastic bodies stretch and squash hard, wind-ups are pushed to the limit and held, impacts throw bodies huge distances and overshoot, and each fighter's way of moving is pushed to its extreme."
+  acting:
+    film: "Faces are never exaggerated: they act like real human actors, small and true (a tightened jaw, a narrowed eye, a held breath); no cartoon or comic expressions."
+    broad: "Faces act big and readable as anime, then snap back to each character's design."

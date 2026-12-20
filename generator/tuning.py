@@ -2,15 +2,13 @@
 
 Layers, later wins:
   1. generator defaults      rules/rules.yaml, rules/story.yaml
-  2. project                 anime-project.yaml -> tuning:   (found by walking up from the spec)
-  3. spec                    the spec file's top-level tuning:
-  4. shot (scene specs)      a shot's tuning: (beat_minimums, tail, sheet_handle)
+  2. project                 anime-project.yaml -> tuning:   (found by walking up from the file)
+  3. file                    the shot list's (or season's, episode's) top-level tuning:
 
 Besides rules.yaml settings, a tuning layer can hold:
-  blocks:          {block: text}        replace a prompt block's wording
-  block_extra:     {block: sentence}    add a sentence to a prompt block
+  block_extra:     {name: sentence}     a logged fix; every one goes into the prompt's "Keep in mind" line
   camera:          {min_size_jump: 3}   camera.yaml settings
-  character_notes: {tilly: sentence}    added to that character's face line in every scene
+  character_notes: {tilly: sentence}    added to that character's lock in every prompt
 
 The project is the working copy; the generator repo is the baseline. `promote` writes what the project
 learned into tuning/upstream/ as a proposal for the generator.
@@ -129,9 +127,34 @@ def parse_setpieces(items):
     return out
 
 
+def load_spec(spec_path):
+    """The spec as the generator sees it: a shot list is read through its profiles and plan."""
+    spec_path = Path(spec_path).resolve()
+    raw = yaml.safe_load(spec_path.read_text()) or {}
+    if "shotlist" not in raw:
+        raise SystemExit(f"{spec_path}: not a shot list (older spec.yaml scenes are no longer supported)")
+    import takes
+    raw, _, _ = takes.shotlist_to_spec(raw, spec_path)
+    return raw
+
+
+def build_folder(spec_path, take_id, build_dir=None):
+    """Where a take's prompt and manifest are: the given build, else the newest vN beside the spec, else out/."""
+    import re as _re
+    base = Path(spec_path).resolve().parent
+    cands = [Path(build_dir)] if build_dir else sorted(
+        (x for x in base.iterdir() if x.is_dir() and _re.fullmatch(r"(?:out-)?v\d+", x.name)),
+        key=lambda x: int(_re.sub(r"\D", "", x.name)), reverse=True)[:1] + [base / "out"]
+    for b in cands:
+        for d in (b / f"clip-{take_id}", b / f"take-{take_id}", b):
+            if (d / "prompt.txt").exists():
+                return d
+    return (Path(build_dir) if build_dir else base / "out") / f"take-{take_id}"
+
+
 def snapshot_prompt(spec_path, take_id, pdir, build_dir=None):
     """Keep the exact prompt a logged take was built from, so results can be tied to wording."""
-    src = (Path(build_dir) if build_dir else Path(spec_path).parent / "out") / f"take-{take_id}" / "prompt.txt"
+    src = build_folder(spec_path, take_id, build_dir) / "prompt.txt"
     if not src.exists() or not pdir:
         return None
     import hashlib
@@ -152,7 +175,7 @@ def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, cli
     bad = [i for i in issues if i not in ISSUES]
     if bad:
         raise SystemExit(f"unknown issues {bad}; known: {', '.join(ISSUES)}")
-    spec = yaml.safe_load(spec_path.read_text())
+    spec = load_spec(spec_path)
     take = next((t for i, t in enumerate(spec.get("takes", []), 1) if str(t.get("id", i)) == str(take_id)), None)
     if not take:
         raise SystemExit(f"no take {take_id} in {spec_path}")
@@ -175,13 +198,11 @@ def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, cli
     pdir, proj = find_project(spec_path.parent)
     entry["prompt"] = snapshot_prompt(spec_path, take.get("id", take_id), pdir, build_dir)
     t = (proj.get("tuning") or {})
-    active = sorted(f"extra:{b}" for b in (t.get("block_extra") or {})) + sorted(f"blocks:{b}" for b in (t.get("blocks") or {}))
-    bdir = Path(build_dir) if build_dir else Path(spec_path).parent / "out"
-    mf = bdir / f"take-{take.get('id', take_id)}" / "manifest.yaml"
+    active = sorted(f"extra:{b}" for b in (t.get("block_extra") or {}))
+    mf = build_folder(spec_path, take.get("id", take_id), build_dir) / "manifest.yaml"
     if mf.exists():
         m = yaml.safe_load(mf.read_text()) or {}
-        entry["layout"] = m.get("layout", "topics")
-        entry["patterns"] = m.get("patterns", [])
+        entry["layout"] = m.get("layout", "shotlist")
         known = {x["id"] for x in m.get("setpieces", [])}
         bad = [k for k in (setpieces or {}) if k not in known]
         if bad:
@@ -303,7 +324,6 @@ def score_report(log):
 
 
 # ---------------------------------------------------------------- lessons, examples, promotion
-LESSON_STATUS = ["testing", "confirmed", "rejected", "promoted"]
 
 
 def lessons_path(pdir):
@@ -328,15 +348,15 @@ def add_lessons(pdir, new):
     return len(new)
 
 
-def save_example(spec_path, take_id, name, min_score=None):
+def save_example(spec_path, take_id, name):
     """Copy a built take (prompt, settings, sheet, its spec section and latest scores) into the project's examples/."""
     import shutil
     spec_path = Path(spec_path).resolve()
     pdir, _ = find_project(spec_path.parent)
-    src = spec_path.parent / "out" / f"take-{take_id}"
+    src = build_folder(spec_path, take_id)
     if not (src / "prompt.txt").exists():
         raise SystemExit(f"build the spec first: {src / 'prompt.txt'} not found")
-    spec = yaml.safe_load(spec_path.read_text())
+    spec = load_spec(spec_path)
     take = next((t for i, t in enumerate(spec.get("takes", []), 1) if str(t.get("id", i)) == str(take_id)), None)
     log = yaml.safe_load(results_path(spec_path).read_text()) if results_path(spec_path).exists() else []
     mine = [e for e in (log or []) if str(e.get("take")) == str(take_id) and e.get("scene") == spec["scene"].get("id")]
@@ -351,7 +371,7 @@ def save_example(spec_path, take_id, name, min_score=None):
         im = Image.open(src / "sheet.png"); im.thumbnail((1280, 1280)); im.convert("RGB").save(dst / "sheet.jpg", quality=85)
     sc = spec["scene"]
     meta = {"name": name, "scene": sc.get("id"), "take": take.get("id", take_id), "preset": (sc.get("presets") or {}).get("look"),
-            "kind": sc.get("genre"), "intensity": sc.get("intensity"), "storyboards": take.get("storyboards", sc.get("storyboards", True)),
+            "power": sc.get("power"),
             "chars": len((dst / "prompt.txt").read_text()), "scores": scores,
             "average": round(sum(scores.values()) / len(scores), 1) if scores else None,
             "verdicts": [e["verdict"] for e in mine], "notes": [e["note"] for e in mine if e.get("note")],
@@ -380,7 +400,7 @@ def promote(spec_or_dir, min_avg=8.0):
           "", f"{len(log)} logged generations, {sum(1 for e in log if e.get('scores'))} scored. "
           "Apply what holds for every project to the generator repo (rules/*.yaml, reference/lessons.md, examples/prompts/); "
           "leave the rest in the project.", ""]
-    settings = {k: v for k, v in t.items() if k not in ("blocks", "block_extra", "character_notes")}
+    settings = {k: v for k, v in t.items() if k not in ("block_extra", "character_notes")}
     md += ["## Settings that differ from the baseline", ""]
     md += [f"- `{c}`" for c in diff(DEFAULT_RULES, deep_merge(DEFAULT_RULES, {k: v for k, v in settings.items() if k != 'camera'}))] or ["- none"]
     if settings.get("camera"):
@@ -390,9 +410,7 @@ def promote(spec_or_dir, min_avg=8.0):
         used = [e for e in log if f"extra:{b}" in (e.get("wording") or [])]
         sc = [sum(e["scores"].values()) / len(e["scores"]) for e in used if e.get("scores")]
         md.append(f"- **{b}** (+): {line}  \n  used in {len(used)} logged take(s)" + (f", average score {sum(sc) / len(sc):.1f}" if sc else ""))
-    for b, txt in (t.get("blocks") or {}).items():
-        md.append(f"- **{b}** replaced: {txt}")
-    if not (t.get("block_extra") or t.get("blocks")):
+    if not t.get("block_extra"):
         md.append("- none")
     md += ["", "## Lessons", ""]
     ls = [l for l in load_lessons(pdir) if l.get("status") == "confirmed" or l.get("scope") == "generator"]
