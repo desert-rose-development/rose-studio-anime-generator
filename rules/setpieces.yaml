@@ -1008,6 +1008,28 @@ setpieces:
       dur: 1.5
       type: simple
       action: '{weapon} sweeps past a finger''s width from {calm}''s face; {calm} does not blink'
+  near-miss-slowdown:
+    name: Near-miss slowdown
+    kind: reaction
+    intensity: [40, 100]
+    studies: ['06', '04']
+    styles: [demon-slayer, frieren, jjk, mushoku-tensei]
+    cast: [attacker, target]
+    slots:
+      weapon: a blade
+    shots:
+    - size: extreme-close
+      angle: profile
+      camera: 'locked: {target}''s face'
+      dur: 1.5
+      type: simple
+      action: 'time slows to a crawl: the edge of {attacker}''s {weapon} slides past a finger''s width from {target}''s eye, a few strands of hair parting around it, {target}''s pupil tracking it'
+    - size: medium
+      angle: profile
+      camera: 'whip: back to full speed'
+      dur: 1.5
+      type: simple
+      action: 'full speed snaps back: the {weapon} whips past and {target} is already twisting away from it'
   final-tableau:
     name: Final tableau
     kind: finish

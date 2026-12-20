@@ -99,6 +99,20 @@ strike_types:
   spell: "a spell released from the hand"
 # Angles that need to know whose shoulder or eyes they look through.
 pov_angles: [over-shoulder, pov]
+# POWER: the scene's place on the 0-100 action scale (scene setting `power:`; default: the style profile's intensity).
+# Anchors from the user: 100 One Punch Man / Dragon Ball Z; ~80 JJK, Frieren, Black Clover; ~30 Witch Hat Atelier.
+# Weapons do not glow and attacks carry no effect shapes unless a shot says so; power is shown in force and in what breaks.
+power_default: 80
+power_bands:
+- min: 0
+  text: "POWER {n}/100: grounded and close; blows move bodies but the world barely reacts."
+- min: 40
+  text: "POWER {n}/100: superhuman. Fighters move faster and hit harder than any real person: leaps of several body lengths, blows that throw bodies through the air, ground that splits and sprays under every heavy hit."
+- min: 70
+  text: "POWER {n}/100, reminiscent of Frieren, JJK and Black Clover: every heavy blow breaks the place. Blades cleave stone, boulders burst into chunks, the ground craters and trenches open; shockwaves throw dust waves across the ground; bodies are thrown through rock. Nothing glows unless written: the power is in the force and in what breaks."
+- min: 90
+  text: "POWER {n}/100, reminiscent of One Punch Man and Dragon Ball Z: every blow shakes the world: shockwaves race to the horizon, cliffs and hills split, debris rises and hangs, clouds part; bodies stay readable inside it."
+power_world_words: "break|broke|split|cleave|crater|trench|burst|shatter|crack|carve|gouge|smash|explod|collapse|tear|torn"
 hit_sizes:
   small: "a quick, sharp contact; the struck body snaps back a step and the exchange flows straight on"
   medium: "the force throws the struck body back, feet skidding, dust spraying"

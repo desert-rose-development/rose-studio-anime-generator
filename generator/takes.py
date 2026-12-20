@@ -137,6 +137,20 @@ def character_card(sc, ck, speaks=False):
     return f"CARD {c.get('name', ck).upper()}" + (f" ({', '.join(refs)})" if refs else "") + ": " + " ".join(bits)
 
 
+def scene_power(sc, rules):
+    """The scene's power 0-100: its own `power:`, else the style profile's intensity, else the default."""
+    if isinstance(sc.scene.get("power"), (int, float)):
+        return int(sc.scene["power"])
+    look = (sc.scene.get("presets") or {}).get("action") or (sc.scene.get("presets") or {}).get("look")
+    return int((PROFILES.get(look) or {}).get("intensity", rules.get("power_default", 80)))
+
+
+def power_text(sc, rules):
+    n = scene_power(sc, rules)
+    band = [b for b in rules["power_bands"] if n >= b["min"]][-1]
+    return band["text"].format(n=n)
+
+
 def active_patterns(sc):
     p = sc.scene.get("patterns")
     if p in (None, "none", []):
@@ -611,7 +625,8 @@ def take_prompt(sc, ti, rules):
         out.append("EFFECTS (exactly as described, at the size written in the shot): " + "; ".join(
             f"{k.upper().replace('-', ' ')}: {custom.get(k) or FX['effects'].get(k, '')}" for k in used_fx) + ".")
     if action:
-        out.append(sc.block("epic")[sc.scene.get("intensity", rules.get("intensity_default", "epic"))])
+        out.append(power_text(sc, rules) if "power_bands" in rules else
+                   sc.block("epic")[sc.scene.get("intensity", rules.get("intensity_default", "epic"))])
     out.append(sc.block("cuts_short" if cards else "cuts"))
     if action:
         out.append(sc.block("positioning_short" if cards else "positioning"))
@@ -841,6 +856,18 @@ def lint(sc, rules):
         look = (sc.scene.get("presets") or {}).get("action") or (sc.scene.get("presets") or {}).get("look")
         if look not in PROFILES:
             r.warn("scene.patterns", f"'style' but there is no style profile for '{look}' in rules/style_profiles.yaml")
+    if "power_bands" in rules and sc.scene.get("intensity"):
+        r.warn("scene.intensity", "replaced by power: 0-100; intensity is ignored")
+    if "power" in sc.scene and not (isinstance(sc.scene["power"], (int, float)) and 0 <= sc.scene["power"] <= 100):
+        r.err("scene.power", "must be a number from 0 to 100")
+    if "power_bands" in rules and scene_power(sc, rules) >= 70:
+        ww = re.compile(rules["power_world_words"], re.I)
+        for ti_, tk in enumerate(sc.takes):
+            shots_ = [x for p_ in tk.get("parts", []) for x in p_.get("shots", [])]
+            hits_ = [x for x in shots_ if x.get("type") in rules["hit_types"] or x.get("setpiece")]
+            if hits_ and not any(ww.search(" ".join(str(v) for v in x.values() if isinstance(v, str)) +
+                                           " " + str(x.get("overrides", ""))) for x in shots_):
+                r.err(f"take {ti_ + 1}", f"power {scene_power(sc, rules)}: at least one blow must break the place (a boulder bursts, the ground craters, a trench opens)")
     s0 = sc.scene
     for k in ("id", "title", "format", "presets", "sides"):
         if k not in s0:
@@ -1266,6 +1293,7 @@ def manifest(sc, ti, rules, prompt=""):
     if prompt and "FIGHT GRAMMAR" not in prompt:
         pats = []
     return {"take": take.get("id", ti + 1), "layout": take.get("layout") or sc.scene.get("layout") or "topics",
+            "power": scene_power(sc, rules) if "power_bands" in rules else None,
             "setpieces": items, "patterns": pats,
             "hit_tricks": [s.get("_trick") for p in take.get("parts", []) for s in p.get("shots", []) if s.get("_trick")],
             "hand_written_shots": sum(1 for p in take.get("parts", []) for s in p.get("shots", []) if not s.get("from_setpiece"))}

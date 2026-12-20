@@ -1,3 +1,4 @@
+import re
 """Run: python3 -I tests/test_lint.py  (the example passes, and known mistakes are caught)"""
 import copy, shutil, sys, tempfile
 from pathlib import Path
@@ -99,7 +100,7 @@ fails += not ok
 print(("PASS" if ok else "FAIL") + " take without storyboards: no storyboard panels, identity markers present")
 sc = scene(lambda d: d["takes"][0].pop("storyboards", None))   # the full feature set, storyboards on
 p1 = T.take_prompt(sc, 0, RULES)
-for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "feet skidding",
+for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "POWER 80/100", "FACES IN THIS PART", "feet skidding",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
     ok = must in p1
     fails += not ok
@@ -207,6 +208,18 @@ px = T.take_prompt(scx, 0, RULES)
 ok = "the exchange flows straight on" in px and "both freeze" not in px.lower()
 fails += not ok
 print(("PASS" if ok else "FAIL") + " hit size sets the weight; no freeze by default")
+
+check("power out of range is an error", lambda d: d["scene"].__setitem__("power", 150), "must be a number from 0 to 100")
+def _nobreak(d):
+    d["scene"]["power"] = 85
+    for t in d["takes"]:
+        for p in t["parts"]:
+            for x in p.get("shots", []):
+                for k, v in list(x.items()):
+                    if isinstance(v, str):
+                        x[k] = re.sub(r"(?i)break|broke|split|cleave|crater|trench|burst|shatter|crack|carve|gouge|smash|explod|collapse|tear|torn", "hit", v)
+                x.pop("overrides", None)
+check("high power with nothing breaking is an error", _nobreak, "must break the place")
 
 shutil.rmtree(tmp)
 sys.exit(1 if fails else 0)
