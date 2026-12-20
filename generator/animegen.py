@@ -97,11 +97,12 @@ def build(spec_path, out=None, layout=None):
                 (f"--big {x}" if big else f"--panel {x}") for x, big in args)
             (d / "sheet_command.txt").write_text("Some panel images aren't made yet (see storyboard_frames.md). When they are, run:\n" + cmd + "\n")
         else:
-            cmd_numbered_sheet(str(d / "sheet.png"), args, vertical=fmt.get("aspect") == "9:16")
+            beats_ = (take.get("layout") or sc.scene.get("layout")) == "beats"
+            cmd_numbered_sheet(str(d / "sheet.png"), args, vertical=fmt.get("aspect") == "9:16", labels=not beats_)
         fmt = sc.scene.get("format", {})
         (d / "settings.txt").write_text("\n".join([
             f"Mode: {take.get('mode', sc.scene.get('mode', 'kling-4.5-preview'))}",
-            "Start frame: sheet.png (the numbered reference sheet)", "End frame: none",
+            "Start frame: sheet.png (the reference sheet" + (", no numbers: panels are named by position)" if (take.get("layout") or sc.scene.get("layout")) == "beats" else ", numbered)"), "End frame: none",
             f"Duration: {takes.take_seconds(take, RULES)}s ({takes.take_film(take):g}s of film plus the sheet handle and tail; set it explicitly)",
             f"Resolution: {fmt.get('resolution', '480p')} draft; upgrade the approved take",
             f"Aspect ratio: {fmt.get('aspect', '16:9')}",
@@ -140,7 +141,7 @@ def cmd_sheet(out, imgs, w=2560, h=1440):
     print(f"Wrote {out} ({n} panels)")
 
 
-def cmd_numbered_sheet(out, items, w=2560, h=1440, vertical=False):
+def cmd_numbered_sheet(out, items, w=2560, h=1440, vertical=False, labels=True):
     """Numbered reference sheet. items: [(IMG[@box], big)] in panel order. Big panels (storyboard frames,
     places) go large along the top, the rest along the bottom; numbers follow the list order."""
     from PIL import Image, ImageDraw, ImageFont
@@ -175,9 +176,10 @@ def cmd_numbered_sheet(out, items, w=2560, h=1440, vertical=False):
     for i, (a, _) in enumerate(items):
         x, y, sw, sh = slot[i]
         place(c, open_img(a), x, y, sw, sh, pad=28)
-        d.text((x + 14, y + 10), str(i + 1), fill="white", font=font, stroke_width=4, stroke_fill="black")
+        if labels:
+            d.text((x + 14, y + 10), str(i + 1), fill="white", font=font, stroke_width=4, stroke_fill="black")
     c.save(out)
-    print(f"Wrote {out} ({len(items)} numbered panels)")
+    print(f"Wrote {out} ({len(items)} {'numbered ' if labels else ''}panels)")
 
 
 def cmd_intro_sheet(out, main, news, w=2560, h=1440):
@@ -281,7 +283,7 @@ def main():
     p = sp.add_parser("promote"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--min", type=float, default=8.0)
     p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene", "project"]); p.add_argument("id"); p.add_argument("--dir")
     p = sp.add_parser("lint"); p.add_argument("spec")
-    p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--layout", choices=["topics", "cards"]); p.add_argument("--stubs", action="store_true")
+    p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--layout", choices=["topics", "cards", "beats"]); p.add_argument("--stubs", action="store_true")
     p = sp.add_parser("sheet"); p.add_argument("out"); p.add_argument("imgs", nargs="+")
     p = sp.add_parser("intro-sheet"); p.add_argument("out"); p.add_argument("--main", required=True); p.add_argument("--new", action="append", required=True)
     p = sp.add_parser("numbered-sheet"); p.add_argument("out")

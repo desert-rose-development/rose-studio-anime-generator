@@ -111,3 +111,7 @@ action:
 compositing: 'soft and restrained: a gentle bloom on the brightest sky and on magic light, light atmospheric haze toward distant mountains, a
   slightly shallow focus in close-ups with the background softened; nothing glossy.'
 acting_style: film
+# One line for the beats layout, from the known-good owlbear prompt (2026-12-19).
+art_style: 'exactly the style of the panels. Thin clean dark-brown lineart, soft flat cel shading, muted desaturated pastel colors, painterly
+  watercolor backgrounds like the setting panel. Reminiscent of Frieren: Beyond Journey''s End. No glossy rendering, no heavy shadows, no saturated
+  colors.'

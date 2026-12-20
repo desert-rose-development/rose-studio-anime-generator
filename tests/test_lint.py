@@ -247,6 +247,19 @@ def _slow(d):
 check("two slow-motion moments in one take", _slow, "slow-motion moments")
 check("weather: none is allowed", lambda d: [pl.__setitem__("weather", "none") for pl in d["places"].values()], "")
 check("a place with no weather fails", lambda d: [pl.pop("weather", None) for pl in d["places"].values()], "has no 'weather'")
+def _beats(d):
+    d["scene"]["layout"] = "beats"
+    for t in d["takes"]:
+        for p in t["parts"]:
+            for x in p.get("shots", []):
+                x.setdefault("action", x.get("impact") or "Bog crouches")
+scb = scene(_beats)
+pb = T.take_prompt(scb, 0, RULES)
+ok = all(k in pb for k in ("REFERENCE SHEET.", "Panel Map:", "Art style (never changes)", "Direction (applies to every shot)", "Character lock:", "1a (0-")) \
+    and "PANEL " not in pb and "FORCE AND WEIGHT" not in pb and len(pb) < 12000
+fails += not ok
+print(("PASS" if ok else "FAIL") + f" beats layout: prefix, panel map by position, direction, locks, timed sub-beats ({len(pb)} chars)")
+check("beats layout needs an action per sub-beat", lambda d: (_beats(d), d["takes"][0]["parts"][0]["shots"][0].pop("action")), "has none")
 contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))
 ok = not any("minimum" in m for lvl, w, m in T.lint(contact, RULES).items if lvl == "ERROR")
 fails += not ok

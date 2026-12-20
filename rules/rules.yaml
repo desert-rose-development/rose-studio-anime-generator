@@ -152,3 +152,17 @@ part_max_seconds: 12      # parts longer than this usually need splitting into t
 start_methods: [chain, crop, insert, edit, intro-sheet, fresh, sheet, none]
 shot_jobs: [establish, reveal, action, reaction, insert, pause, pillow, payoff, bridge]
 cut_reasons: [cause-effect, match-action, reaction, eyeline, bridge, match-shape, contrast, scene-change, end]
+
+# Beats layout (2026-12-20): modeled on the known-good owlbear prompt (bog-and-tilly references/known-good).
+beats:
+  prefix: "REFERENCE SHEET. The first frame is not part of the film: it is a reference sheet. The sheet is silent and is not shown: the film begins on the very next frame with a hard cut to shot 1, full frame, and never shows the sheet or its panels again. The panels are design reference only. People and places look exactly like their panels. Poses, framing and action come only from the text. All timings count from the cut."
+  physical: "Every blow has physical weight: the air of a swing ruffles cloth and flattens grass, feet are driven down into the ground and gouge it, whoever holds off a blow is shoved by it, and thrown bodies arc and fall."
+  camera: "Use extreme camera angles: very low angles, side views along the line of the fight, tight close-ups on eyes, hands and blades, wide lenses during action. Hard cuts at a varied rhythm: some quick, some held."
+  effects:
+    smears: "long curved smear frames on the fastest swings"
+    speed_lines: "speed lines on the fastest moves"
+    flash_frames: "a single-frame white impact flash and a camera shake on the biggest hits"
+    impact_frames: "a two-frame black-and-white impact frame on the single biggest hit"
+    silhouettes: "silhouettes against bright light only where a shot asks for them"
+  flash: "Single-frame white impact flash."
+  impact_frame: "Two-frame black-and-white impact frame."

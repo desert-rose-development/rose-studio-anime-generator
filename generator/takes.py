@@ -442,6 +442,13 @@ def assign_tricks(take, rules, sc=None):
 
 
 def take_prompt(sc, ti, rules):
+    take_ = sc.takes[ti]
+    if (take_.get("layout") or sc.scene.get("layout")) == "beats":
+        return beats_prompt(sc, ti, rules)
+    return take_prompt_long(sc, ti, rules)
+
+
+def take_prompt_long(sc, ti, rules):
     sc.use_take(ti)
     take = sc.takes[ti]
     assign_tricks(take, rules, sc)
@@ -860,6 +867,13 @@ def story_checks(sc, rules, r):
     for ti, take in enumerate(sc.takes):
         tw = f"take {take.get('id', ti + 1)}"
         shots = [(p, si, x) for p in take.get("parts", []) for si, x in enumerate(p.get("shots", []), 1)]
+        if (take.get("layout") or sc.scene.get("layout")) == "beats":
+            for p, si, x in shots:
+                sw = f"{tw} part {p.get('id', '?')} shot {si}"
+                if not x.get("action"):
+                    r.err(sw, "the beats layout writes each sub-beat from its `action:`; this one has none")
+                if not (x.get("shot") or x.get("size")):
+                    r.err(sw, "say the framing: `size:` and `angle:` (or a free `shot:` line like 'Hard cut on the swing, low angle')")
         slow = []
         for k, (p, si, x) in enumerate(shots):
             sw = f"{tw} part {p.get('id', '?')} shot {si}"
@@ -1126,7 +1140,7 @@ def lint(sc, rules):
                 if prev_shot is not None and s.get("size") in sizes and prev_shot.get("size") in sizes:
                     jump = abs(sizes.index(s["size"]) - sizes.index(prev_shot["size"]))
                     same_angle = s.get("angle") and s.get("angle") == prev_shot.get("angle")
-                    if (same_angle or not s.get("angle")) and jump < CAMERA["min_size_jump"]:
+                    if (same_angle or not s.get("angle")) and jump < CAMERA["min_size_jump"] and not s.get("continues"):
                         r.err(sw, f"weak cut: {prev_shot['size']} to {s['size']} at the same angle; jump {CAMERA['min_size_jump']}+ sizes or move the camera 45 degrees or more")
                 elif prev_shot is not None and not (s.get("size") and s.get("angle")):
                     r.warn(sw, "no size and angle: the checker can't confirm the cut changes perspective")
@@ -1188,9 +1202,10 @@ def lint(sc, rules):
                         first_hit = film_so_far + sum(float(x.get("dur", 0)) for x in p["shots"][:si])
                 act = str(s.get("action", ""))
                 if act and bt not in ("hold", "pause", "insert"):
-                    if act.count(";") > 1 or re.search(r"\bthen\b", act, re.I):
+                    lim_ = 2 if (take.get("layout") or s0.get("layout")) == "beats" else 1   # beats: one action, its consequence clauses after ';'
+                    if act.count(";") > lim_ or re.search(r"\bthen\b", act, re.I):
                         (r.err if s0.get("one_action", True) else r.warn)(sw, "one action per beat: this shot chains several ('then' or more than one ';'); split it into beats")
-                    first = re.split(r"[;,:]", act, 1)[0].lower()
+                    first = re.split(r";", act, 1)[0].lower()
                     names = [ck.lower() for ck in sc.chars] + [sc.name(ck).lower().replace("the ", "") for ck in sc.chars]
                     names += [str(sc.chars[ck].get("name", "")).lower() for ck in sc.chars]
                     if not any(n and n in first for n in names):
@@ -1396,3 +1411,163 @@ def manifest(sc, ti, rules, prompt=""):
             "setpieces": items, "patterns": pats,
             "hit_tricks": [s.get("_trick") for p in take.get("parts", []) for s in p.get("shots", []) if s.get("_trick")],
             "hand_written_shots": sum(1 for p in take.get("parts", []) for s in p.get("shots", []) if not s.get("from_setpiece"))}
+
+
+# ---------------------------------------------------------------------------------------------
+# Beats layout (2026-12-20). Modeled on the known-good owlbear prompt: the sheet prefix, a panel map by
+# position on an unnumbered sheet, one art-style line, a short anime-grammar direction paragraph, short
+# character locks, shots made of timed one-action sub-beats, and a sound line. Nothing else.
+
+ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"]
+
+
+def panel_positions(sc, ti, vertical=False):
+    """Where each panel sits on the unlabelled sheet, in words, using the same layout as the sheet builder."""
+    panels = sc.use_take(ti)
+    big = [p.get("big", p.get("kind") in ("storyboard", "place", "style")) for p in panels]
+    bigs = [i for i, b in enumerate(big) if b]
+    smalls = [i for i, b in enumerate(big) if not b]
+    pos = {}
+
+    def name_group(idx, cols, row_label):
+        rows = max(1, -(-len(idx) // cols))
+        for k, i in enumerate(idx):
+            r, c = divmod(k, cols)
+            n = min(cols, len(idx) - r * cols)
+            where = ("" if n == 1 else ("left" if c == 0 and n == 2 else "right" if c == n - 1 and n == 2 else f"{ORD[c]} from left"))
+            row = row_label(r, rows)
+            pos[i] = ", ".join(x for x in (row, where) if x) or "the sheet"
+
+    if bigs:
+        cols = 1 if vertical else min(len(bigs), 3)
+        name_group(bigs, cols, lambda r, n: ("Top row" if smalls else (f"Row {r + 1}" if n > 1 else "")) if n == 1 else f"Top section, row {r + 1}")
+    if smalls:
+        if vertical:
+            cols = min(len(smalls), 4)
+        elif not bigs and len(smalls) > 4:
+            cols = -(-len(smalls) // 2)
+        else:
+            cols = min(len(smalls), 8)
+        name_group(smalls, cols, lambda r, n: ("Bottom row" if bigs else (f"{'Top' if r == 0 else 'Bottom'} row" if n == 2 else (f"Row {r + 1}" if n > 1 else ""))) if (n == 1 or not bigs) else f"Bottom section, row {r + 1}")
+    out = []
+    for i, p in enumerate(panels):
+        k = p.get("kind", "character")
+        if k == "face":
+            what = f"{sc.name(p['char'])}'s face"
+        elif k == "character":
+            what = f"{sc.name(p['char'])}, full body"
+        elif k in ("place", "style"):
+            pl = sc.places.get(p.get("place"), {})
+            what = "the setting" + (f": {str(pl.get('line', '')).rstrip('.')}" if pl.get("line") else "")
+        else:
+            what = f"a storyboard frame for {p.get('key')}"
+        out.append(f"{pos[i]} is {what}")
+    return out
+
+
+def beat_framing(s):
+    if s.get("shot"):
+        return str(s["shot"]).rstrip(".:")
+    bits = []
+    if s.get("size"):
+        bits.append(s["size"].replace("-", " ") + " shot")
+    if s.get("angle"):
+        bits.append({"profile": "side view", "over-shoulder": "over-the-shoulder", "pov": "point of view"}.get(s["angle"], s["angle"].replace("-", " ") + " angle"))
+    cam = str(s.get("camera", ""))
+    mv, _, subj = cam.partition(":")
+    mv = mv.strip()
+    short = {"follow": "the camera following", "track": "the camera tracking alongside", "lead": "the camera racing ahead", "orbit": "the camera orbiting",
+             "crane-up": "the camera rising", "crane-down": "the camera sinking", "push-in": "a slow push-in", "crash-in": "a crash-in",
+             "pull-out": "the camera pulling back", "whip": "a whip pan", "ride-in": "the camera riding in with the attack",
+             "low-sweep": "the camera sweeping low", "jolt": "", "drift": "a slight drift", "locked": "held"}.get(mv, "")
+    if short:
+        bits.append(short)
+    t = ", ".join(bits)
+    return (t[0].upper() + t[1:]) if t else ""
+
+
+def beats_prompt(sc, ti, rules):
+    take = sc.takes[ti]
+    B = rules["beats"]
+    look = sc.look() or {}
+    prof = style_profile(sc)
+    present = []
+    for p in take.get("parts", []):
+        for ck in p.get("in_frame", []) + p.get("enters", []):
+            if ck not in present:
+                present.append(ck)
+    fmt = sc.scene.get("format", {})
+    out = [B["prefix"]]
+    out.append("Panel Map: " + ". ".join(panel_positions(sc, ti, fmt.get("aspect") == "9:16")) +
+               ". Every character must match their panels exactly in every shot; never redesign anyone.")
+    place = sc.places.get(sc.scene.get("place"), {})
+    art = look.get("art_style") or look.get("action", {}).get("kling_style", "")
+    light = place.get("light")
+    weather = place.get("weather")
+    extra = []
+    if light:
+        extra.append(f"Light: {sent(light)}")
+    if weather and str(weather).strip().lower() not in ("none", "still"):
+        extra.append(f"Weather, never still: {sent(weather)}")
+    out.append("Art style (never changes): " + sent(art) + ("" if not extra else " " + " ".join(extra)))
+    allow = scene_allow(sc, rules)
+    fx = [B["effects"][k] for k in ("smears", "speed_lines", "flash_frames", "impact_frames", "silhouettes") if k in allow]
+    direction = sc.scene.get("direction") or prof.get("direction") or "high-end TV anime fight direction."
+    d = "Direction (applies to every shot): " + sent(direction)
+    if fx:
+        d += " Effects: " + "; ".join(fx) + "."
+    d += " " + B["physical"] + " " + B["camera"]
+    if "power_bands" in rules:
+        d += " " + power_text(sc, rules).split(" THE AIR MOVES")[0].replace("POWER ", "Power ")
+    if not any(p.get("fx") or p.get("effects") for p in take.get("parts", [])):
+        d = re.sub(r"\s*[^.]*\b[Ss]pells?\b[^.]*\.", "", d)
+    out.append(d)
+    lock = ["Character lock:"]
+    for ck in present:
+        c = sc.chars[ck]
+        if c.get("lock"):
+            lock.append(f"- {cap(c.get('name', ck))}: {sent(c['lock'])}")
+            continue
+        bits = [str(x).rstrip(".") for x in (c.get("identity"), c.get("height")) if x]
+        line = f"- {cap(c.get('name', ck))}: " + "; ".join(bits) + "."
+        if c.get("fighting_style"):
+            line += f" Fights: {sent(c['fighting_style'])}"
+        lock.append(line)
+    for pr in sc.scene.get("props", []) or []:
+        lock.append(f"- {cap(sent(pr))}")
+    out.append("\n".join(lock))
+    t = 0.0
+    sounds = []
+    for pi, p in enumerate(take.get("parts", []), 1):
+        shots = p.get("shots", [])
+        dur = sum(float(s.get("dur", 0)) for s in shots)
+        lines = [f"Shot {pi} ({fmt_t(t)}-{fmt_t(t + dur)}s):"]
+        for si, s in enumerate(shots):
+            a, b = t, t + float(s.get("dur", 0))
+            letter = "abcdefghijklmnopqrstuvwxyz"[si]
+            fr = beat_framing(s)
+            act = sent(str(s.get("action", "")).strip())
+            tail = []
+            for k in ("effect", "light"):
+                if s.get(k):
+                    tail.append(cap(sent(s[k])))
+            if s.get("flash"):
+                tail.append(B["flash"])
+            if s.get("impact_frame"):
+                tail.append(B["impact_frame"])
+            if s.get("hold") or s.get("type") == "hold":
+                tail.append("Hold.")
+            v = s.get("voice")
+            if v:
+                tail.append(f'{sc.name(v.get("who", ""))} says: "{v.get("line", "")}"')
+            lines.append(f"{pi}{letter} ({fmt_t(a)}-{fmt_t(b)}s): " + (f"{fr}: " if fr else "") + act + ("" if not tail else " " + " ".join(tail)))
+            t = b
+        out.append("\n".join(lines))
+        sounds += [x for x in p.get("sound", []) if x not in sounds]
+    if sounds:
+        out.append("Sound: " + "; ".join(sounds) + ".")
+    return "\n".join(out) + "\n"
+
+
+def fmt_t(x):
+    return f"{x:.1f}".rstrip("0").rstrip(".") if x % 1 else str(int(x))

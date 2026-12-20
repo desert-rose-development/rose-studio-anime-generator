@@ -14,6 +14,7 @@ intensity_anchors:
 profiles:
   frieren:
     intensity: 80
+    direction: "high-end TV anime fight direction in the manner of Frieren. Motion is never evenly paced: fighters hold perfectly still, then snap into extremely fast, sharp motion in a few frames, then freeze in a strong key pose. Quiet close-ups on eyes and hands come right before the action; big moments get a held wide shot of what they broke afterwards. Spells are crisp graphic shapes that flood the frame with their colour."
     allow: [smears, flash_frames, silhouettes]   # stylized effects this style uses, from its studies
     swing_arcs: "crisp white crescent arcs of cut air trail the heaviest swings"
     studies: ["03", "04"]
@@ -26,6 +27,7 @@ profiles:
 
   mushoku-tensei:
     intensity: 70
+    direction: "TV anime fight direction in the manner of Mushoku Tensei: fast exchanges of half a second to a second, held threat and close-ups of eyes and mouths between them, and the decisive moment breaks into a different picture language."
     allow: [impact_frames, smears, silhouettes]   # stylized effects this style uses, from its studies
     studies: ["05"]
     rhythm: "action cuts of 0.5-1 s; dialogue and threat holds of 2-4 s"
@@ -37,6 +39,7 @@ profiles:
 
   demon-slayer:
     intensity: 85
+    direction: "TV anime fight direction in the manner of Demon Slayer: announcement poses held, then very fast releases; every swing traces a painted arc in its technique's colour; rapid close-ups at the peak."
     allow: [impact_frames, speed_lines, smears]   # stylized effects this style uses, from its studies
     swing_arcs: "painted arcs in the technique's own colour trace every swing"
     studies: ["06"]
@@ -48,6 +51,7 @@ profiles:
 
   jjk:
     intensity: 80
+    direction: "TV anime fight direction in the manner of JJK: close, fast hand-to-hand; flurries broken by stance holds; the camera jolts with every hit and drawn smears sell the speed."
     allow: [impact_frames, smears]   # stylized effects this style uses, from its studies
     studies: ["07", "02"]
     rhythm: "flurries broken by stance holds; the camera jolts with each hit"
@@ -58,6 +62,7 @@ profiles:
 
   attack-on-titan:
     intensity: 85
+    direction: "TV anime fight direction in the manner of Attack on Titan: the camera rides with fast traversal; the bigger body is shown huge by framing; strikes are intercut with the target's reaction."
     allow: [smears, speed_lines]   # stylized effects this style uses, from its studies
     swing_arcs: "a thin white arc follows each blade cut"
     studies: ["08"]
@@ -70,6 +75,7 @@ profiles:
 
   kling-power-fight:
     intensity: 100
+    direction: "spectacle anime fight direction: every big hit breaks the world and gets a wide shot of the damage; each exchange is bigger than the last; the camera rides along with thrown bodies."
     allow: [impact_frames, smears, speed_lines, flash_frames]   # stylized effects this style uses, from its studies
     swing_arcs: "bright arcs of cut air trail the big swings"
     studies: ["01", "02"]
