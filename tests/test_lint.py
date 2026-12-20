@@ -245,7 +245,6 @@ def _slow(d):
     sh[0]["action"] = "in slow motion, " + str(sh[0].get("action", ""))
     sh[1]["action"] = "time slows; " + str(sh[1].get("action", ""))
 check("two slow-motion moments in one take", _slow, "slow-motion moments")
-check("a cut nobody feels", lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4, strike="rising-cut", impact="the dagger slashes his forearm", reaction="he is pushed back a step, gravel skidding", follow_through="he resets"), "nobody feels it")
 check("weather: none is allowed", lambda d: [pl.__setitem__("weather", "none") for pl in d["places"].values()], "")
 check("a place with no weather fails", lambda d: [pl.pop("weather", None) for pl in d["places"].values()], "has no 'weather'")
 contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))

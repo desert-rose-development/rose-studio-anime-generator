@@ -103,7 +103,6 @@ force:
   - "CONTACT: most contacts are quick and flow straight on; only the biggest blows land with something special, as their shot says."
   - "WEAPON WEIGHT: a light weapon redirects a heavy one, never stops it head-on; a block that does take a blow is driven back into the blocker's body, knees buckling, feet ploughing."
   - "KNOCKBACK AND GRAVITY: whoever takes a blow is moved by it, and thrown bodies obey gravity: flat only at a blur, otherwise they arc, drop, tumble, hit the ground, bounce and skid."
-  - "A CUT IS FELT: a flinch, a hiss through the teeth, a glance at the wound, even for a small one, unless the character's card says how they take pain."
   - "RECOVERY: after every exchange bodies heave for breath and reset; nobody snaps back to neutral."
 
 physicality:
