@@ -1,6 +1,7 @@
 # Scene spec (take-based). Claude fills this in; `animegen build` writes the plan, a numbered sheet per take,
 # storyboard frame prompts and one long prompt per take. Field reference: schemas/spec-format.md.
 scene:
+  layout: beats        # the prompt format of the known-good owlbear prompt (STATUS.md); topics/cards are the old long layouts
   id: SCENE_ID
   title: ""
   logline: ""

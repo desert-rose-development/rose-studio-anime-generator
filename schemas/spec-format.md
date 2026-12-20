@@ -91,3 +91,7 @@ Each build writes `out/take-N/manifest.yaml`: the set pieces and variants in the
 Scene `damage` (none, light, stylized), `creature_damage` (none, light, stylized, severe) or per creature `creature.level`, `damage_materials`, `particles`; a part's `fx` (effects by key) and `scene.effects_custom` for your own effects.
 
 Paths are relative to the spec file.
+
+
+## Beats layout (default for new scenes)
+`scene.layout: beats` writes the prompt as: sheet opener, panel map by position (unnumbered sheet), art style, direction, character locks (`lock:`), timed Shots of sub-beats, sound. Per sub-beat: `shot:` (free framing line) or `size`/`angle`/`camera`, one `action:` (who acts first; consequences after ';'), optional `effect`, `light`, `flash`, `impact_frame`, `voice`, `continues: true` for a sub-beat that carries on the same shot. Hits: `type: contact`, `strike`, `hit_size`, and one stylized impact in the action.
