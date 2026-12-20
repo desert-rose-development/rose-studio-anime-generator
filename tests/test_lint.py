@@ -99,7 +99,7 @@ fails += not ok
 print(("PASS" if ok else "FAIL") + " take without storyboards: no storyboard panels, identity markers present")
 sc = scene(lambda d: d["takes"][0].pop("storyboards", None))   # the full feature set, storyboards on
 p1 = T.take_prompt(sc, 0, RULES)
-for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "freeze for three drawings",
+for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "EPIC SCALE", "FACES IN THIS PART", "feet skidding",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
     ok = must in p1
     fails += not ok
@@ -199,6 +199,14 @@ pt = T.take_prompt(scene(), 0, RULES)
 ok = "CARD BOG" in pc and "WHO BOG IS" not in pc and "IDENTITY AT EVERY DISTANCE" not in pc and pt.split("=== PART")[1] == pc.split("=== PART")[1]
 fails += not ok
 print(("PASS" if ok else "FAIL") + " card layout: one card per character, parts unchanged")
+
+
+# weight by hit size: small hits stay quick, no freeze by default
+scx = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(hit_size="small"))
+px = T.take_prompt(scx, 0, RULES)
+ok = "the exchange flows straight on" in px and "both freeze" not in px.lower()
+fails += not ok
+print(("PASS" if ok else "FAIL") + " hit size sets the weight; no freeze by default")
 
 shutil.rmtree(tmp)
 sys.exit(1 if fails else 0)

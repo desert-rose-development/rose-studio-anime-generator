@@ -332,7 +332,11 @@ def shot_text(sc, s, rules):
         if s.get(f):
             bits.append(s[f].strip().rstrip("."))
             if f == "impact" and hit and not s.get("no_hitstop"):
-                bits.append("both freeze for three drawings, then the force releases")
+                tk = s.get("_trick") or ""
+                if tk.startswith("size:") and tk[5:] in rules.get("hit_sizes", {}):
+                    bits.append(rules["hit_sizes"][tk[5:]])
+                elif tk in rules.get("hit_tricks", {}):
+                    bits.append(rules["hit_tricks"][tk])
     txt = "; ".join(bits) + "." if bits else ""
     w = s.get("wound")
     if w:
@@ -363,7 +367,7 @@ def all_part_text(part):
     out += [str(ff.get("text", "")), str(ff.get("meaning", ""))]
     out += [str(x) for x in part.get("sound", []) + part.get("rules", []) + part.get("order_of_events", [])]
     for s in part.get("shots", []):
-        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label", "from_setpiece", "setpiece_shot", "cutaway")]
+        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label", "from_setpiece", "setpiece_shot", "cutaway", "_trick", "trick", "hit_size")]
         if s.get("voice"):
             out.append(str(s["voice"].get("how", "")))
     return [x for x in out if x and x != "None"]
@@ -389,9 +393,18 @@ def states(sc):
 
 
 # ---------------------------------------------------------------- prompt
+def assign_tricks(take, rules):
+    """How each hit sells its weight: its own `trick:`, else by its `size:` (small, medium, big; default medium)."""
+    for p in take.get("parts", []):
+        for s in p.get("shots", []):
+            if s.get("type") in rules["hit_types"]:
+                s["_trick"] = s.get("trick") or "size:" + s.get("size_of_hit", s.get("hit_size", "medium"))
+
+
 def take_prompt(sc, ti, rules):
     sc.use_take(ti)
     take = sc.takes[ti]
+    assign_tricks(take, rules)
     parts = take.get("parts", [])
     look = sc.look()
     regs = {p.get("register", "action") for p in parts}
@@ -791,6 +804,18 @@ def lint(sc, rules):
         return r
     for e in sc.sp_errors:
         r.err("setpiece", e)
+    for ti_, tk_ in enumerate(sc.takes, 1):
+        hits_ = [s_ for p_ in tk_.get("parts", []) for s_ in p_.get("shots", []) if s_.get("type") in rules["hit_types"]]
+        for s_ in hits_:
+            if s_.get("hit_size") and s_["hit_size"] not in rules.get("hit_sizes", {}):
+                r.err(f"take {ti_}", f"hit_size '{s_['hit_size']}' must be one of {list(rules.get('hit_sizes', {}))}")
+            if s_.get("trick") and s_["trick"] not in rules.get("hit_tricks", {}):
+                r.err(f"take {ti_}", f"trick '{s_['trick']}' must be one of {list(rules.get('hit_tricks', {}))}")
+        sizes_ = [s_.get("hit_size", "medium") for s_ in hits_]
+        if len(hits_) >= 3 and len(set(sizes_)) == 1:
+            r.warn(f"take {ti_}", f"all {len(hits_)} hits are '{sizes_[0]}': fights read best as flurries of small hits around one or two big ones (hit_size)")
+        if sizes_.count("big") > 2:
+            r.warn(f"take {ti_}", f"{sizes_.count('big')} big hits: keep 'big' for the one or two that matter")
     pv = sc.scene.get("patterns")
     if isinstance(pv, list):
         for k in pv:
@@ -1205,4 +1230,5 @@ def manifest(sc, ti, rules, prompt=""):
         pats = []
     return {"take": take.get("id", ti + 1), "layout": take.get("layout") or sc.scene.get("layout") or "topics",
             "setpieces": items, "patterns": pats,
+            "hit_tricks": [s.get("_trick") for p in take.get("parts", []) for s in p.get("shots", []) if s.get("_trick")],
             "hand_written_shots": sum(1 for p in take.get("parts", []) for s in p.get("shots", []) if not s.get("from_setpiece"))}

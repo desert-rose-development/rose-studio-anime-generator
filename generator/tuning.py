@@ -106,9 +106,13 @@ def parse_scores(items):
     out = {}
     for it in items or []:
         k, _, v = it.partition("=")
-        if k not in SCORES or not v.isdigit() or not 1 <= int(v) <= 10:
-            raise SystemExit(f"score must be NAME=1..10 with NAME one of {SCORES}; got {it!r}")
-        out[k] = int(v)
+        try:
+            n = float(v)
+        except ValueError:
+            n = 0
+        if k not in SCORES or not 1 <= n <= 10 or (n * 2) != int(n * 2):
+            raise SystemExit(f"score must be NAME=1..10 (halves allowed) with NAME one of {SCORES}; got {it!r}")
+        out[k] = int(n) if n == int(n) else n
     return out
 
 

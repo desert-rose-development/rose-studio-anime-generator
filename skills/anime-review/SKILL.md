@@ -21,14 +21,14 @@ Reviews are the only link between Kling and the plugin: every take that isn't re
    - **Timing:** each part's real start and end against the clock in the plan.
    - **Each set piece in the manifest**, at its times: did it happen as written? Mark it `worked`, `weaker` (happened, smaller or softer), `missing` (didn't happen) or `overdone` (bigger than written, or effects that weren't asked for).
    - **Faces** against the face panels, above all in close-ups; **identity markers** in wides.
-   - **Screen sides and geography** across every cut.
+   - **Screen sides and positioning** across every cut.
    - **Weight:** do hits move bodies and the ground; do blocks give.
    - **Camera:** does it move with the action; does every cut change perspective.
    - **Style and effects** against the style profile and the LOOK block.
 
 ## 3. Propose, then ask
 Propose your read first, briefly, with timestamps, then ask with a short question card (AskUserQuestion, 2-4 questions at most):
-- Scores 1-10 for faces, bodies, geography, weight, timing, camera, style, effects: offer your proposal and let them adjust. If they asked to score blind, ask before showing yours.
+- Scores 1-10 for faces, bodies, positioning, weight, timing, camera, style, effects: offer your proposal and let them adjust. If they asked to score blind, ask before showing yours.
 - The set-piece verdicts you're least sure of.
 - Their **thoughts**: what they wanted against what they got, in their words ("the parry should knock Bog off his feet"). These are the richest data: they become new wording variants.
 - Whether the take is approved (verdict `ok`) or needs another try (`failed`, `rushed`, `slow`).

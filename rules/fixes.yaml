@@ -58,17 +58,36 @@ issues:
   geography-broken:
     why: nobody could tell where anyone was
     extra: {positioning: "Every shot keeps the same map: the same landmarks stay in the same places, and every character's distance from them stays readable."}
+  positions-reset:
+    why: people moved between cuts (someone just blocked up close is suddenly far away in the next wide)
+    extra: {positioning: "Distances carry across every cut: whoever was at arm's length in one shot is still at arm's length in the next, whatever the camera size; nobody is moved by a cut, only by visible motion inside a shot."}
+  size-drift:
+    why: a character's size changed between wide and close shots
+    extra: {sizes: "Sizes hold at every shot size: a character is the same height against the others in a wide as in a close shot."}
+  wound-mismatch:
+    why: a cut or tear in clothing didn't match the weapon's path
+    extra: {constraints: "Every tear in clothing follows the exact line the blade travelled, at the place it touched, and nowhere else."}
+  dead-freeze:
+    why: a clash froze in place instead of carrying force (the hit-stop held and never released)
+    tuning: {hitstop_text: "the blow jolts both bodies for a split second, then the force carries straight on"}
+  hiding-impossible:
+    why: more people came out of cover than it could hide (three men from behind one boulder)
+    advice: give every hidden person their own cover, big enough for them, and say which; the linter checks reveals have cover.
+  smear-blur:
+    why: blurry smeared frames on fast moves
+    advice: remove smears from the scene's allow list, or keep them only on the single fastest strike.
   camera-dead:
     why: the camera felt locked and lifeless in action
     extra: {camera: "In action the camera is never locked: it follows, leads or pushes in with the motion."}
 
-# Scores: rate a take 1-10 on each (log --score faces=7 --score weight=8 ...).
+# Scores: rate a take 1-10 on each, halves allowed (log --score faces=7 --score weight=5.5 ...).
+# positioning: where everyone is and stays (screen sides, distances, nobody moved by a cut).
 # suggest averages them and points the weakest at the issues that usually cause it.
 scores:
   faces: [faces-morph, wrong-character]
-  bodies: [extra-limbs, static]
-  geography: [geography-broken, sides-flipped]
-  weight: [weak-impact, static]
+  bodies: [extra-limbs, static, size-drift, wound-mismatch]
+  positioning: [positions-reset, hiding-impossible, geography-broken, sides-flipped]
+  weight: [weak-impact, static, dead-freeze]
   timing: [rushed, skipped, sheet-shown]
   camera: [weak-cut, camera-dead]
   style: [style-drift, white-streaks, black-blobs]

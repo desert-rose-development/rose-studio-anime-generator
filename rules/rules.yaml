@@ -79,6 +79,21 @@ force_words: [pushed, push, skid, skids, skidding, slide, slides, sliding, throw
   plough, ploughs, furrow, spins, spun, falls, drops, crushes, crushed, lifted, hurled, bounces, rolls]
 # Beat types that are hits must describe the four parts of weight.
 hit_types: [exchange, release]
+hitstop_text: "both freeze for three drawings, then the force releases"   # test A: a clash froze 1.7 s and never released
+# Weight by hit size, from the studies: most hits are small and quick (flurries), a few are medium, and only the
+# one or two biggest are announced and land with something special. A hit's `size:` (small | medium | big) picks
+# how its weight is sold; a shot's own `trick:` overrides. Freezes are for the biggest hit only, never the default.
+hit_sizes:
+  small: "a quick, sharp contact; the struck body snaps back a step and the exchange flows straight on"
+  medium: "the force throws the struck body back, feet skidding, dust spraying"
+  big: "the biggest blow of the scene: it lands with full weight and the world reacts around it"
+hit_tricks:
+  hitstop: "on contact both bodies jolt to a stop for an instant, then the force carries straight on"
+  plough: "a ground-level glimpse of the defender's feet ploughing back through the dirt, gouging two furrows"
+  knockback: "the force throws the struck body back a full body length, feet skidding, dust spraying"
+  crack: "the ground cracks under the planted feet and stones jump into the air"
+  shudder: "the force shudders up the arms into the shoulders; both bodies are pushed sideways and stagger to keep their footing"
+  camera-jolt: "the camera jolts hard once and dust bursts outward from the point of contact"
 max_patterns: 8          # most FIGHT GRAMMAR patterns in one take prompt
 hit_fields: [anticipation, impact, reaction, follow_through]
 
