@@ -973,6 +973,9 @@ def lint(sc, rules):
                 r.warn(f"character {ck}", "no 'who' or acting profile")
             fights = any(ck in (p.get("in_frame", []) + p.get("enters", [])) and p.get("register") == "action"
                          for t in sc.takes for p in t.get("parts", []))
+            for key in ("face", "identity", "body", "height"):
+                if re.search(r"\bPANEL\s*\d", str(c.get(key, "")), re.I):
+                    r.err(f"character {ck}", f"'{key}' names a panel number; panel numbers change from take to take (the card points to the right panels itself)")
             if fights and not c.get("fighting_style"):
                 r.err(f"character {ck}", "fights but has no 'fighting_style' (pace, weight of blows, how they defend: e.g. big lumbering two-handed swings vs fast, jumpy, many small strikes); without it everyone fights the same")
             if not any(x.get("char") == ck and x.get("kind", "character") == "character" for x in sc.panels):
