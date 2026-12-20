@@ -1,5 +1,7 @@
 # anime-generator: instructions for Claude
 
+**Start with STATUS.md**: the current state and the lessons from testing. New scenes use `layout: beats`.
+
 This repo plans AI anime at three levels: **season** (character-driven story), **episode** (plot structure), **scene** (takes, parts and shots). Claude writes YAML specs; `generator/animegen.py` lints them and builds the plans, numbered reference sheets and long take prompts.
 
 Scenes use the **long-take method** (reference/kling-prompts.md): each take is one Kling 4.5 generation from a numbered sheet, with hard cuts between its parts and a prompt of up to 32,768 characters assembled from `rules/blocks.yaml`.
