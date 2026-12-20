@@ -684,7 +684,7 @@ takes:
         bald: centre-right, front, facing left, bracing with sword raised
         ponytail: right third, behind him, facing left
         bearded: left of the bald mercenary, behind him, braced wide
-      strike: diagonal-cut
+      strike: spell
     - dur: 2
       type: simple
       framing: high and wide over the scorched plateau

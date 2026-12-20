@@ -248,8 +248,11 @@ class Scene:
                 new = []
                 for si, sh in enumerate(part.get("shots", []), 1):
                     if isinstance(sh, dict) and sh.get("setpiece"):
-                        got, fx, errs = expand_setpiece(sh, self.chars, self.name, f"take {ti + 1} part {part.get('id', pi + 1)} shot {si}")
+                        where_ = f"take {ti + 1} part {part.get('id', pi + 1)} shot {si}"
+                        got, fx, errs = expand_setpiece(sh, self.chars, self.name, where_)
                         self.sp_errors += errs
+                        if not str(sh.get("why", "")).strip():
+                            self.sp_errors.append(f"{where_}: set piece '{sh['setpiece']}' needs a `why:`: what it does for this story (a device has to earn its place)")
                         new += got
                         part["fx"] = list(dict.fromkeys(list(part.get("fx", [])) + fx))
                     else:
@@ -389,7 +392,7 @@ def all_part_text(part):
     out += [str(ff.get("text", "")), str(ff.get("meaning", ""))]
     out += [str(x) for x in part.get("sound", []) + part.get("rules", []) + part.get("order_of_events", [])]
     for s in part.get("shots", []):
-        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label", "from_setpiece", "setpiece_shot", "cutaway", "_trick", "trick", "hit_size", "_over", "over", "strike")]
+        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label", "from_setpiece", "setpiece_shot", "cutaway", "_trick", "trick", "hit_size", "_over", "over", "strike", "why")]
         if s.get("voice"):
             out.append(str(s["voice"].get("how", "")))
     return [x for x in out if x and x != "None"]
@@ -573,7 +576,8 @@ def take_prompt(sc, ti, rules):
     if hits:
         out.append(sc.block("impacts"))
     # damage, cloth, skin, particles, effects
-    dmg = sc.scene.get("damage", rules.get("damage_default", "light"))
+    dmg = sc.scene.get("damage") or ("stylized" if "power_bands" in rules and scene_power(sc, rules) >= 70
+                                     else rules.get("damage_default", "light"))
     if action:
         dm = FX["damage"]["levels"].get(dmg, FX["damage"]["levels"]["light"]) + " " + FX["damage"]["persist"]
         mats = sc.scene.get("damage_materials", [])
@@ -823,6 +827,43 @@ def nulls(x, p=""):
         for i, v in enumerate(x):
             out += nulls(v, f"{p}[{i}]")
     return out
+
+
+def story_checks(sc, rules, r):
+    """Fail-first checks on the physics and story of the fight (plateau review, 2026-12-19)."""
+    if "windup_words" not in rules:
+        return
+    W, D, L, S = (re.compile(rules[k], re.I) for k in ("windup_words", "dodge_words", "lands_words", "slowmo_words"))
+    def text(x):
+        return " ".join(str(v) for k, v in x.items() if isinstance(v, str) and k not in ("camera", "label", "from_setpiece"))
+    for ti, take in enumerate(sc.takes):
+        tw = f"take {take.get('id', ti + 1)}"
+        shots = [(p, si, x) for p in take.get("parts", []) for si, x in enumerate(p.get("shots", []), 1)]
+        slow = []
+        for k, (p, si, x) in enumerate(shots):
+            sw = f"{tw} part {p.get('id', '?')} shot {si}"
+            t = text(x)
+            big = x.get("type") == "release" or x.get("hit_size") == "big"
+            if x.get("type") in rules["hit_types"] and big:
+                before = text(shots[k - 1][2]) if k else ""
+                if not (W.search(t) or W.search(before)):
+                    r.err(sw, "a big blow with no wind-up: write the wind-up in this shot or the one before (test v2: a chop came from nowhere)")
+            if D.search(t) and not L.search(t):
+                r.err(sw, "something dodges or misses here but the shot doesn't say where the blow ends up (into the ground, past a face, through a boulder)")
+            if S.search(t):
+                slow.append(sw)
+        cap = rules.get("max_slowmo_per_take", 1)
+        if len(slow) > cap and not take.get("earned_slowmo"):
+            r.err(tw, f"{len(slow)} slow-motion moments ({', '.join(slow)}); each has to be earned: keep {cap}, or say why in the take's `earned_slowmo:`")
+    if "power_bands" in rules and scene_power(sc, rules) >= 70:
+        soft = re.compile(rules["power_soft_words"], re.I)
+        sc0 = sc.scene
+        for k in ("genre", "logline", "device", "conflict", "fight_rules"):
+            m = soft.search(str(sc0.get(k, "")))
+            if m:
+                r.warn(f"scene.{k}", f"'{m.group(0)}' pulls the fights down, but power is {scene_power(sc, rules)} (test v2: a 'grounded' genre line gave a real-life sword fight)")
+        if sc0.get("damage") in ("none", "light"):
+            r.warn("scene.damage", f"'{sc0['damage']}' at power {scene_power(sc, rules)}: big blows that leave no marks read weak; stylized fits this power")
 
 
 def lint(sc, rules):
@@ -1174,6 +1215,7 @@ def lint(sc, rules):
         r.warn("rhythm", f"first hit at about {first_hit:.1f}s of film; aim for {fh:g}s or less")
     if not any(p.get("job") == "pause" or p.get("register") == "quiet" for t in sc.takes for p in t.get("parts", [])):
         r.warn("rhythm", "no pause or quiet part; the stillest moment should come right before the climax")
+    story_checks(sc, rules, r)
     return r
 
 

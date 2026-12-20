@@ -15,6 +15,24 @@ Never submit image or video generation jobs. Read-only Kling calls (who_am_i, el
 ## Read first
 `$ROOT/reference/lessons.md` (what real generations taught us), `$ROOT/reference/kling-prompts.md` (the take method), `$ROOT/fundamentals/README.md` and `scene-engagement.md`, plus the craft files a scene needs (staging, acting, fight-choreography, animation-principles). Run `python3 -I $ROOT/generator/animegen.py presets` for preset and device ids.
 
+## Writing the fight
+Lessons from the plateau review (2026-12-19). The linter checks what it can; the rest is on you.
+1. **Every attack is a full sentence of physics:** the strike (`strike:`), its height and line, who it targets, and where the weapon ends up when it misses: into the ground, through a boulder, past a face. Nothing misses on purpose, and no big blow comes without a wind-up.
+2. **Every device earns its place.** Never take a device because it is on a study's list. Every set piece carries a `why:` tied to this story. Slow-motion "oh shit" moments are a reward the story pays for: one per take unless the take's `earned_slowmo:` says why another is earned.
+3. **Stakes land on the person at risk.** A near-miss or a threat goes on whoever the scene is protecting, so the device points at what the scene is about.
+4. **Places change only because the action moves them.** A body thrown through a cliff into open sky is a great escalation (Study 01): each new place is simple and bold, and the cut shows how we got there. What doesn't work is a character drifting onto a new background because a pose needed one (leaping on top of a boulder and the plateau changing behind him).
+5. **Magic hits the physical world.** A dome is driven into the ground, the ground shatters around its rim, dust roils out. Effects touch bodies and terrain; they never float on top.
+6. **Size shapes the choreography.** Strike lines follow the characters' heights: a big fighter's blows at a small one are low sweeps and downward chops; the small one hops, ducks and goes for legs.
+7. **Power shows in force and what breaks, not in glow.** Weapons don't glow unless a shot says so, and rarely. The scene's `power:` (0-100, default from the style) sets how much the world breaks; at 70+ the linter fails a take where nothing does. Never write words like "grounded" or "realistic" into a high-power scene.
+8. **Hits are fast.** A blow landing is a `type: contact` shot of 0.3-0.6 s. Holds go on faces, threat and consequences, not on blows. One action per shot.
+9. **Damage scales with power.** At 70+ use `damage: stylized` and give fighters wounds that carry forward.
+
+## Working with the person
+- **Beat outline first.** Before writing the spec, send the beats in plain words (one line per beat: who does what, the strike, what breaks, why it's there). Build only after they approve it. Catching a bad beat in a paragraph is free; catching it in a clip costs a generation.
+- **When a note could mean two things, ask once.** Don't guess and build on the guess.
+- **Test small.** Prove a new idea in a 6-8 s test (two characters, one place, one variable) before it goes into a full take.
+- **Reviews are strict.** Check frames at full resolution before calling a problem, and score against the studies, not against the last clip.
+
 ## Steps
 1. **Find the project:** specs live in the person's project folder (with `anime-project.yaml` for defaults and tuning). If there's none, offer `animegen.py new project <name>`. Check settings with `animegen.py tuning <spec>`.
 2. **Start the spec:** from an episode stub (`build episode.yaml --stubs`), or `animegen.py new scene <id> --dir <folder>`.

@@ -48,7 +48,7 @@ setpieces:
       camera: 'follow: {target}'
       dur: 2.5
       type: release
-      anticipation: '{attacker} plants the back foot and twists the hips'
+      anticipation: '{attacker} plants the back foot, hauls the weapon back past the shoulder and twists the hips'
       impact: one full-body blow to {target}'s chest
       reaction: '{target} is thrown back along the ground three body lengths, heels ploughing a trench, dust and stones spraying'
       follow_through: '{attacker} stays in the finished pose, arm extended, chest heaving'
@@ -141,7 +141,7 @@ setpieces:
       camera: 'pull-out: {b}'
       dur: 2.5
       type: release
-      anticipation: '{a} sets the feet'
+      anticipation: '{a} sets the feet and cocks the arm back'
       impact: a short-range blow at contact distance
       reaction: '{b} is thrown out of the hold and rolls away across the ground'
       blocking:
@@ -199,7 +199,7 @@ setpieces:
       camera: 'locked: {attacker}'
       dur: 1.5
       type: pause
-      action: '{attacker} sinks into a low stance, weight forward, utterly still; dust lifts around the feet'
+      action: '{attacker} sinks into a low stance, coiled, weight forward, utterly still; dust lifts around the feet'
       blocking:
         attacker: '{attacker_side} third, low'
         target: far opposite side, small
@@ -459,7 +459,7 @@ setpieces:
       camera: 'jolt: the clash'
       dur: 2.5
       type: release
-      anticipation: '{a} and {b} launch their techniques at once'
+      anticipation: '{a} and {b} each draw back, gathering their techniques, then launch them at once'
       impact: '{a}''s {a_colour} force and {b}''s {b_colour} force collide in the centre; the frame splits down the middle, one half
         {a_colour}, one half {b_colour}'
       reaction: the line between the colours shudders; {b} is pushed back, feet ploughing the dirt, stones lifting off the ground between
@@ -565,7 +565,7 @@ setpieces:
       camera: 'locked: the ground'
       dur: 2.5
       type: release
-      anticipation: '{target} looks up'
+      anticipation: '{target} looks up; far above, the weapon or fists of {attacker} are raised overhead for the drop'
       impact: '{attacker} hits the ground at {target}''s position'
       reaction: 'seen from directly above: rings of ground tear outward from the impact, one after another, and {target} is thrown clear'
       blocking:
@@ -728,7 +728,7 @@ setpieces:
       camera: 'ride-in: {striker}'
       dur: 2.5
       type: release
-      anticipation: '{striker} turns in the air at the top of the arc'
+      anticipation: '{striker} turns in the air at the top of the arc and raises the weapon overhead'
       impact: and comes down on {target} with the whole body
       reaction: '{target} is driven flat into the ground, dirt bursting outward'
       blocking:

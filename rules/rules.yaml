@@ -60,6 +60,7 @@ keyframe:
 
 # Minimum seconds per beat type (from the time budget).
 beat_minimums:
+  contact: 0.3    # one blow landing, cut hard: clash cuts run 0.25-0.5 s in the Frieren melee study, 0.5-1 s in Mushoku
   simple: 1.5      # a step, a look, a line
   exchange: 2.0    # an exchange of blows
   swap: 2.5        # a swap or teleport
@@ -78,7 +79,7 @@ force_words: [pushed, push, skid, skids, skidding, slide, slides, sliding, throw
   slammed, slams, buckle, buckles, stagger, staggers, stumble, stumbles, fold, folds, sent, flies, flying, reel, reels,
   plough, ploughs, furrow, spins, spun, falls, drops, crushes, crushed, lifted, hurled, bounces, rolls]
 # Beat types that are hits must describe the four parts of weight.
-hit_types: [exchange, release]
+hit_types: [exchange, release, contact]
 hitstop_text: "both freeze for three drawings, then the force releases"   # test A: a clash froze 1.7 s and never released
 # Weight by hit size, from the studies: most hits are small and quick (flurries), a few are medium, and only the
 # one or two biggest are announced and land with something special. A hit's `size:` (small | medium | big) picks
@@ -112,6 +113,13 @@ power_bands:
   text: "POWER {n}/100, reminiscent of Frieren, JJK and Black Clover: every heavy blow breaks the place. Blades cleave stone, boulders burst into chunks, the ground craters and trenches open; shockwaves throw dust waves across the ground; bodies are thrown through rock. Nothing glows unless written: the power is in the force and in what breaks."
 - min: 90
   text: "POWER {n}/100, reminiscent of One Punch Man and Dragon Ball Z: every blow shakes the world: shockwaves race to the horizon, cliffs and hills split, debris rises and hangs, clouds part; bodies stay readable inside it."
+# Story and physics checks (lessons from the plateau review, 2026-12-19).
+windup_words: "inhal|gathers?|charges? up|builds? up|wind|winds|wound up|raise|raises|raised|draws? (his|her|the|its)? ?\\w* ?back|coil|cocks?|rears? back|hauls?|back past the shoulder|lifts? .{0,30}(high|overhead|above)"
+dodge_words: "\\b(dodge|dodges|sidestep|sidesteps|side-steps?|hops?|ducks?|rolls? clear|leaps? (clear|over)|misses|whiffs?|jumps? over)\\b"
+lands_words: "\\b(into|through|past|across|ground|gravel|rock|boulder|air|wall|tree|dirt|stone|earth|furrow|trench)\\b"
+slowmo_words: "slow motion|time slows|slows to a crawl|slowed|half speed"
+max_slowmo_per_take: 1
+power_soft_words: "\\b(grounded|realistic|real-life|real life|down-to-earth|low-key)\\b"
 power_world_words: "break|broke|split|cleave|crater|trench|burst|shatter|crack|carve|gouge|smash|explod|collapse|tear|torn"
 hit_sizes:
   small: "a quick, sharp contact; the struck body snaps back a step and the exchange flows straight on"

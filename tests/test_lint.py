@@ -170,7 +170,7 @@ print(("PASS" if ok else "FAIL") + " every score points at known issues")
 CAST = ["bog", "tilly", "bald"]
 bad = []
 for sid, sp in T.SETPIECES.items():
-    entry = {"setpiece": sid, "slots": {c: CAST[i] for i, c in enumerate(sp.get("cast", []))}}
+    entry = {"setpiece": sid, "why": "test", "slots": {c: CAST[i] for i, c in enumerate(sp.get("cast", []))}}
     def mut(d, entry=entry):
         d["takes"][0]["parts"][0]["shots"] = [entry]
         d["takes"][0]["parts"][0]["in_frame"] = CAST
@@ -182,7 +182,7 @@ for sid, sp in T.SETPIECES.items():
 ok = not bad
 fails += not ok
 print(("PASS" if ok else "FAIL") + f" all {len(T.SETPIECES)} set pieces expand into valid shots" + ("" if ok else ": " + "; ".join(bad[:5])))
-scx = scene(lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "slots": {"attacker": "bald", "defender": "bog"}}]) or d["scene"].update(patterns=["wounds-build"]))
+scx = scene(lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "why": "test", "slots": {"attacker": "bald", "defender": "bog"}}]) or d["scene"].update(patterns=["wounds-build"]))
 px = T.take_prompt(scx, 0, RULES)
 mf = T.manifest(scx, 0, RULES, px)
 ok = "is driven down" in px and "Bog" in px and "FIGHT GRAMMAR" in px and mf["setpieces"][0]["id"] == "x-block.v1"
@@ -221,5 +221,30 @@ def _nobreak(d):
                 x.pop("overrides", None)
 check("high power with nothing breaking is an error", _nobreak, "must break the place")
 
+check("set piece without a reason", lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "slots": {"attacker": "bald", "defender": "bog"}}]), "needs a `why:`")
+def _nowind(d):
+    sh = d["takes"][0]["parts"][0]["shots"]
+    for x in sh:
+        for k, v in list(x.items()):
+            if isinstance(v, str):
+                x[k] = re.sub(r"(?i)inhal|gathers?|wind|raise|draw|coil|cock|rear|haul|lift", "x", v)
+    sh[1].update(type="release", hit_size="big")
+check("big blow without a wind-up", _nowind, "no wind-up")
+def _dodge(d):
+    x = d["takes"][0]["parts"][0]["shots"][0]
+    for k in [k for k, v in x.items() if isinstance(v, str) and k not in ("camera", "size", "angle", "type")]:
+        x.pop(k)
+    x.pop("blocking", None)
+    x["action"] = "Bog ducks"
+check("a dodge that lands nowhere", _dodge, "where the blow ends up")
+def _slow(d):
+    sh = d["takes"][0]["parts"][0]["shots"]
+    sh[0]["action"] = "in slow motion, " + str(sh[0].get("action", ""))
+    sh[1]["action"] = "time slows; " + str(sh[1].get("action", ""))
+check("two slow-motion moments in one take", _slow, "slow-motion moments")
+contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))
+ok = not any("minimum" in m for lvl, w, m in T.lint(contact, RULES).items if lvl == "ERROR")
+fails += not ok
+print(("PASS" if ok else "FAIL") + " a 0.4 s contact cut is allowed")
 shutil.rmtree(tmp)
 sys.exit(1 if fails else 0)
