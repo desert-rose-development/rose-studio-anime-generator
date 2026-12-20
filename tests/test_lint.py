@@ -99,7 +99,9 @@ ok = "STORYBOARD PANELS" not in pn and len(scn.use_take(0)) == 8 and "IDENTITY A
 fails += not ok
 print(("PASS" if ok else "FAIL") + " take without storyboards: no storyboard panels, identity markers present")
 sc = scene(lambda d: d["takes"][0].pop("storyboards", None))   # the full feature set, storyboards on
-p1 = T.take_prompt(sc, 0, RULES)
+import copy as _copy
+_big = _copy.deepcopy(RULES); _big["prompt"]["budget_chars"] = 10 ** 6   # every block present; dropping is tested on its own
+p1 = T.take_prompt(sc, 0, _big)
 for must in ("DAMAGE", "CLOTH:", "BODY FORM", "PARTICLES:", "OVERALL:", "Device:", "STORYBOARD PANELS:", "ACTING: the performances of film actors", "COMPOSITION:", "This part exists for one thing", "take the design only", "SIZE LINE-UP", "COLOUR UNDER LIGHT", "HOLDS AND SMALL MOTION", "multiplane", "never flickering", "CUTS: every hard cut", "POSITIONING:", "The camera rides in with", "POSITIONS: Bog", "START FRAME = REFERENCE SHEET", "FORCE AND WEIGHT", "PHYSICALITY", "POWER 80/100", "FACES IN THIS PART", "feet skidding",
              "Storyboard panels show framing", "=== PART 3 of 3", "NOT used in this part", "VOICE, BOG"):
     ok = must in p1
@@ -113,9 +115,10 @@ print(("PASS" if ok else "FAIL") + " close-ups point at the face panel")
 ok = ("COMPOSITING" in p1) or ("COMPOSITING" in sc.dropped.get(0, []))
 fails += not ok
 print(("PASS" if ok else "FAIL") + " optional blocks are kept or reported as dropped")
-ok = len(p1) <= RULES["prompt"]["max_chars"]
+p1b = T.take_prompt(sc, 0, RULES)
+ok = len(p1b) <= RULES["prompt"]["max_chars"]
 fails += not ok
-print(("PASS" if ok else "FAIL") + f" take prompt under the limit ({len(p1)} chars)")
+print(("PASS" if ok else "FAIL") + f" take prompt under the limit ({len(p1b)} chars)")
 st = T.states(sc)
 ok = "scarf torn" in st[(1, 1)]["bog"][0]
 fails += not ok

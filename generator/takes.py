@@ -117,7 +117,7 @@ def character_card(sc, ck, speaks=False):
     if c.get("age"):
         bits.append(sent(cap(str(c["age"]))))
     for label, key in (("Height", "height"), ("Body", "body"), ("Face", "face"), ("Colours", "colors"),
-                       ("Recognisable at any distance by", "identity"), ("Moves", "physicality")):
+                       ("Recognisable at any distance by", "identity"), ("Moves", "physicality"), ("Fights", "fighting_style")):
         if c.get(key):
             bits.append(f"{label}: {sent(str(c[key]))}")
     wear = [f"{g['garment']}" + (f" ({g['material']})" if g.get("material") else (f" ({g['moves']})" if g.get("moves") else ""))
@@ -559,6 +559,9 @@ def take_prompt(sc, ti, rules):
     hits = any(s.get("type") in rules["hit_types"] for p in parts for s in p.get("shots", []))
     if hits:
         out.append("FORCE AND WEIGHT (every attack and every block): " + " ".join(f"{i}. {r}" for i, r in enumerate(sc.block("force"), 1)))
+    styles = [f"{sc.name(ck)}: {str(sc.chars[ck]['fighting_style']).rstrip('.')}" for ck in present if sc.chars[ck].get("fighting_style")]
+    if hits and styles and not cards:   # cards carry it per character
+        out.append("FIGHTING STYLES (each fighter keeps their own in every exchange): " + "; ".join(styles) + ".")
     masses = [f"{sc.name(ck)}: {sc.chars[ck]['physicality'].rstrip('.')}" for ck in present if sc.chars[ck].get("physicality")]
     if action or masses:
         phys = list(sc.block("physicality"))
@@ -968,6 +971,10 @@ def lint(sc, rules):
                 r.warn(f"character {ck}", "no 'physicality' (weight, build, how they move and land); it drives how epic the motion feels")
             if not (c.get("who") or c.get("acting")):
                 r.warn(f"character {ck}", "no 'who' or acting profile")
+            fights = any(ck in (p.get("in_frame", []) + p.get("enters", [])) and p.get("register") == "action"
+                         for t in sc.takes for p in t.get("parts", []))
+            if fights and not c.get("fighting_style"):
+                r.err(f"character {ck}", "fights but has no 'fighting_style' (pace, weight of blows, how they defend: e.g. big lumbering two-handed swings vs fast, jumpy, many small strikes); without it everyone fights the same")
             if not any(x.get("char") == ck and x.get("kind", "character") == "character" for x in sc.panels):
                 r.err(f"character {ck}", "no character panel on the sheet")
             if not any(x.get("char") == ck and x.get("kind") == "face" for x in sc.panels):

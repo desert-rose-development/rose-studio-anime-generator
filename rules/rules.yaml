@@ -5,7 +5,7 @@ prompt:
   warn_chars: 32000       # Kling 4.5 accepts 32,768
   max_chars: 32768        # Kling 4.5 prompt limit
   budget_chars: 31800     # above this, optional blocks are dropped in drop_order (listed in plan.md)
-  drop_order: ["SIGNATURE DEVICES", "COMPOSITING", "HAIR", "SKIN", "COMPOSITION", "HOLDS AND SMALL MOTION", "DIRECTION (quiet)", "FIGHT GRAMMAR"]
+  drop_order: ["SIGNATURE DEVICES", "COMPOSITING", "HAIR", "SKIN", "DIRECTION (quiet)", "HOLDS AND SMALL MOTION", "COMPOSITION", "FIGHT GRAMMAR"]
   camera_sentence_max_words: 12
   dialogue_max_words: 14
 

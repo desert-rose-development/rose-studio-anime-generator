@@ -70,6 +70,7 @@ characters:
       planted back foot, the grip tightening on his dagger, one slow breath). He never panics, never shouts, never wastes a movement;
       small and springy, he bounds and rebounds like a coiled spring. He holds one short steel dagger in his right hand.
     voice: a low, dry, quiet voice, slightly croaky, never raised; English only
+    fighting_style: "fast, jumpy, many quick small dagger strikes; never meets a sword head-on, redirects it and slips inside; springs into kicks and leaps"
     physicality: small and light but dense, with a low centre of gravity; springy frog legs that coil and explode; he lands in deep
       crouches with his wide webbed feet splayed and gripping; small enough to be thrown far, quick enough to come straight back
     height: 'small: the top of his head reaches Tilly''s waist; about a third of a mercenary''s height'
@@ -96,6 +97,7 @@ characters:
     who: a nervous, clumsy young sorcerer, always on foot. She flinches, stumbles, drops things, clutches her scrolls; her eyes go wide
       and dart. Until her nerve clicks, she never attacks.
     silent: she never speaks; her feeling is in her breath, short gasps
+    fighting_style: "a caster: keeps her distance, fights with spells from her palms, never trades blows"
     physicality: slight and unsteady on her feet; she stumbles, sits down hard and scrambles on hands and heels; when her nerve clicks
       she plants her feet wide and goes perfectly still
     height: an average young woman; the mercenaries stand a head taller than her
@@ -115,6 +117,7 @@ characters:
     look: 'the bald mercenary: tall, bald, stern, red-brown leather armor over grey chain, a ragged charcoal cloak, plain steel longsword'
     colors: the bald mercenary's red-brown leather and charcoal cloak
     who: tall, heavy and patient; he commits his whole weight into every swing.
+    fighting_style: "big and lumbering: a few wide two-handed swings, his whole weight in each, slow to recover; shoves or kicks anyone inside his reach"
     physicality: tall and heavy; every step lands hard; slow to start, then all his weight goes into the swing; his ragged cloak drags
       and swings like a heavy curtain
     silent: grunts and breath only
@@ -133,6 +136,7 @@ characters:
     main: false
     short: the ponytailed mercenary (long black ponytail, dark green laced vest, grey chain sleeves, longsword)
     look: 'the ponytailed mercenary: lean, long black ponytail, dark green laced vest, grey chain sleeves, plain steel longsword'
+    fighting_style: "quick and precise: thrusts and feints, darting in and out"
     physicality: lean and quick, light on his feet; his ponytail whips with every turn
     silent: never speaks
     height: a head taller than Tilly
@@ -149,6 +153,7 @@ characters:
     main: false
     short: the bearded mercenary (brown beard, brown leather coat, steel shoulder guard, longsword)
     look: 'the bearded mercenary: stocky, brown beard, brown leather coat, steel shoulder guard, plain steel longsword'
+    fighting_style: "planted and defensive: holds ground, blocks, answers with short brutal chops"
     physicality: stocky and planted, hard to move; he braces wide
     silent: never speaks
     height: a head taller than Tilly and twice as broad
