@@ -13,12 +13,32 @@ import math
 import re
 from pathlib import Path
 
+import copy
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOCKS = yaml.safe_load((ROOT / "rules" / "blocks.yaml").read_text())
 CAMERA = yaml.safe_load((ROOT / "rules" / "camera.yaml").read_text())
 FX = yaml.safe_load((ROOT / "rules" / "effects.yaml").read_text())
+_BASE = {"blocks": copy.deepcopy(BLOCKS), "camera": copy.deepcopy(CAMERA)}
+CHAR_NOTES = {}
+
+
+def apply_tuning(rules):
+    """Project/spec tuning that changes wording: blocks, block_extra, camera, character_notes. Starts from the baseline each time."""
+    BLOCKS.clear(); BLOCKS.update(copy.deepcopy(_BASE["blocks"]))
+    CAMERA.clear(); CAMERA.update(copy.deepcopy(_BASE["camera"]))
+    for b, txt in (rules.get("blocks") or {}).items():
+        BLOCKS[b] = txt
+    for b, line in (rules.get("block_extra") or {}).items():
+        cur = BLOCKS.get(b)
+        if isinstance(cur, dict):
+            for k in cur:
+                cur[k] = cur[k].rstrip() + " " + line
+        elif isinstance(cur, str):
+            BLOCKS[b] = cur.rstrip() + " " + line
+    CAMERA.update(rules.get("camera") or {})
+    CHAR_NOTES.clear(); CHAR_NOTES.update(rules.get("character_notes") or {})
 
 
 def camera_text(sc, cam):
@@ -74,6 +94,10 @@ class Scene:
         self.scene = {**(project_defaults or {}), **(d.get("scene") or {})}
         self.places = d.get("places") or {}
         self.chars = d.get("characters") or {}
+        for ck, note in CHAR_NOTES.items():
+            if ck in self.chars and note not in str(self.chars[ck].get("face", "")):
+                c = self.chars[ck]
+                c["face"] = (str(c.get("face", "")).rstrip(". ") + ". " + note).strip(". ") if c.get("face") else note
         self.panels = ((d.get("sheet") or {}).get("panels")) or []
         self.takes = d.get("takes") or []
         self.presets = self.scene.get("presets") or {}

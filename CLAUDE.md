@@ -34,12 +34,15 @@ python3 -I generator/animegen.py contact-sheet CLIP OUT
 python3 -I generator/animegen.py tuning <spec>
 python3 -I generator/animegen.py log <spec> --take N [--part P --shot S] --verdict rushed|ok|slow|failed [--issue X]
 python3 -I generator/animegen.py suggest [--apply]
+python3 -I generator/animegen.py issues
+python3 -I generator/animegen.py example <spec> --take N --name NAME
+python3 -I generator/animegen.py promote [--min 8]
 python3 -I generator/animegen.py new project <name> --dir <folder>
 python3 -I tests/test_lint.py
 ```
 
 ## Projects and tuning
-Stories live in their own project repos (made with `animegen.py new project <name>`), each with an `anime-project.yaml` for defaults and tuning. The generator finds it by walking up from the spec. Settings layer defaults < project < spec < shot; see TUNING.md. After every reviewed clip, log the result (`animegen.py log`) and periodically run `animegen.py suggest`.
+Stories live in their own project repos (made with `animegen.py new project <name>`), each with an `anime-project.yaml` for defaults and tuning. The generator finds it by walking up from the spec. Settings layer defaults < project < spec < shot; see TUNING.md. After every reviewed clip, log the result with scores (`animegen.py log`) and periodically run `animegen.py suggest`. The generator is the baseline and the project is the working copy: lessons are tested in the project (`tuning/lessons.yaml`) and promoted here only through `animegen.py promote`. See TUNING.md.
 
 ## Learning loop
 When a generation fails in a new way, add the fix where it will stick: a block in `rules/blocks.yaml`, a banned word or minimum in `rules/rules.yaml`, wording or a style description in a preset, or a linter check with a test in `tests/test_lint.py`. Then rerun the tests.

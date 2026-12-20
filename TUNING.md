@@ -28,19 +28,32 @@ tuning:
 
 See what's in effect: `animegen.py tuning <spec>` (also printed in every plan.md).
 
-## Learning from results
-After reviewing a clip, log how it came out:
-```
-animegen.py log spec.yaml --take 1 --part 3 --shot 2 --verdict rushed --issue rushed --note "the block happened too fast"
-animegen.py log spec.yaml --take 1 --verdict ok --clip clips/take-01.mp4
-```
-Verdicts: `rushed`, `ok`, `slow`, `failed`. Issues: rushed, skipped, static, style-drift, faces-morph, white-streaks, black-blobs, sides-flipped, sheet-shown, extra-limbs, wrong-character.
+## Baseline and working copy
+- **The generator repo is the baseline.** `rules/*.yaml`, `rules/fixes.yaml`, `reference/lessons.md` and `examples/prompts/` hold what is true for every project.
+- **The project is the working copy.** `anime-project.yaml` (tuning), `tuning/results.yaml` (the log), `tuning/lessons.yaml` (lessons being tested), `tuning/prompts/` (the exact prompt each logged take used) and `examples/` (approved takes).
+- **Learning flows up.** The project learns from every logged take; `animegen.py promote` writes `tuning/upstream/UPSTREAM.md`, a proposal of what should move into the baseline.
 
-The log lives in the project at `tuning/results.yaml`. Then:
+Besides any `rules/rules.yaml` key, a tuning layer can change wording:
+```yaml
+tuning:
+  block_extra: {faces: "an extra sentence added to the FACES block"}
+  blocks: {sheet: "a full replacement for a block, to test against the baseline"}
+  camera: {min_size_jump: 3}
+  character_notes: {tilly: "added to Tilly's face line in every scene"}
 ```
-animegen.py suggest            # proposes new beat minimums from your results, lists recurring issues
-animegen.py suggest --apply    # writes the timing changes into anime-project.yaml
-```
-It needs 3+ samples of a beat type before suggesting. A type rushed a third of the time or more gets its minimum raised above the longest rushed beat; a type that's mostly slow with no rushes gets it lowered.
 
-Recurring issues that aren't timing (streaks, morphing faces) point at wording: fix them with a banned word, a preset change or a template change, and add a test.
+## The loop
+1. **Build and generate** a take.
+2. **Log it** with a verdict, issues and scores (1-10):
+```
+animegen.py log spec.yaml --take 1 --verdict ok --issue faces-morph --score faces=5 --score weight=8 --score geography=7 --note "Tilly younger in part 3"
+animegen.py log spec.yaml --take 1 --part 3 --shot 2 --verdict rushed --issue rushed
+```
+   Scores: faces, bodies, geography, weight, timing, camera, style, effects. Issues and their fixes: `animegen.py issues` (from `rules/fixes.yaml`). Logging also saves the exact prompt and which wording changes were active, so results can be tied to wording.
+3. **Suggest:** `animegen.py suggest` shows score averages (all and last 3), the weakest area, recurring issues and the fixes they call for. Timing needs 3+ samples of a beat type; an issue's fix is suggested once it has come back twice.
+4. **Apply:** `animegen.py suggest --apply` writes the fixes into `anime-project.yaml` and adds each as a `testing` lesson in `tuning/lessons.yaml`.
+5. **Judge the lesson.** After a few more takes, set it to `confirmed` (scores went up) or `rejected` (remove the tuning). Mark lessons that should hold everywhere `scope: generator`.
+6. **Save good takes:** `animegen.py example spec.yaml --take 1 --name plateau-ambush-t1` copies the prompt, settings, a small sheet, the take's spec and its scores into `examples/`. Fill in what worked and what to avoid.
+7. **Promote:** `animegen.py promote [--min 8]` writes `tuning/upstream/UPSTREAM.md` (settings that differ from the baseline, wording changes with their scores, confirmed and generator-scope lessons) and copies examples scoring 8+ into `tuning/upstream/examples/`. Apply it to the generator repo: rules into `rules/*.yaml`, lessons into `reference/lessons.md`, examples into `examples/prompts/`. Then mark those lessons `promoted` and remove the matching project tuning, since the baseline now has it.
+
+Change one thing at a time where you can, so a score change has one cause.

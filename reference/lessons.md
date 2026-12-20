@@ -1,5 +1,7 @@
 # Lessons from real generations
 
+The generator baseline: lessons that hold for every project. Projects test new lessons in their own tuning/lessons.yaml and propose them here with `animegen.py promote` (see TUNING.md).
+
 What we've learned from takes we actually ran, and where each lesson now lives (a rule block, a check or a habit). Add to this file after every review that teaches something new.
 
 ## Structure and timing

@@ -50,6 +50,7 @@ def configure(spec_path):
     global RULES
     eff = tuning.effective(spec_path)
     RULES = eff.rules
+    takes.apply_tuning(eff.rules)
     import story
     story.STORY = eff.story
     return eff
@@ -247,9 +248,12 @@ def main():
     sp.add_parser("presets")
     p = sp.add_parser("tuning"); p.add_argument("spec")
     p = sp.add_parser("log"); p.add_argument("spec"); p.add_argument("--take", required=True); p.add_argument("--part"); p.add_argument("--shot")
-    p.add_argument("--verdict", required=True, choices=tuning.VERDICTS); p.add_argument("--issue", action="append", default=[])
+    p.add_argument("--verdict", required=True, choices=tuning.VERDICTS); p.add_argument("--issue", action="append", default=[]); p.add_argument("--score", action="append", default=[])
     p.add_argument("--note"); p.add_argument("--clip")
     p = sp.add_parser("suggest"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--apply", action="store_true")
+    p = sp.add_parser("issues")
+    p = sp.add_parser("example"); p.add_argument("spec"); p.add_argument("--take", required=True); p.add_argument("--name", required=True)
+    p = sp.add_parser("promote"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--min", type=float, default=8.0)
     p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene", "project"]); p.add_argument("id"); p.add_argument("--dir")
     p = sp.add_parser("lint"); p.add_argument("spec")
     p = sp.add_parser("build"); p.add_argument("spec"); p.add_argument("--out"); p.add_argument("--stubs", action="store_true")
@@ -273,11 +277,22 @@ def main():
     elif a.cmd == "tuning":
         print(tuning.describe(configure(a.spec)))
     elif a.cmd == "log":
-        path, e = tuning.log_result(a.spec, a.take, a.part, a.shot, a.verdict, a.issue, a.note, a.clip)
+        path, e = tuning.log_result(a.spec, a.take, a.part, a.shot, a.verdict, a.issue, a.note, a.clip, tuning.parse_scores(a.score))
         where = f"take {e['take']}" + (f" part {e['part']}" if "part" in e else "") + (f" shot {e['shot']} ({e['type']}, {e['dur']:g}s)" if "shot" in e else "")
         print(f"Logged to {path}: {where}: {e['verdict']}")
     elif a.cmd == "suggest":
         print(tuning.suggest(a.spec, a.apply))
+    elif a.cmd == "issues":
+        for k, v in tuning.FIXES["issues"].items():
+            fix = "; ".join([f"+{b}" for b in (v.get("extra") or {})] + [f"{k2}={v2}" for k2, v2 in (v.get("tuning") or {}).items()]) or "advice"
+            print(f"{k:18} {v['why']}  [{fix}]")
+        print("\nscores: " + ", ".join(tuning.SCORES) + " (1-10)")
+    elif a.cmd == "example":
+        d, m = tuning.save_example(a.spec, a.take, a.name)
+        print(f"Saved {d} (average score {m['average']}); fill in worked/avoid in example.yaml")
+    elif a.cmd == "promote":
+        p, n = tuning.promote(a.spec, a.min)
+        print(f"Wrote {p} ({n} example(s) to push up)")
     elif a.cmd == "lint":
         configure(a.spec)
         k = spec_kind(a.spec)

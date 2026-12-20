@@ -5,6 +5,15 @@ Layers, later wins:
   2. project                 anime-project.yaml -> tuning:   (found by walking up from the spec)
   3. spec                    the spec file's top-level tuning:
   4. shot (scene specs)      a shot's tuning: (beat_minimums, tail, sheet_handle)
+
+Besides rules.yaml settings, a tuning layer can hold:
+  blocks:          {block: text}        replace a prompt block's wording
+  block_extra:     {block: sentence}    add a sentence to a prompt block
+  camera:          {min_size_jump: 3}   camera.yaml settings
+  character_notes: {tilly: sentence}    added to that character's face line in every scene
+
+The project is the working copy; the generator repo is the baseline. `promote` writes what the project
+learned into tuning/upstream/ as a proposal for the generator.
 """
 import copy
 import datetime
@@ -17,19 +26,9 @@ DEFAULT_RULES = yaml.safe_load((ROOT / "rules" / "rules.yaml").read_text())
 DEFAULT_STORY = yaml.safe_load((ROOT / "rules" / "story.yaml").read_text())
 PROJECT_FILE = "anime-project.yaml"
 VERDICTS = ["rushed", "ok", "slow", "failed"]
-ISSUES = {
-    "rushed": "beat too short: raise its minimum or the beat's dur",
-    "skipped": "a beat never happened: give it more time or split the shot",
-    "static": "characters barely move: add physical verbs and consequences",
-    "style-drift": "look drifted: check the preset's style line and the start frame",
-    "faces-morph": "faces changed: less body motion in close-ups, stronger references",
-    "white-streaks": "streaks or flashes: find the word that caused it and ban it",
-    "black-blobs": "dark silhouettes: remove darkness words",
-    "sides-flipped": "screen sides flipped: fix the start frame",
-    "sheet-shown": "the reference sheet stayed on screen: trim more, or raise sheet_handle",
-    "extra-limbs": "extra limbs: simplify the pose or the action",
-    "wrong-character": "a character looked wrong or was missing: better references or an intro sheet",
-}
+FIXES = yaml.safe_load((ROOT / "rules" / "fixes.yaml").read_text())
+ISSUES = {k: v["why"] for k, v in FIXES["issues"].items()}
+SCORES = list(FIXES["scores"])
 
 
 def deep_merge(a, b):
@@ -103,7 +102,32 @@ def results_path(spec_path):
     return (pdir / "tuning" / "results.yaml") if pdir else Path(spec_path).parent / "results.yaml"
 
 
-def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, clip):
+def parse_scores(items):
+    out = {}
+    for it in items or []:
+        k, _, v = it.partition("=")
+        if k not in SCORES or not v.isdigit() or not 1 <= int(v) <= 10:
+            raise SystemExit(f"score must be NAME=1..10 with NAME one of {SCORES}; got {it!r}")
+        out[k] = int(v)
+    return out
+
+
+def snapshot_prompt(spec_path, take_id, pdir):
+    """Keep the exact prompt a logged take was built from, so results can be tied to wording."""
+    src = Path(spec_path).parent / "out" / f"take-{take_id}" / "prompt.txt"
+    if not src.exists() or not pdir:
+        return None
+    import hashlib
+    txt = src.read_text()
+    h = hashlib.sha1(txt.encode()).hexdigest()[:10]
+    dst = pdir / "tuning" / "prompts" / f"{h}.txt"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not dst.exists():
+        dst.write_text(txt)
+    return h
+
+
+def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, clip, scores=None):
     """Record how a generated take (or one part or shot of it) came out."""
     spec_path = Path(spec_path).resolve()
     if verdict not in VERDICTS:
@@ -131,7 +155,11 @@ def log_result(spec_path, take_id, part_id, shot_idx, verdict, issues, note, cli
             entry["shots"] = [{"type": s.get("type", "simple"), "dur": float(s.get("dur", 0))} for s in part.get("shots", [])]
     else:
         entry["shots"] = [{"type": s.get("type", "simple"), "dur": float(s.get("dur", 0))} for p in parts for s in p.get("shots", [])]
-    for k, v in (("issues", issues), ("note", note), ("clip", clip)):
+    pdir, proj = find_project(spec_path.parent)
+    entry["prompt"] = snapshot_prompt(spec_path, take.get("id", take_id), pdir)
+    t = (proj.get("tuning") or {})
+    active = sorted(f"extra:{b}" for b in (t.get("block_extra") or {})) + sorted(f"blocks:{b}" for b in (t.get("blocks") or {}))
+    for k, v in (("scores", scores), ("issues", issues), ("note", note), ("clip", clip), ("wording", active)):
         if v:
             entry[k] = v
     path = results_path(spec_path)
@@ -181,17 +209,179 @@ def suggest(spec_or_dir, apply=False, min_samples=3):
             counts[i] = counts.get(i, 0) + 1
     if counts:
         out += ["", "Recurring issues:"]
-        out += [f"  {i} x{c}: {ISSUES[i]}" for i, c in sorted(counts.items(), key=lambda x: -x[1])]
+        out += [f"  {i} x{c}: {ISSUES.get(i, i)}" for i, c in sorted(counts.items(), key=lambda x: -x[1])]
+    out += score_report(log)
+    patch, lessons = {}, []
+    tun = proj.get("tuning") or {}
+    for i, c in counts.items():
+        fx = FIXES["issues"].get(i, {})
+        if c < FIXES.get("min_repeats", 2):
+            continue
+        for b, line in (fx.get("extra") or {}).items():
+            if line not in str((tun.get("block_extra") or {}).get(b, "")):
+                patch.setdefault("block_extra", {})[b] = line
+                lessons.append((i, c, f"add to {b}: {line}"))
+        for k, v in (fx.get("tuning") or {}).items():
+            if tun.get(k) != v:
+                patch[k] = v
+                lessons.append((i, c, f"set {k}: {v}"))
+        if fx.get("advice"):
+            out.append(f"  advice for {i}: {fx['advice']}")
     if changes:
-        snippet = yaml.safe_dump({"tuning": {"beat_minimums": changes}}, sort_keys=False)
-        out += ["", "Suggested tuning:", snippet]
+        patch["beat_minimums"] = changes
+        lessons += [(f"rushed {t}", "", f"beat minimum {t}: {v}s") for t, v in changes.items()]
+    if patch:
+        out += ["", "Suggested project tuning:", yaml.safe_dump({"tuning": patch}, sort_keys=False, allow_unicode=True, width=110)]
         if apply:
             if not pdir:
                 out.append("No anime-project.yaml found; add the snippet to the spec's tuning: instead.")
             else:
-                proj.setdefault("tuning", {}).setdefault("beat_minimums", {}).update(changes)
+                t = proj.setdefault("tuning", {}) or {}
+                proj["tuning"] = t
+                for k, v in patch.items():
+                    if k == "block_extra":
+                        be = t.setdefault("block_extra", {})
+                        for b, line in v.items():
+                            be[b] = (be.get(b, "") + " " + line).strip()
+                    elif isinstance(v, dict):
+                        t[k] = deep_merge(t.get(k) or {}, v)
+                    else:
+                        t[k] = v
                 (pdir / PROJECT_FILE).write_text(yaml.safe_dump(proj, sort_keys=False, allow_unicode=True, width=110))
-                out.append(f"Applied to {pdir / PROJECT_FILE}")
+                n = add_lessons(pdir, [dict(lesson=f"{why}: {what}", status="testing", source="suggest", since=datetime.date.today().isoformat())
+                                       for why, c, what in lessons])
+                out.append(f"Applied to {pdir / PROJECT_FILE}; {n} lesson(s) added to tuning/lessons.yaml as 'testing'.")
     else:
-        out += ["", "No timing changes suggested yet."]
+        out += ["", "No changes suggested yet."]
     return "\n".join(out)
+
+
+def score_report(log):
+    rows = [e for e in log if e.get("scores")]
+    if not rows:
+        return ["", "Scores: none logged yet (log --score faces=7 --score weight=8 ...)."]
+    out = ["", f"Scores (1-10) over {len(rows)} scored take(s): all / last 3"]
+    avgs = {}
+    for k in SCORES:
+        vals = [e["scores"][k] for e in rows if k in e["scores"]]
+        if vals:
+            last = vals[-3:]
+            avgs[k] = sum(last) / len(last)
+            out.append(f"  {k:10} {sum(vals) / len(vals):4.1f} / {avgs[k]:4.1f}")
+    if avgs:
+        weak = min(avgs, key=avgs.get)
+        out.append(f"  weakest: {weak}; log the matching issue when it shows: {', '.join(FIXES['scores'][weak])}")
+    return out
+
+
+# ---------------------------------------------------------------- lessons, examples, promotion
+LESSON_STATUS = ["testing", "confirmed", "rejected", "promoted"]
+
+
+def lessons_path(pdir):
+    return pdir / "tuning" / "lessons.yaml"
+
+
+def load_lessons(pdir):
+    p = lessons_path(pdir)
+    return (yaml.safe_load(p.read_text()) or []) if p.exists() else []
+
+
+def add_lessons(pdir, new):
+    cur = load_lessons(pdir)
+    have = {l["lesson"] for l in cur}
+    new = [l for l in new if l["lesson"] not in have]
+    if new:
+        p = lessons_path(pdir)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        head = ("# Project lessons: what this project has learned. Status: testing -> confirmed (or rejected) -> promoted.\n"
+                "# scope: generator marks a lesson that should hold for every project; promote proposes those upstream.\n")
+        p.write_text(head + yaml.safe_dump(cur + new, sort_keys=False, allow_unicode=True, width=110))
+    return len(new)
+
+
+def save_example(spec_path, take_id, name, min_score=None):
+    """Copy a built take (prompt, settings, sheet, its spec section and latest scores) into the project's examples/."""
+    import shutil
+    spec_path = Path(spec_path).resolve()
+    pdir, _ = find_project(spec_path.parent)
+    src = spec_path.parent / "out" / f"take-{take_id}"
+    if not (src / "prompt.txt").exists():
+        raise SystemExit(f"build the spec first: {src / 'prompt.txt'} not found")
+    spec = yaml.safe_load(spec_path.read_text())
+    take = next((t for i, t in enumerate(spec.get("takes", []), 1) if str(t.get("id", i)) == str(take_id)), None)
+    log = yaml.safe_load(results_path(spec_path).read_text()) if results_path(spec_path).exists() else []
+    mine = [e for e in (log or []) if str(e.get("take")) == str(take_id) and e.get("scene") == spec["scene"].get("id")]
+    scores = next((e["scores"] for e in reversed(mine) if e.get("scores")), {})
+    dst = (pdir or spec_path.parent) / "examples" / name
+    dst.mkdir(parents=True, exist_ok=True)
+    for f in ("prompt.txt", "settings.txt"):
+        if (src / f).exists():
+            shutil.copy(src / f, dst / f)
+    if (src / "sheet.png").exists():
+        from PIL import Image
+        im = Image.open(src / "sheet.png"); im.thumbnail((1280, 1280)); im.convert("RGB").save(dst / "sheet.jpg", quality=85)
+    sc = spec["scene"]
+    meta = {"name": name, "scene": sc.get("id"), "take": take.get("id", take_id), "preset": (sc.get("presets") or {}).get("look"),
+            "kind": sc.get("genre"), "intensity": sc.get("intensity"), "storyboards": take.get("storyboards", sc.get("storyboards", True)),
+            "chars": len((dst / "prompt.txt").read_text()), "scores": scores,
+            "average": round(sum(scores.values()) / len(scores), 1) if scores else None,
+            "verdicts": [e["verdict"] for e in mine], "notes": [e["note"] for e in mine if e.get("note")],
+            "worked": "", "avoid": ""}
+    (dst / "example.yaml").write_text("# Fill in worked/avoid: what this example shows that should be reused, and what not to copy.\n"
+                                      + yaml.safe_dump(meta, sort_keys=False, allow_unicode=True, width=110))
+    (dst / "take.yaml").write_text(yaml.safe_dump(take, sort_keys=False, allow_unicode=True, width=110))
+    return dst, meta
+
+
+def promote(spec_or_dir, min_avg=8.0):
+    """Write tuning/upstream/: what this project learned, as a proposal for the generator baseline."""
+    import shutil
+    start = Path(spec_or_dir).resolve()
+    pdir, proj = find_project(start if start.is_dir() else start.parent)
+    if not pdir:
+        raise SystemExit("no anime-project.yaml found")
+    up = pdir / "tuning" / "upstream"
+    if up.exists():
+        shutil.rmtree(up)
+    (up / "examples").mkdir(parents=True)
+    t = proj.get("tuning") or {}
+    log = yaml.safe_load(results_path(pdir / "x").read_text()) if results_path(pdir / "x").exists() else []
+    log = log or []
+    md = [f"# Proposal for the generator from {proj.get('project', {}).get('name', pdir.name)}",
+          "", f"{len(log)} logged generations, {sum(1 for e in log if e.get('scores'))} scored. "
+          "Apply what holds for every project to the generator repo (rules/*.yaml, reference/lessons.md, examples/prompts/); "
+          "leave the rest in the project.", ""]
+    settings = {k: v for k, v in t.items() if k not in ("blocks", "block_extra", "character_notes")}
+    md += ["## Settings that differ from the baseline", ""]
+    md += [f"- `{c}`" for c in diff(DEFAULT_RULES, deep_merge(DEFAULT_RULES, {k: v for k, v in settings.items() if k != 'camera'}))] or ["- none"]
+    if settings.get("camera"):
+        md.append(f"- camera: `{settings['camera']}`")
+    md += ["", "## Wording changes", ""]
+    for b, line in (t.get("block_extra") or {}).items():
+        used = [e for e in log if f"extra:{b}" in (e.get("wording") or [])]
+        sc = [sum(e["scores"].values()) / len(e["scores"]) for e in used if e.get("scores")]
+        md.append(f"- **{b}** (+): {line}  \n  used in {len(used)} logged take(s)" + (f", average score {sum(sc) / len(sc):.1f}" if sc else ""))
+    for b, txt in (t.get("blocks") or {}).items():
+        md.append(f"- **{b}** replaced: {txt}")
+    if not (t.get("block_extra") or t.get("blocks")):
+        md.append("- none")
+    md += ["", "## Lessons", ""]
+    ls = [l for l in load_lessons(pdir) if l.get("status") == "confirmed" or l.get("scope") == "generator"]
+    for l in ls:
+        md.append(f"- [{l.get('status')}, {l.get('scope', 'project')}] {l['lesson']}" + (f" (evidence: {l['evidence']})" if l.get("evidence") else ""))
+    if not ls:
+        md.append("- none confirmed yet")
+    md += ["", f"## Examples to push up (average score {min_avg}+)", ""]
+    n = 0
+    for ex in sorted((pdir / "examples").glob("*/example.yaml")) if (pdir / "examples").exists() else []:
+        m = yaml.safe_load(ex.read_text()) or {}
+        if (m.get("average") or 0) >= min_avg:
+            shutil.copytree(ex.parent, up / "examples" / ex.parent.name)
+            md.append(f"- `{ex.parent.name}`: {m.get('scene')} take {m.get('take')}, average {m.get('average')}; worked: {m.get('worked') or '(fill in)'}")
+            n += 1
+    if not n:
+        md.append("- none yet: save approved takes with `animegen.py example`, then score them")
+    (up / "UPSTREAM.md").write_text("\n".join(md) + "\n")
+    return up / "UPSTREAM.md", n
+

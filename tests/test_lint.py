@@ -139,5 +139,30 @@ with tempfile.TemporaryDirectory() as d:
     ok = eff.rules["beat_minimums"]["exchange"] == 3 and eff.rules["tail"] == 2
     fails += not ok
     print(("PASS" if ok else "FAIL") + " project and spec tuning layer in order")
+
+# tuning: wording overrides, character notes and scores
+import tuning as TU
+T.apply_tuning({"block_extra": {"faces": "EXTRA-FACES-LINE."}, "character_notes": {"tilly": "NOTE-TILLY."}})
+scx = scene()
+px = T.take_prompt(scx, 0, RULES)
+ok = "EXTRA-FACES-LINE." in px and "NOTE-TILLY." in px
+T.apply_tuning({})
+ok = ok and "EXTRA-FACES-LINE." not in T.take_prompt(scene(), 0, RULES)
+fails += not ok
+print(("PASS" if ok else "FAIL") + " tuning: block_extra and character_notes reach the prompt and reset")
+try:
+    sc_ok = TU.parse_scores(["faces=7", "weight=10"]) == {"faces": 7, "weight": 10}
+    try:
+        TU.parse_scores(["faces=11"]); sc_ok = False
+    except SystemExit:
+        pass
+except SystemExit:
+    sc_ok = False
+fails += not sc_ok
+print(("PASS" if sc_ok else "FAIL") + " scores parse 1-10 and reject others")
+ok = all(i in TU.ISSUES for v in TU.FIXES["scores"].values() for i in v)
+fails += not ok
+print(("PASS" if ok else "FAIL") + " every score points at known issues")
+
 shutil.rmtree(tmp)
 sys.exit(1 if fails else 0)

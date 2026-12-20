@@ -1,0 +1,75 @@
+# Issue library: what can go wrong in a generated take, and the known fix for it.
+# `animegen.py log --issue NAME` records an issue; `animegen.py suggest` counts them, and once an issue
+# comes back `min_repeats` times, `suggest --apply` writes its fix into the PROJECT (anime-project.yaml),
+# never into this repo. Fixes that keep working in projects get promoted here by `animegen.py promote`.
+#
+# A fix can be:
+#   extra:   {block: sentence}   appended to a prompt block (project tuning: block_extra)
+#   tuning:  {setting: value}    a project tuning change
+#   advice:  text only, for things a setting cannot fix
+min_repeats: 2
+
+issues:
+  rushed:
+    why: a beat was too short to happen
+    advice: suggest raises the beat type's minimum from the logged durations.
+  skipped:
+    why: a beat never happened
+    advice: give the shot more time, split it, or make the event the first thing in the shot.
+  static:
+    why: characters barely move
+    extra: {physicality: "Nobody ever stands still in a fight: every body shifts its weight, braces, recoils and recovers, and every action moves the whole body, not just the arms."}
+  style-drift:
+    why: the look drifted away from the style
+    advice: add or refresh the style reference panel with a frame from the best approved take.
+  faces-morph:
+    why: faces changed, got younger, rounder or more generic
+    extra: {faces: "In every close-up the face matches its face panel line for line: the same age, face shape, eye shape and markings, never younger, rounder or more generic."}
+  white-streaks:
+    why: streaks or flashes appeared
+    advice: find the word that caused it and add it to banned words in project tuning.
+  black-blobs:
+    why: dark silhouettes or blobs
+    advice: remove darkness words; check the light in the LOOK block.
+  sides-flipped:
+    why: screen sides flipped across a cut
+    extra: {positioning: "Screen sides never flip: whoever is on the left stays on the left across every cut, and the camera never crosses the line between them."}
+  sheet-shown:
+    why: the reference sheet stayed on screen too long
+    tuning: {sheet_handle: 1.5}
+  extra-limbs:
+    why: extra or melted limbs
+    advice: simplify the pose or the action in that shot; fewer bodies overlapping.
+  wrong-character:
+    why: a character looked wrong, was missing or swapped
+    extra: {identity: "Each character keeps every marker in every shot; two characters never share or swap a marker."}
+  prop-grew:
+    why: a prop or weapon changed size
+    extra: {constraints: "Every prop keeps the size it has on the sheet in every shot, measured against the body holding it."}
+  effect-amplified:
+    why: an effect came out bigger than written (sparks became fire)
+    extra: {constraints: "Effects stay exactly as small and as few as written: sparks stay sparks, dust stays dust, and nothing catches fire unless the shot says so."}
+  weak-impact:
+    why: hits had no weight
+    extra: {force: "Every hit transfers its full weight: the struck body is knocked off balance, the attacker follows through, and the ground or air reacts."}
+  weak-cut:
+    why: a cut barely changed the picture
+    tuning: {camera: {min_size_jump: 3}}
+  geography-broken:
+    why: nobody could tell where anyone was
+    extra: {positioning: "Every shot keeps the same map: the same landmarks stay in the same places, and every character's distance from them stays readable."}
+  camera-dead:
+    why: the camera felt locked and lifeless in action
+    extra: {camera: "In action the camera is never locked: it follows, leads or pushes in with the motion."}
+
+# Scores: rate a take 1-10 on each (log --score faces=7 --score weight=8 ...).
+# suggest averages them and points the weakest at the issues that usually cause it.
+scores:
+  faces: [faces-morph, wrong-character]
+  bodies: [extra-limbs, static]
+  geography: [geography-broken, sides-flipped]
+  weight: [weak-impact, static]
+  timing: [rushed, skipped, sheet-shown]
+  camera: [weak-cut, camera-dead]
+  style: [style-drift, white-streaks, black-blobs]
+  effects: [effect-amplified]
