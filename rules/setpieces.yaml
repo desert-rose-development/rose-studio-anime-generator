@@ -371,7 +371,7 @@ setpieces:
     shots:
     - size: wide
       angle: profile
-      camera: 'locked: the clash'
+      camera: 'jolt: the clash'
       dur: 3.0
       type: forming
       action: '{attack} slams into {barrier} in front of {defender}; the two shapes push against each other, panels cracking one by

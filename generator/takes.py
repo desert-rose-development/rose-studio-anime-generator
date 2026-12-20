@@ -75,6 +75,8 @@ def expand_setpiece(entry, chars, name, where):
             if x.get("blocking"):
                 x["blocking"] = {given.get(k, k): v for k, v in x["blocking"].items()}
             x.update((entry.get("overrides") or {}).get(i, {}))
+            if x.pop("skip", False):
+                continue
             x["from_setpiece"] = f"{sid}.{variant}"
             x["setpiece_shot"] = i
             x.setdefault("label", f"{sp['name']} {i}/{len(shots)}")
@@ -433,6 +435,10 @@ def take_prompt(sc, ti, rules):
         ov.append(f"Device: {sent(dev)}")
     if ov:
         out.append(sc.block("overall").format(overall=" ".join(ov)))
+    places_style = [i for i, x in enumerate(sc.plist, 1) if x.get("kind") == "place" and x.get("style")]
+    if places_style:
+        out.append(f"STYLE REFERENCE: PANEL {' and '.join(map(str, places_style))} is the place and the target look of the whole film: "
+                   "draw every shot in exactly its line, colour, texture, shading and background painting, characters included.")
     styles = [i for i, x in enumerate(sc.plist, 1) if x.get("kind") == "style"]
     if styles:
         out.append(f"STYLE REFERENCE: PANEL{'S' if len(styles) > 1 else ''} {' and '.join(map(str, styles))} "
@@ -920,8 +926,11 @@ def lint(sc, rules):
                 r.err(w, f"storyboard frame describes action ({', '.join(verbs)}); frames are static positioning shots")
             if len(mk.get("in_frame", [])) > rules["keyframe"]["max_characters"]:
                 r.err(w, f"storyboard frame has more than {rules['keyframe']['max_characters']} characters")
-    if not any(p.get("kind") == "style" for p in sc.panels):
-        r.warn("sheet", "no style panel: a clean frame from your best approved take, as `kind: style`, is the strongest way to hold the look")
+    if not any(p.get("kind") == "style" or (p.get("kind") == "place" and p.get("style")) for p in sc.panels):
+        boards_on = any(sc.storyboards(t) for t in sc.takes) and any(p.get("kind") == "storyboard" for p in sc.panels)
+        msg = ("no style panel: the sheet has no picture of the film's look (a `kind: style` frame, or a place panel with `style: true`). "
+               "Test A: with storyboards off and no style panel, Kling drew a different show.")
+        (r.warn if boards_on else r.err)("sheet", msg)
     if not sc.takes:
         r.err("takes", "no takes")
     first_hit, film_so_far, prev_part = None, 0.0, None
@@ -1028,6 +1037,9 @@ def lint(sc, rules):
                 mn = {**rules["beat_minimums"], **((p.get("tuning") or {}).get("beat_minimums") or {})}[bt]
                 if dd < mn:
                     r.err(sw, f"{dd:g}s is under the {mn:g}s minimum for a '{bt}' shot; the model will rush it")
+                if s.get("size") in ("close", "extreme-close", "medium-close") and float(s.get("dur", 0)) >= 1.5 and \
+                        not re.search(r"breath|blink|eye|wind|cloth|cloak|scarf|hair|shift|tighten|trembl|heav|sway|drift|flutter|flick|lift", " ".join(str(s.get(f, "")) for f in ("action", "anticipation", "impact", "reaction", "follow_through")).lower()):
+                    r.warn(sw, "a held close-up with nothing moving (breath, eyes, cloth, wind): it will sit dead still")
                 if not (s.get("framing") or s.get("size")):
                     r.err(sw, "no framing (size, angle, degrees off the line, which third)")
                 elif s.get("framing") and s["framing"] == prev_framing:
@@ -1119,7 +1131,7 @@ def sheet_args(sc, ti):
     for p in sc.use_take(ti):
         img = sc.resolve(p.get("image"))
         box = f"@{','.join(map(str, p['crop']))}" if p.get("crop") else ""
-        big = p.get("kind") in ("storyboard", "place", "style")
+        big = p.get("big", p.get("kind") in ("storyboard", "place", "style"))
         args.append((str(img) + box if img else "MISSING", big))
     return args
 

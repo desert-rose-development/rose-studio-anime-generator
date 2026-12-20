@@ -84,7 +84,8 @@ identity: >-
 
 holds: >-
   HOLDS AND SMALL MOTION, as in TV anime: every held pose is a strong key pose with a clear line of action and a
-  readable silhouette, never a slack in-between that happens to stop. In held and quiet shots only a few things move (a blink, breath in the
+  readable silhouette, never a slack in-between that happens to stop. A held shot is never frozen: breath, eyes,
+  cloth, hair and wind keep moving. In held and quiet shots only a few things move (a blink, breath in the
   shoulders, hair and cloth in the wind, the mouth while a line is spoken); everything else holds still. Characters
   blink naturally, not in sync. Mouths move only while their line is spoken and close at its end; nobody mouths words
   outside a VOICE line.
@@ -224,4 +225,6 @@ cuts_short: >-
   degrees or more. Never a slightly different version of the same angle.
 positioning_short: >-
   POSITIONING: bodies are exactly where each shot's POSITIONS put them; feet stay on the ground unless a jump is written;
-  bodies never float, slide without cause or swap places between shots.
+  bodies never float, slide without cause or swap places between shots. Distances carry across every cut: whoever was at
+  arm's length is still at arm's length in the next shot, whatever the camera size. Distances carry across every cut: whoever was
+  at arm's length in one shot is still at arm's length in the next, whatever the camera size.
