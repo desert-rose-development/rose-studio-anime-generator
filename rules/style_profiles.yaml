@@ -14,6 +14,8 @@ intensity_anchors:
 profiles:
   frieren:
     intensity: 80
+    allow: [smears, flash_frames, silhouettes]   # stylized effects this style uses, from its studies
+    swing_arcs: "crisp white crescent arcs of cut air trail the heaviest swings"
     studies: ["03", "04"]
     rhythm: "slower than most: 1-3 s shots, holds on spectacle and on tension before release, quiet close-ups either side of the action"
     palette: "muted, cool base; each spell floods the frame in its own colour; gold and orange only on hits at night"
@@ -24,6 +26,7 @@ profiles:
 
   mushoku-tensei:
     intensity: 70
+    allow: [impact_frames, smears, silhouettes]   # stylized effects this style uses, from its studies
     studies: ["05"]
     rhythm: "action cuts of 0.5-1 s; dialogue and threat holds of 2-4 s"
     palette: "naturalistic, cold night blues and snow glare; magic floods the frame violet"
@@ -34,6 +37,8 @@ profiles:
 
   demon-slayer:
     intensity: 85
+    allow: [impact_frames, speed_lines, smears]   # stylized effects this style uses, from its studies
+    swing_arcs: "painted arcs in the technique's own colour trace every swing"
     studies: ["06"]
     rhythm: "announcement poses held, then very fast releases; rapid montages at the peak"
     palette: "near-black settings lit only by the techniques; each fighter's technique in its own colour"
@@ -43,6 +48,7 @@ profiles:
 
   jjk:
     intensity: 80
+    allow: [impact_frames, smears]   # stylized effects this style uses, from its studies
     studies: ["07", "02"]
     rhythm: "flurries broken by stance holds; the camera jolts with each hit"
     palette: "low-key nights, the hero warm, the curse cold blue; a signature hit flips the frame to red and black"
@@ -52,6 +58,8 @@ profiles:
 
   attack-on-titan:
     intensity: 85
+    allow: [smears, speed_lines]   # stylized effects this style uses, from its studies
+    swing_arcs: "a thin white arc follows each blade cut"
     studies: ["08"]
     rhythm: "slice, reaction, slice: every strike intercut with the opponent's eye"
     palette: "desaturated greens and greys; coloured smoke, red-tinted close-ups, white blade trails"
@@ -62,6 +70,8 @@ profiles:
 
   kling-power-fight:
     intensity: 100
+    allow: [impact_frames, smears, speed_lines, flash_frames]   # stylized effects this style uses, from its studies
+    swing_arcs: "bright arcs of cut air trail the big swings"
     studies: ["01", "02"]
     rhythm: "about 20 shots in 30 s; one idea per shot"
     palette: "one warm setting, then a cold change of place for the escalation"

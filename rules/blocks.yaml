@@ -97,17 +97,14 @@ fight_staging:
   - "A shot begins where the last ended: same places, poses, wounds and things in hands."
 
 force:
-  - "LOAD: every attack is loaded before it is thrown: weight shifts onto the back foot and the weapon cocks back, then it fires. Its speed fits the blow: an instant for quick strikes; a big attack can take a slow, heavy wind-up when its shot says so."
-  - "AIM: strikes are meant to kill: they go at the centre of the target's body or the head unless the shot gives a reason; the line angles to wherever that is."
-  - "COMMITMENT: the attack is thrown with the whole body: the back foot drives off the ground, hips then shoulders then arms whip through in order, the body leaning far past its own feet."
-  - "CONTACT: most contacts are quick and flow straight into the next move; only the biggest blows land with something special, exactly as their shot says. Nothing stays still for more than an instant after a blow."
-  - "WEAPONS HAVE WEIGHT: a light weapon never stops a heavy one head-on: a dagger against a sword redirects it, turning the blade aside and slipping past it; only the biggest blow is ever met head-on, and that throws the smaller fighter."
-  - "A BLOCK NEVER STOPS DEAD: the force goes through the blocker: the weapon is driven back into his own body, his elbows fold, his arms are slammed back, his knees buckle, his feet plough the ground and he is pushed back a full body length or more."
-  - "KNOCKBACK: whoever takes a blow is moved by it: thrown, spun, knocked off their feet, sent sliding; distances are big and clear."
-  - "A CUT IS FELT: whoever is cut or grazed reacts at once, even to a small one: a flinch, a sharp breath through the teeth, a glance at the wound, the grip tightening, a stumbling half step; it costs them something. A character whose card says how they take pain reacts that way instead."
-  - "THROWN BODIES OBEY GRAVITY: speed and distance match the blow; a body flies in a near-flat line only when it is a blur; anything slower arcs up and drops, turns or tumbles in the air, hits the ground, bounces and skids. Nothing glides."
-  - "MOMENTUM: every swing has real mass and keeps going in its own direction; the next move starts where the last one ended: a forehand that misses carries round into a backhand, a lunge carries the body a step past, cloaks and hair fly on after the bodies stop."
-  - "RECOVERY: after every exchange bodies heave for breath and reset their stance; nobody snaps back to neutral."
+  - "LOAD AND THROW: every attack is loaded (weight onto the back foot, the weapon cocked back), then thrown with the whole body, hips then shoulders then arms; the load is an instant for quick strikes, slow and heavy only where the shot says."
+  - "AIM: strikes are meant to kill, at the centre of the body or the head, unless the shot says otherwise."
+  - "MOMENTUM: every swing has mass and keeps going; the next move starts where the last ended (a missed forehand carries round into a backhand); cloaks and hair fly on after bodies stop."
+  - "CONTACT: most contacts are quick and flow straight on; only the biggest blows land with something special, as their shot says."
+  - "WEAPON WEIGHT: a light weapon redirects a heavy one, never stops it head-on; a block that does take a blow is driven back into the blocker's body, knees buckling, feet ploughing."
+  - "KNOCKBACK AND GRAVITY: whoever takes a blow is moved by it, and thrown bodies obey gravity: flat only at a blur, otherwise they arc, drop, tumble, hit the ground, bounce and skid."
+  - "A CUT IS FELT: a flinch, a hiss through the teeth, a glance at the wound, even for a small one, unless the character's card says how they take pain."
+  - "RECOVERY: after every exchange bodies heave for breath and reset; nobody snaps back to neutral."
 
 physicality:
   - "MASS: every body has its own weight and the motion shows it: {masses}."

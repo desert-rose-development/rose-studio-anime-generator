@@ -145,6 +145,19 @@ def scene_power(sc, rules):
     return int((PROFILES.get(look) or {}).get("intensity", rules.get("power_default", 80)))
 
 
+def style_profile(sc):
+    look = (sc.scene.get("presets") or {}).get("action") or (sc.scene.get("presets") or {}).get("look")
+    return PROFILES.get(look) or {}
+
+
+def scene_allow(sc, rules):
+    """Stylized effects: the scene's own `allow:` list, else the style profile's (from its studies), else the default."""
+    a = sc.scene.get("allow", "style")
+    if a == "style" or a is None:
+        a = style_profile(sc).get("allow", rules.get("allow_default", []))
+    return set(a)
+
+
 def power_text(sc, rules):
     n = scene_power(sc, rules)
     band = [b for b in rules["power_bands"] if n >= b["min"]][-1]
@@ -443,7 +456,7 @@ def take_prompt(sc, ti, rules):
                 present.append(ck)
     film = take_film(take)
     aspect = sc.scene.get("format", {}).get("aspect", "16:9")
-    allow = set(sc.scene.get("allow", rules.get("allow_default", [])))
+    allow = scene_allow(sc, rules)
     cards = (take.get("layout") or sc.scene.get("layout")) == "cards"
     out = []
 
@@ -542,6 +555,8 @@ def take_prompt(sc, ti, rules):
     if "quiet" in regs or any(s.get("voice") or s.get("label") == "HELD" for p in parts for s in p.get("shots", [])):
         out.append(sc.block("holds"))
     world = sc.scene.get("world") or (place.get("line") and f"{place['line']}.")
+    if world and place.get("weather"):
+        world = sent(world) + " WEATHER, never still: " + sent(place["weather"])
     if world:
         pn = [str(n) for n in (sc.place_panel(p.get("place", sc.scene.get("place"))) for p in parts) if n]
         out.append(sc.block("world").format(world=sent(world) + (f" The place looks exactly like PANEL {pn[0]}." if pn else "")))
@@ -559,6 +574,9 @@ def take_prompt(sc, ti, rules):
     hits = any(s.get("type") in rules["hit_types"] for p in parts for s in p.get("shots", []))
     if hits:
         out.append("FORCE AND WEIGHT (every attack and every block): " + " ".join(f"{i}. {r}" for i, r in enumerate(sc.block("force"), 1)))
+        arcs = sc.scene.get("swing_arcs", style_profile(sc).get("swing_arcs"))
+        if arcs:
+            out.append(f"SWING ARCS: {sent(str(arcs))}")
     styles = [f"{sc.name(ck)}: {str(sc.chars[ck]['fighting_style']).rstrip('.')}" for ck in present if sc.chars[ck].get("fighting_style")]
     if hits and styles and not cards:   # cards carry it per character
         out.append("FIGHTING STYLES (each fighter keeps their own in every exchange): " + "; ".join(styles) + ".")
@@ -926,7 +944,7 @@ def lint(sc, rules):
             r.err("scene.presets", f"{role} preset '{key}' not found (have: {', '.join(PRESETS)})")
     if r.errors:
         return r
-    allow = set(s0.get("allow", rules.get("allow_default", [])))
+    allow = scene_allow(sc, rules)
     for a in allow:
         if a not in rules["restricted"]:
             r.err("scene.allow", f"'{a}' is not one of {list(rules['restricted'])}")
@@ -1067,6 +1085,8 @@ def lint(sc, rules):
             pk = p.get("place", s0.get("place"))
             if pk not in sc.places:
                 r.err(pw, f"place '{pk}' not in places")
+            elif not sc.places[pk].get("weather"):
+                r.err(pw, f"place '{pk}' has no 'weather': every place has some (a mild wind, drifting cloud, mist, rain); a dead-still sky reads flat")
             dpre = sc.preset(reg)
             ids = {d["id"] for d in dpre[reg]["devices"]}
             bad = [d for d in p.get("devices", []) if d not in ids]
@@ -1284,7 +1304,7 @@ def plan_md(sc, rep, rules, tuning_text):
         L.append(f"- **Value shift:** {vs.get('from')} → {vs.get('to')}")
     pr = sc.presets
     L += [f"- **Look:** {PRESETS[pr['look']]['reminiscent_of']}; exaggeration: {s0.get('exaggeration', rules.get('exaggeration_default'))}; "
-          f"allowed: {', '.join(s0.get('allow', rules.get('allow_default', []))) or 'none'}",
+          f"allowed: {', '.join(sorted(scene_allow(sc, rules))) or 'none'}",
           f"- **Screen sides:** {s0['sides'].get('left')} LEFT; {s0['sides'].get('right')} RIGHT", "", "## Sheet", "",
           "| Panel | Kind | What | Image |", "|---|---|---|---|"]
     for i, p in enumerate(sc.panels, 1):

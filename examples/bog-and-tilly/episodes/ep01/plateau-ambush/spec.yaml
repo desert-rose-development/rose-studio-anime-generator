@@ -53,6 +53,7 @@ scene:
   - sparks
 places:
   plateau:
+    weather: "a steady mountain wind tugs at the grass, cloaks and hair; clouds drift across the sun, their shadows sliding over the plateau; thin mist curls up over the cliff edge"
     line: a high mountain plateau in clear daylight with green-gold grass, pale grey boulders, a winding gravel path, a cliff edge on
       the left and snowy peaks far behind
     light: bright clear daylight from the upper left, pale blue sky
