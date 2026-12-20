@@ -245,6 +245,7 @@ def _slow(d):
     sh[0]["action"] = "in slow motion, " + str(sh[0].get("action", ""))
     sh[1]["action"] = "time slows; " + str(sh[1].get("action", ""))
 check("two slow-motion moments in one take", _slow, "slow-motion moments")
+check("a cut nobody feels", lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4, strike="rising-cut", impact="the dagger slashes his forearm", reaction="he is pushed back a step, gravel skidding", follow_through="he resets"), "nobody feels it")
 contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))
 ok = not any("minimum" in m for lvl, w, m in T.lint(contact, RULES).items if lvl == "ERROR")
 fails += not ok

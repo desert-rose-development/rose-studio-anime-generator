@@ -91,6 +91,9 @@ issues:
   flight-unphysical:
     why: a thrown body flew in a straight line without dropping, too slowly for that (test weight-flurry, the kick)
     extra: {constraints: "Thrown bodies obey gravity: they arc and drop, tumble, bounce and skid unless moving so fast they blur."}
+  no-pain:
+    why: someone was cut or grazed and didn't react at all (test weight-flurry)
+    extra: {constraints: "Every cut is felt: the one who is cut flinches, hisses through the teeth or glances at the wound, even for a small one."}
   scale-jump:
     why: one hit was far bigger than every other hit in the same fight; the escalation jumped instead of climbing
     advice: raise the earlier hits (more pushback, more of the place reacting) or bring the big one down so the fight climbs in steps
@@ -113,7 +116,7 @@ issues:
 # suggest averages them and points the weakest at the issues that usually cause it.
 scores:
   faces: [faces-morph, wrong-character]
-  bodies: [flight-unphysical, extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
+  bodies: [no-pain, flight-unphysical, extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
   positioning: [positions-reset, duplicate-character, scenery-pop, insert-mismatch, hiding-impossible, geography-broken, sides-flipped]
   weight: [scale-jump, weak-impact, static, dead-freeze]
   timing: [rushed, skipped, sheet-shown]
