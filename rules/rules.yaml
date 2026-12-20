@@ -119,7 +119,7 @@ dodge_words: "\\b(dodge|dodges|sidestep|sidesteps|side-steps?|hops?|ducks?|rolls
 lands_words: "\\b(into|through|past|across|ground|gravel|rock|boulder|air|wall|tree|dirt|stone|earth|furrow|trench)\\b"
 slowmo_words: "slow motion|time slows|slows to a crawl|slowed|half speed"
 max_slowmo_per_take: 1
-cut_words: "\\b(cuts?(?!\\s+(of\\s+)?air)|slashslashes|slices?|graz|nick|red line|blood|tears? (his|her) (sleeve|shoulder|arm))"
+cut_words: "\\b(cuts?(?!\\s+(of\\s+)?air)|slash|slashes|slices?|graz|nick|red line|blood|tears? (his|her) (sleeve|shoulder|arm))"
 pain_words: "flinch|winc|hiss|grimac|gasp|stagger|stumbl|clutch|glance|grits?|teeth|recoil|jerks? back|cries|grunt"
 power_soft_words: "\\b(grounded|realistic|real-life|real life|down-to-earth|low-key)\\b"
 power_world_words: "break|broke|split|cleave|crater|trench|burst|shatter|crack|carve|gouge|smash|explod|collapse|tear|torn"
