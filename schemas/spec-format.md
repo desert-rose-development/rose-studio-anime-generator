@@ -53,6 +53,7 @@ A take is one Kling generation. Its parts are hard cuts inside it.
 |---|---|
 | `id`, `title` | Number and name (shown as PART n: TITLE) |
 | `job`, `purpose` | The part's one job and "This part exists to show ..." |
+| `patterns` (scene) | `style` (the style profile's patterns), a list of ids from rules/patterns.yaml, or `none`; adds FIGHT GRAMMAR to the prompt |
 | `register`, `devices` | `quiet` or `action`; 2+ signature device ids |
 | `place` | Defaults to `scene.place` |
 | `context` | One or two sentences: what is happening |
@@ -66,6 +67,19 @@ A take is one Kling generation. Its parts are hard cuts inside it.
 | `effects` | true when a spell or effect appears (adds the preset's effect description) |
 | `end_state`, `cut_to_next` | Where it ends; the reason for the cut |
 | `post` | Things added in the edit, not in the prompt (e.g. "recolour the ink to red blood"); listed in plan.md |
+
+### set pieces (in a part's `shots`)
+A shot entry can be a set piece from rules/setpieces.yaml instead of a hand-written shot; it expands into normal shots.
+
+| Field | Meaning |
+|---|---|
+| `setpiece` | the set piece id (`animegen.py setpieces [--style frieren] [--kind exchange]`) |
+| `slots` | its character slots (`cast`, a character key each) and text slots (`weapon`, `colour`...) |
+| `sides` | optional screen sides, e.g. `{attacker: right}`; the other characters take the other side |
+| `variant` | optional wording variant (default `v1`) |
+| `overrides` | optional field changes per shot, 1-based: `{2: {dur: 3}}` |
+
+Each build writes `out/take-N/manifest.yaml`: the set pieces and variants in the take with their times, the patterns used, and how many shots were hand-written. Reviews score each set piece.
 
 ## scene (take fields)
 `mode`, `place`, `style_anchor`, `allow` (smears, speed_lines, flash_frames, silhouettes), `exaggeration` (subtle, strong, extreme), `fight_rules`, `props`, `extra_rules`, `music`, `audio`, `blocks` (override any block in `rules/blocks.yaml`).

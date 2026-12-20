@@ -39,6 +39,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "generator"))
 import takes
+import yaml
 import tuning
 RULES = tuning.DEFAULT_RULES
 TPL = {p.stem: p.read_text() for p in (ROOT / "templates").glob("*.txt")}
@@ -84,6 +85,8 @@ def build(spec_path, out=None):
         d.mkdir()
         prompt = takes.take_prompt(sc, ti, RULES)
         (d / "prompt.txt").write_text(prompt)
+        (d / "manifest.yaml").write_text("# What went into this take, for the review: score each set piece (worked, weaker, missing, overdone).\n"
+                                         + yaml.safe_dump(takes.manifest(sc, ti, RULES, prompt), sort_keys=False, allow_unicode=True))
         fmt = sc.scene.get("format", {})
         args = takes.sheet_args(sc, ti)
         missing = [x for x, _ in args if x == "MISSING" or not Path(x.partition("@")[0]).exists()]
@@ -252,6 +255,8 @@ def main():
     p.add_argument("--note"); p.add_argument("--clip")
     p = sp.add_parser("suggest"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--apply", action="store_true")
     p = sp.add_parser("issues")
+    p = sp.add_parser("setpieces"); p.add_argument("--kind"); p.add_argument("--style"); p.add_argument("--show")
+    p = sp.add_parser("patterns"); p.add_argument("--style")
     p = sp.add_parser("example"); p.add_argument("spec"); p.add_argument("--take", required=True); p.add_argument("--name", required=True)
     p = sp.add_parser("promote"); p.add_argument("spec", nargs="?", default="."); p.add_argument("--min", type=float, default=8.0)
     p = sp.add_parser("new"); p.add_argument("kind", choices=["season", "episode", "scene", "project"]); p.add_argument("id"); p.add_argument("--dir")
@@ -282,6 +287,26 @@ def main():
         print(f"Logged to {path}: {where}: {e['verdict']}")
     elif a.cmd == "suggest":
         print(tuning.suggest(a.spec, a.apply))
+    elif a.cmd == "setpieces":
+        if a.show:
+            print(yaml.safe_dump({a.show: takes.SETPIECES[a.show]}, sort_keys=False, allow_unicode=True, width=110))
+            return 0
+        fav = (takes.PROFILES.get(a.style) or {}).get("setpieces", []) if a.style else []
+        items = sorted(takes.SETPIECES.items(), key=lambda kv: (kv[0] not in fav, kv[1]["kind"], kv[0]))
+        for k, v in items:
+            if a.kind and v["kind"] != a.kind:
+                continue
+            if a.style and a.style not in v.get("styles", []) and k not in fav:
+                continue
+            lo, hi = v.get("intensity", [0, 100])
+            print(f"{'*' if k in fav else ' '} {k:24} {v['kind']:10} {lo:>3}-{hi:<3} cast: {', '.join(v.get('cast', [])) or '-':22} {v['name']}")
+        if a.style:
+            print("\n* favoured by the style profile")
+    elif a.cmd == "patterns":
+        fav = (takes.PROFILES.get(a.style) or {}).get("patterns", []) if a.style else list(takes.PATTERNS)
+        for k, v in takes.PATTERNS.items():
+            if k in fav:
+                print(f"{k:24} {v['register']:6} seen in {v['confirmed']} studies  {v['rule']}")
     elif a.cmd == "issues":
         for k, v in tuning.FIXES["issues"].items():
             fix = "; ".join([f"+{b}" for b in (v.get("extra") or {})] + [f"{k2}={v2}" for k2, v2 in (v.get("tuning") or {}).items()]) or "advice"

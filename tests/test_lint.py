@@ -164,5 +164,32 @@ ok = all(i in TU.ISSUES for v in TU.FIXES["scores"].values() for i in v)
 fails += not ok
 print(("PASS" if ok else "FAIL") + " every score points at known issues")
 
+
+# set pieces: every one expands into shots that pass the house rules, and reaches the prompt and manifest
+CAST = ["bog", "tilly", "bald"]
+bad = []
+for sid, sp in T.SETPIECES.items():
+    entry = {"setpiece": sid, "slots": {c: CAST[i] for i, c in enumerate(sp.get("cast", []))}}
+    def mut(d, entry=entry):
+        d["takes"][0]["parts"][0]["shots"] = [entry]
+        d["takes"][0]["parts"][0]["in_frame"] = CAST
+    scx = scene(mut)
+    r = T.lint(scx, RULES)
+    errs = [m for lvl, w, m in r.items if lvl == "ERROR" and (w.startswith("take 1 part 1 shot") or w == "setpiece")]
+    if errs or not scx.takes[0]["parts"][0]["shots"]:
+        bad.append(f"{sid}: {errs[:2]}")
+ok = not bad
+fails += not ok
+print(("PASS" if ok else "FAIL") + f" all {len(T.SETPIECES)} set pieces expand into valid shots" + ("" if ok else ": " + "; ".join(bad[:5])))
+scx = scene(lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "slots": {"attacker": "bald", "defender": "bog"}}]) or d["scene"].update(patterns=["wounds-build"]))
+px = T.take_prompt(scx, 0, RULES)
+mf = T.manifest(scx, 0, RULES, px)
+ok = "is driven down" in px and "Bog" in px and "FIGHT GRAMMAR" in px and mf["setpieces"][0]["id"] == "x-block.v1"
+fails += not ok
+print(("PASS" if ok else "FAIL") + " set piece fills its slots, reaches the prompt and the manifest")
+check("unknown set piece", lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "nope"}]), "unknown set piece")
+check("set piece missing cast", lambda d: d["takes"][0]["parts"][0].update(shots=[{"setpiece": "x-block", "slots": {"attacker": "bald"}}]), "needs slot 'defender'")
+check("unknown pattern", lambda d: d["scene"].update(patterns=["nope"]), "unknown pattern")
+
 shutil.rmtree(tmp)
 sys.exit(1 if fails else 0)

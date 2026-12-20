@@ -5,7 +5,7 @@ prompt:
   warn_chars: 32000       # Kling 4.5 accepts 32,768
   max_chars: 32768        # Kling 4.5 prompt limit
   budget_chars: 31800     # above this, optional blocks are dropped in drop_order (listed in plan.md)
-  drop_order: ["SIGNATURE DEVICES", "COMPOSITING", "HAIR", "SKIN", "COMPOSITION", "HOLDS AND SMALL MOTION", "DIRECTION (quiet)"]
+  drop_order: ["SIGNATURE DEVICES", "COMPOSITING", "HAIR", "SKIN", "COMPOSITION", "HOLDS AND SMALL MOTION", "DIRECTION (quiet)", "FIGHT GRAMMAR"]
   camera_sentence_max_words: 12
   dialogue_max_words: 14
 
@@ -79,6 +79,7 @@ force_words: [pushed, push, skid, skids, skidding, slide, slides, sliding, throw
   plough, ploughs, furrow, spins, spun, falls, drops, crushes, crushed, lifted, hurled, bounces, rolls]
 # Beat types that are hits must describe the four parts of weight.
 hit_types: [exchange, release]
+max_patterns: 8          # most FIGHT GRAMMAR patterns in one take prompt
 hit_fields: [anticipation, impact, reaction, follow_through]
 
 # Signature devices per shot from the shot's register (quiet or action).

@@ -1,0 +1,1007 @@
+# Set pieces: short, proven sequences of shots that make a fight (or a tense scene) read and feel big.
+# Studied from real anime and Kling 4.5 clips (reference/studies/). Each one expands into normal shots.
+#
+# Use one in a part's shots list instead of writing the shots by hand:
+#   - setpiece: hilt-and-streak
+#     slots: {attacker: bog, target: bald, weapon: his dagger, colour: gold}
+#     sides: {attacker: left}          # optional; the other character slots take the other side
+#     variant: v1                      # optional; the default is the best-known variant
+#     overrides: {2: {dur: 3}}         # optional; change fields of a shot (1-based)
+#
+# Slots: names in {braces}. Character slots (listed in `cast`) take a character key and render as the name;
+# the rest take text. {<slot>_side} gives that character's screen side (left/right).
+# Every build records which set pieces and variants went into each take (out/take-N/manifest.yaml), so
+# reviews can score each one and the plugin can learn which wording works first time.
+#
+# Fields: name, kind, intensity [min, max] (0-100), studies, styles (presets it suits), cast (character
+# slots), slots (text slots with defaults), fx (effects added to the part), needs (what Kling needs to pull
+# it off), avoid, shots (variant v1), variants (more wordings: {v2: {shots: [...]}}).
+# Kinds: exchange, strike, defence, power, scale, traversal, teamwork, tension, reaction, transition, finish.
+
+setpieces:
+  flurry-and-knockback:
+    name: Flurry and knockback
+    kind: exchange
+    intensity: [40, 100]
+    studies: ['02', '07']
+    styles: [jjk, mushoku-tensei, demon-slayer, frieren]
+    cast: [attacker, target]
+    needs: two fighters side-on and close; the knockback is one clear direction along the ground
+    avoid: more than four blows in one shot; fighters changing sides mid-flurry
+    shots:
+    - size: medium
+      angle: profile
+      camera: 'jolt: {attacker} and {target}'
+      dur: 2.0
+      type: exchange
+      anticipation: '{attacker} steps in low and fast'
+      impact: 'a flurry of three blows: {target} blocks the first with a forearm, slips the second, and the third lands, dust jumping
+        from the clothes'
+      reaction: '{target}''s guard is knocked wide open'
+      blocking:
+        attacker: '{attacker_side} third, facing the other, driving forward'
+        target: opposite third, facing {attacker}, giving ground
+      follow_through: '{attacker} keeps pressing forward, feet scraping the ground, giving no room'
+    - size: wide
+      angle: low
+      camera: 'follow: {target}'
+      dur: 2.5
+      type: release
+      anticipation: '{attacker} plants the back foot and twists the hips'
+      impact: one full-body blow to {target}'s chest
+      reaction: '{target} is thrown back along the ground three body lengths, heels ploughing a trench, dust and stones spraying'
+      follow_through: '{attacker} stays in the finished pose, arm extended, chest heaving'
+      blocking:
+        attacker: '{attacker_side} third, finishing the blow'
+        target: skidding away toward the far edge of frame
+  block-and-counter:
+    name: Block and counter
+    kind: defence
+    intensity: [30, 100]
+    studies: ['07', '02']
+    styles: [jjk, mushoku-tensei, demon-slayer]
+    cast: [attacker, defender]
+    needs: hands and forearms large in frame; one clear block, one clear counter
+    avoid: blocks that stop dead; every block gives a little and recoils
+    shots:
+    - size: close
+      angle: three-quarter
+      camera: 'jolt: the meeting arms'
+      dur: 1.5
+      type: simple
+      action: '{attacker}''s strike meets {defender}''s raised forearm; the arm gives a hand''s width under the force, then holds; {defender}''s
+        other hand snaps shut on {attacker}''s wrist'
+      blocking:
+        attacker: '{attacker_side} of frame, arm extended'
+        defender: opposite side, forearm up, catching the wrist
+    - size: full
+      angle: profile
+      camera: 'jolt: {attacker}'
+      dur: 2.0
+      type: exchange
+      anticipation: '{defender} pulls the caught arm and turns the hips'
+      impact: a counter strike into {attacker}'s ribs
+      reaction: '{attacker} folds around the blow and staggers two steps back, heels scraping the dirt'
+      blocking:
+        attacker: '{attacker_side} third, doubled over'
+        defender: opposite third, in the finished counter
+      follow_through: '{defender} lets go of the wrist and settles back into guard, dust curling at the feet'
+  footwork-into-strike:
+    name: Footwork into strike
+    kind: strike
+    intensity: [20, 100]
+    studies: ['02', '04', '05']
+    styles: [jjk, frieren, mushoku-tensei, demon-slayer]
+    cast: [attacker, target]
+    needs: a ground-level insert; the foot is the whole subject
+    shots:
+    - size: insert
+      angle: worms-eye
+      camera: 'locked: {attacker}''s feet'
+      dur: 0.75
+      type: insert
+      action: 'ground level: {attacker}''s front foot slams down and pivots, grit spraying from under it'
+    - size: full
+      angle: three-quarter
+      camera: 'ride-in: {attacker}'
+      dur: 2.0
+      type: exchange
+      anticipation: the weight from that planted foot rises through the hips
+      impact: '{attacker}''s strike lands on {target}'
+      reaction: '{target} is knocked back a full body length'
+      blocking:
+        attacker: '{attacker_side} third, driving forward'
+        target: opposite third, knocked back
+      follow_through: '{attacker} rides the momentum a step past, then plants again, gravel scattering'
+  clinch-and-break:
+    name: Clinch and break
+    kind: exchange
+    intensity: [30, 100]
+    studies: ['02', '05']
+    styles: [jjk, mushoku-tensei]
+    cast: [a, b]
+    needs: a still, strained hold; then one short-range blast apart
+    shots:
+    - size: medium-close
+      angle: profile
+      camera: 'drift: {a} and {b}'
+      dur: 2.0
+      type: hold
+      action: '{a} has {b} by the collar; foreheads nearly touching, both straining, arms trembling, neither giving an inch'
+      blocking:
+        a: '{a_side} half of frame'
+        b: opposite half, pressed against {a}
+    - size: wide
+      angle: eye-level
+      camera: 'pull-out: {b}'
+      dur: 2.5
+      type: release
+      anticipation: '{a} sets the feet'
+      impact: a short-range blow at contact distance
+      reaction: '{b} is thrown out of the hold and rolls away across the ground'
+      blocking:
+        a: '{a_side} third, rooted'
+        b: flying away toward the far side
+      follow_through: '{a} stays rooted in the finished pose, dust drifting off the shoulders'
+  x-block:
+    name: X-block
+    kind: defence
+    intensity: [40, 100]
+    studies: ['04']
+    styles: [frieren, demon-slayer, mushoku-tensei, jjk]
+    cast: [attacker, defender]
+    slots:
+      weapon: a weapon
+      guard: both arms crossed
+    needs: the defender's shape is the story; hold the strain for a beat
+    shots:
+    - size: full
+      angle: low
+      camera: 'jolt: the crossed guard'
+      dur: 2.0
+      type: exchange
+      anticipation: '{attacker} brings {weapon} down with the whole body'
+      impact: it slams into {defender}'s guard, {guard} in an X; sparks burst outward
+      reaction: '{defender} is driven down, knees bending, feet sinking into the ground, the guard shaking but holding'
+      blocking:
+        attacker: above and on the {attacker_side}, bearing down
+        defender: opposite side, crouched under the guard
+      follow_through: both hold the strain for a beat, then {defender} heaves the weapon aside and springs back, ground cracked under
+        the feet
+  hilt-and-streak:
+    name: Hilt and streak
+    kind: strike
+    intensity: [40, 100]
+    studies: ['06', '05']
+    styles: [demon-slayer, mushoku-tensei, frieren]
+    cast: [attacker, target]
+    slots:
+      weapon: the sword
+      colour: white
+    needs: one held pose and a streak of light; the swing itself is never animated
+    avoid: describing the swing; describe the stance, the streak and the result
+    shots:
+    - size: insert
+      angle: three-quarter
+      camera: 'locked: {attacker}''s hand'
+      dur: 1.0
+      type: insert
+      action: '{attacker}''s hand closes on the grip of {weapon} and holds perfectly still'
+    - size: full
+      angle: profile
+      camera: 'locked: {attacker}'
+      dur: 1.5
+      type: pause
+      action: '{attacker} sinks into a low stance, weight forward, utterly still; dust lifts around the feet'
+      blocking:
+        attacker: '{attacker_side} third, low'
+        target: far opposite side, small
+    - size: wide
+      angle: three-quarter
+      camera: 'whip: {target}'
+      dur: 2.5
+      type: release
+      anticipation: nothing moves for a heartbeat
+      impact: '{attacker} becomes a single streak of {colour} light across the frame, ending behind {target}'
+      reaction: 'a beat later the blow registers: {target} reels, a line of {colour} light where the strike passed, the ground split
+        along its path'
+      blocking:
+        attacker: now on the {target_side} side, back turned, in the finished pose
+        target: centre, reeling
+      follow_through: '{attacker} rises slowly from the finished pose and lets the weapon fall to the side; dust settles'
+  pass-through-strike:
+    name: Pass-through strike
+    kind: strike
+    intensity: [30, 100]
+    studies: ['05', '06']
+    styles: [mushoku-tensei, demon-slayer, frieren]
+    cast: [a, b]
+    needs: both run straight at each other along one line; the result shows after the pass
+    shots:
+    - size: wide
+      angle: profile
+      camera: 'track: {a} and {b}'
+      dur: 2.0
+      type: simple
+      action: '{a} and {b} charge straight at each other along one line and pass in a blur of crossing strikes'
+      blocking:
+        a: from the {a_side}, running
+        b: from the opposite side, running
+    - size: full
+      angle: three-quarter
+      camera: 'locked: {a} and {b}'
+      dur: 2.0
+      type: hold
+      action: both stand back to back, finished poses held, perfectly still for a heartbeat; then {b} drops to one knee
+      blocking:
+        a: now on the {b_side} side, standing
+        b: now on the {a_side} side, dropping
+  wind-up-pillar:
+    name: Wind-up pillar
+    kind: strike
+    intensity: [60, 100]
+    studies: ['04', '06']
+    styles: [frieren, demon-slayer, jjk]
+    cast: [attacker, target]
+    slots:
+      weapon: the weapon
+      colour: gold
+    needs: a long held wind-up; the hit is a column of light, not a detailed swing
+    shots:
+    - size: full
+      angle: worms-eye
+      camera: 'push-in: {attacker}'
+      dur: 2.0
+      type: hold
+      action: '{attacker} raises {weapon} high overhead and holds it there, the whole body drawn back like a bow, cloth and hair lifting'
+      blocking:
+        attacker: centre, high in frame
+        target: below, out of frame
+    - size: wide
+      angle: high
+      camera: 'jolt: {target}'
+      dur: 2.5
+      type: release
+      anticipation: the held pose snaps
+      impact: the blow lands on {target} as a pillar of {colour} light from sky to ground
+      reaction: '{target} is driven into the ground as it splits outward in a ring; debris hangs in the air'
+      blocking:
+        attacker: above {target}, finishing the strike
+        target: centre, struck
+      follow_through: '{attacker} lands in a crouch at the edge of the broken ground, weapon buried in the earth'
+  signature-hit:
+    name: Signature hit
+    kind: strike
+    intensity: [60, 100]
+    studies: ['07', '06']
+    styles: [jjk, demon-slayer]
+    cast: [attacker, target]
+    slots:
+      colour: red and black
+    needs: the frame changes colour for one beat only; one hit per scene
+    shots:
+    - size: medium-close
+      angle: three-quarter
+      camera: 'crash-in: the fist'
+      dur: 2.0
+      type: exchange
+      anticipation: '{attacker}''s fist draws back'
+      impact: on contact the whole frame flips to {colour} for an instant, crackling lines of force bursting from the point of impact
+      reaction: the colours snap back; {target} folds and is hurled away across the ground
+      blocking:
+        attacker: '{attacker_side} third'
+        target: opposite third, flying away
+      follow_through: '{attacker} stays in the extended pose, the ground cracked in a ring under the planted foot'
+  big-swing-dodge:
+    name: The bigger foe's huge swing
+    kind: scale
+    intensity: [40, 100]
+    studies: ['01', 08, '03']
+    styles: [frieren, jjk, demon-slayer, mushoku-tensei]
+    cast: [big, small]
+    slots:
+      limb: its arm
+      what_breaks: everything behind
+    needs: 'the bigger opponent''s swing is exaggerated: slow wind-up, sudden snap, an arc that crosses the whole frame'
+    avoid: the big swing landing on the small fighter; the miss hits the world instead
+    shots:
+    - size: wide
+      angle: low
+      camera: 'locked: {big}'
+      dur: 3.0
+      type: forming
+      action: '{big} draws {limb} far back, slowly, the whole body twisting, shoulders rolling, the arc it will take huge'
+      blocking:
+        big: towering over the {big_side} half, partly cut off by the frame edge
+        small: small, low on the opposite side
+    - size: full
+      angle: worms-eye
+      camera: 'low-sweep: {small}'
+      dur: 1.5
+      type: simple
+      action: the swing snaps across the whole frame in an instant; {small} drops and slides flat beneath it, the limb passing a hand's
+        width overhead
+      blocking:
+        big: only the sweeping limb, filling the top of frame
+        small: sliding under it, low in frame
+    - size: extreme-wide
+      angle: high
+      camera: 'pull-out: the damage'
+      dur: 2.0
+      type: simple
+      action: the missed swing tears through {what_breaks}; a long trench and a wall of dust rise where it passed, {small} a tiny figure
+        just beyond it
+      cutaway: true
+  power-block:
+    name: Power block
+    kind: defence
+    intensity: [40, 100]
+    studies: ['02', '03']
+    styles: [frieren, jjk, mushoku-tensei]
+    cast: [defender, attacker]
+    slots:
+      shape: a dome of light
+    fx: [barrier]
+    shots:
+    - size: full
+      angle: three-quarter
+      camera: 'jolt: {defender}'
+      dur: 2.0
+      type: exchange
+      anticipation: '{attacker} charges in at full speed'
+      impact: '{shape} snaps up around {defender} and {attacker} slams into it'
+      reaction: the barrier flexes inward, then throws {attacker} back off it, tumbling across the ground
+      blocking:
+        defender: '{defender_side} third, inside the barrier, still'
+        attacker: opposite side, thrown off
+      follow_through: the barrier fades; {defender} has not moved a step, dust rolling away on both sides
+  barrier-holds:
+    name: Barrier holds
+    kind: defence
+    intensity: [50, 100]
+    studies: ['03']
+    styles: [frieren, mushoku-tensei]
+    cast: [defender]
+    slots:
+      attack: a beam of light
+      barrier: a wall of glowing hexagonal panels
+      colour: violet
+    fx: [barrier, beam]
+    needs: two crisp shapes pushing against each other; hold the push
+    shots:
+    - size: wide
+      angle: profile
+      camera: 'locked: the clash'
+      dur: 3.0
+      type: forming
+      action: '{attack} slams into {barrier} in front of {defender}; the two shapes push against each other, panels cracking one by
+        one, the frame flooding {colour}'
+      blocking:
+        defender: '{defender_side} third, braced behind the barrier, one hand raised'
+    - size: close
+      angle: front
+      camera: 'push-in: {defender}'
+      dur: 1.5
+      type: simple
+      action: '{defender}''s face lit {colour}, jaw set, the raised hand trembling but holding'
+  palm-deflects-storm:
+    name: One palm against the storm
+    kind: power
+    intensity: [60, 100]
+    studies: ['05', '01', '03']
+    styles: [mushoku-tensei, frieren]
+    cast: [calm, attacker]
+    slots:
+      attack: a huge blast of light
+      colour: violet
+    fx: [magic-circle]
+    needs: the strongest figure barely moves; the attack is huge, the answer is small
+    shots:
+    - size: wide
+      angle: low
+      camera: 'locked: {calm}'
+      dur: 2.0
+      type: simple
+      action: '{attack} roars toward {calm}, filling the frame with {colour}; {calm} raises one open palm, and a single circle of light
+        opens in front of it'
+      blocking:
+        calm: '{calm_side} third, standing straight'
+        attacker: out of frame, opposite side
+    - size: extreme-close
+      angle: front
+      camera: 'drift: {calm}''s eyes'
+      dur: 1.5
+      type: simple
+      action: '{calm}''s eyes, calm and half-lidded, lit {colour}; the blast splits around the circle and pours past on both sides'
+  calm-in-the-storm:
+    name: Calm in the storm
+    kind: power
+    intensity: [50, 100]
+    studies: ['03', '01', '05', '06']
+    styles: [frieren, mushoku-tensei, demon-slayer]
+    cast: [calm]
+    slots:
+      chaos: shards erupting and boulders crashing past
+    shots:
+    - size: full
+      angle: low
+      camera: 'orbit: {calm}'
+      dur: 2.5
+      type: hold
+      action: '{chaos} all around {calm}, who stands completely still; only hair, cloak and drifting particles move'
+      blocking:
+        calm: centre, still
+      cutaway: true
+  colour-duel-clash:
+    name: Colour duel clash
+    kind: power
+    intensity: [60, 100]
+    studies: ['06']
+    styles: [demon-slayer, jjk, frieren]
+    cast: [a, b]
+    slots:
+      a_colour: gold
+      b_colour: red
+    shots:
+    - size: wide
+      angle: profile
+      camera: 'jolt: the clash'
+      dur: 2.5
+      type: release
+      anticipation: '{a} and {b} launch their techniques at once'
+      impact: '{a}''s {a_colour} force and {b}''s {b_colour} force collide in the centre; the frame splits down the middle, one half
+        {a_colour}, one half {b_colour}'
+      reaction: the line between the colours shudders; {b} is pushed back, feet ploughing the dirt, stones lifting off the ground between
+        them
+      blocking:
+        a: '{a_side} third'
+        b: opposite third
+      follow_through: both strain to hold their ground, feet sliding back through the dirt
+  spirit-beast-technique:
+    name: Spirit-beast technique
+    kind: power
+    intensity: [60, 100]
+    studies: ['06']
+    styles: [demon-slayer, frieren, mushoku-tensei]
+    cast: [caster, target]
+    slots:
+      beast: a dragon
+      colour: gold
+    fx: [spirit-dragon]
+    needs: the beast shape is drawn in crisp light lines, not fog
+    shots:
+    - size: full
+      angle: low
+      camera: 'push-in: {caster}'
+      dur: 3.0
+      type: forming
+      action: '{caster} draws in a breath; {colour} light gathers and takes the shape of {beast} around and above {caster}'
+      blocking:
+        caster: '{caster_side} third'
+        target: opposite side, small
+    - size: wide
+      angle: three-quarter
+      camera: 'ride-in: the beast of light'
+      dur: 2.5
+      type: release
+      anticipation: the beast of light rears back
+      impact: it surges forward and strikes {target}
+      reaction: '{colour} light floods the frame; {target} is thrown back through the dust'
+      blocking:
+        caster: '{caster_side} third, arms forward'
+        target: far side, thrown back
+      follow_through: the beast of light dissolves into drifting sparks; {caster} lowers both arms
+  immovable-target:
+    name: Immovable target
+    kind: scale
+    intensity: [60, 100]
+    studies: ['01']
+    styles: [jjk, mushoku-tensei]
+    cast: [attacker, wall]
+    needs: the hit lands fully and nothing about the target moves except cloth
+    shots:
+    - size: medium
+      angle: behind
+      camera: 'ride-in: {attacker}'
+      dur: 2.0
+      type: exchange
+      anticipation: '{attacker} charges with everything'
+      impact: the full-power blow lands square on {wall}'s chest, dust blasting off the clothes
+      reaction: '{wall} does not move at all; only ripples run through the clothes. Then {attacker} is the one thrown back'
+      blocking:
+        attacker: foreground, back to us
+        wall: centre, facing us, still
+      follow_through: '{attacker} tumbles and skids across the ground; {wall} lowers one hand, unhurried'
+  consequence-wide:
+    name: Consequence wide
+    kind: reaction
+    intensity: [40, 100]
+    studies: ['01', 08]
+    styles: [frieren, jjk, demon-slayer, mushoku-tensei]
+    slots:
+      what_breaks: the rocks behind them
+      where: the field
+    needs: a cutaway to the world taking the hit; no characters needed
+    shots:
+    - size: extreme-wide
+      angle: high
+      camera: 'pull-out: {where}'
+      dur: 2.0
+      type: simple
+      action: '{what_breaks} burst apart from the force of the blow; a plume of dust and debris rises over {where}'
+      cutaway: true
+  plunge-crater:
+    name: Plunge and crater
+    kind: scale
+    intensity: [60, 100]
+    studies: ['01', '02']
+    styles: [jjk, frieren, demon-slayer]
+    cast: [attacker, target]
+    fx: [shockwave]
+    shots:
+    - size: wide
+      angle: worms-eye
+      camera: 'locked: {attacker}'
+      dur: 1.5
+      type: simple
+      action: '{attacker}, tiny high in the sky, turns and drops straight down, fists or weapon first'
+      cutaway: true
+    - size: extreme-wide
+      angle: overhead
+      camera: 'locked: the ground'
+      dur: 2.5
+      type: release
+      anticipation: '{target} looks up'
+      impact: '{attacker} hits the ground at {target}''s position'
+      reaction: 'seen from directly above: rings of ground tear outward from the impact, one after another, and {target} is thrown clear'
+      blocking:
+        attacker: centre of the rings
+        target: centre, then thrown clear
+      follow_through: '{attacker} rises from the centre of the crater as dust and stones rain down'
+  crater-slam:
+    name: Crater slam
+    kind: strike
+    intensity: [50, 100]
+    studies: ['07']
+    styles: [jjk, demon-slayer]
+    cast: [attacker, target]
+    shots:
+    - size: full
+      angle: high
+      camera: 'jolt: {target}'
+      dur: 2.0
+      type: exchange
+      anticipation: '{attacker} seizes {target}'
+      impact: and slams {target} down into the ground
+      reaction: '{target} is driven into the ground, which caves into a crater around the body; dust rises and slowly settles'
+      blocking:
+        attacker: standing over the crater
+        target: at the bottom of the crater
+      follow_through: '{attacker} straightens, rocks and dust still sliding into the crater'
+  distance-chain:
+    name: Distance chain
+    kind: scale
+    intensity: [70, 100]
+    studies: ['01']
+    styles: [jjk]
+    cast: [target]
+    slots:
+      first: a rock pillar
+      second: a cliff face
+    shots:
+    - size: wide
+      angle: profile
+      camera: 'follow: {target}'
+      dur: 1.5
+      type: simple
+      action: '{target} is blasted straight through {first}, which explodes into chunks'
+      cutaway: true
+    - size: extreme-wide
+      angle: low
+      camera: 'follow: {target}'
+      dur: 1.5
+      type: simple
+      action: and on through {second}, punching a clean hole, still flying
+      cutaway: true
+  slash-through-architecture:
+    name: Slash through architecture
+    kind: scale
+    intensity: [50, 100]
+    studies: ['03']
+    styles: [frieren, demon-slayer]
+    cast: [attacker]
+    slots:
+      structure: a stone pillar
+      colour: white
+    shots:
+    - size: wide
+      angle: low
+      camera: 'locked: {structure}'
+      dur: 2.0
+      type: simple
+      action: a crisp crescent of {colour} light from {attacker}'s swing cuts clean through {structure}; a beat later the top half slides
+        along the cut and crashes down
+      cutaway: true
+  run-the-limb:
+    name: Run the attack
+    kind: traversal
+    intensity: [50, 100]
+    studies: ['07', 08]
+    styles: [jjk, frieren, mushoku-tensei]
+    cast: [runner, big]
+    slots:
+      limb: its outstretched arm
+    needs: the limb is an obvious path; the runner keeps one direction
+    variants:
+      spiral:
+        shots:
+        - size: full
+          angle: low
+          camera: 'follow: {runner}'
+          dur: 2.5
+          type: simple
+          action: '{runner} spins along {limb} toward {big}''s shoulder, cutting a spiral trail of light around it as they go'
+          blocking:
+            runner: spiralling along the limb
+            big: the limb crosses the frame from the {big_side}
+    shots:
+    - size: full
+      angle: low
+      camera: 'follow: {runner}'
+      dur: 2.5
+      type: simple
+      action: as {limb} lashes past, {runner} lands on it and runs straight up it toward {big}'s head, the limb heaving underfoot
+      blocking:
+        runner: on the limb, running toward {big}
+        big: the limb crosses the frame from the {big_side}
+    - size: close
+      angle: front
+      camera: 'crash-in: {big}''s eye'
+      dur: 1.5
+      type: simple
+      action: '{big}''s eye widens as {runner} arrives'
+  smoke-burst:
+    name: Smoke burst
+    kind: traversal
+    intensity: [40, 100]
+    studies: [08]
+    styles: [frieren, jjk, mushoku-tensei]
+    cast: [hidden, target]
+    slots:
+      smoke: a cloud of dust
+    shots:
+    - size: wide
+      angle: eye-level
+      camera: 'drift: the smoke'
+      dur: 2.0
+      type: pause
+      action: '{smoke} fills the frame; {target} peers into it, turning, searching'
+      blocking:
+        target: '{target_side} third, facing the smoke'
+      cutaway: true
+    - size: full
+      angle: low
+      camera: 'lead: {hidden}'
+      dur: 1.5
+      type: simple
+      action: '{hidden} bursts out of the smoke straight at {target}, the smoke torn into a swirl behind'
+      blocking:
+        hidden: bursting out of the smoke toward the lens
+        target: '{target_side} third, turning too late'
+  lift-and-strike:
+    name: Lift and strike
+    kind: teamwork
+    intensity: [40, 100]
+    studies: ['04', '07']
+    styles: [frieren, jjk]
+    cast: [carrier, striker, target]
+    needs: one role per character in every shot
+    shots:
+    - size: wide
+      angle: low
+      camera: 'crane-up: {carrier} and {striker}'
+      dur: 2.0
+      type: simple
+      action: '{carrier} launches {striker} high into the air over {target}'
+      blocking:
+        carrier: '{carrier_side} third, low, arms flung up'
+        striker: rising above
+        target: opposite third, looking up
+    - size: full
+      angle: worms-eye
+      camera: 'ride-in: {striker}'
+      dur: 2.5
+      type: release
+      anticipation: '{striker} turns in the air at the top of the arc'
+      impact: and comes down on {target} with the whole body
+      reaction: '{target} is driven flat into the ground, dirt bursting outward'
+      blocking:
+        striker: coming down from above
+        target: below, struck
+      follow_through: '{striker} lands beside {target} in a crouch, the ground cracking; {carrier} is already running in'
+  swap-and-strike:
+    name: Swap and strike
+    kind: teamwork
+    intensity: [50, 100]
+    studies: ['07', '04']
+    styles: [jjk]
+    cast: [a, b, target]
+    shots:
+    - size: wide
+      angle: profile
+      camera: 'whip: {b}'
+      dur: 2.5
+      type: swap
+      action: '{a} hurls {b} past {target}; {target} turns to follow {b}, and in that opening {a} strikes from the blind side'
+      blocking:
+        a: '{a_side} third'
+        b: flying past {target}
+        target: centre, turning the wrong way
+  breath-before-storm:
+    name: Breath before the storm
+    kind: tension
+    intensity: [0, 100]
+    studies: ['04', '01']
+    styles: [frieren, mushoku-tensei, demon-slayer, jjk]
+    cast: [hero]
+    shots:
+    - size: extreme-close
+      angle: front
+      camera: 'locked: {hero}''s face'
+      dur: 2.0
+      type: hold
+      action: 'only {hero}''s mouth and chin: a slow breath out, a faint cloud of vapour; then the eyes open'
+  fog-reveal:
+    name: Fog reveal
+    kind: tension
+    intensity: [0, 60]
+    studies: ['05', '04']
+    styles: [mushoku-tensei, frieren]
+    cast: [figure]
+    slots:
+      fog: thick mist
+    shots:
+    - size: wide
+      angle: eye-level
+      camera: 'push-in: the fog'
+      dur: 2.5
+      type: pause
+      action: a tall shape slowly darkens inside {fog} and becomes {figure}, a near-black silhouette stepping out
+      blocking:
+        figure: centre, deep in the fog
+    - size: close
+      angle: worms-eye
+      camera: 'locked: {figure}'
+      dur: 2.0
+      type: hold
+      action: 'low angle: {figure} looks down, face half in shadow, utterly still'
+  backlit-standoff:
+    name: Backlit standoff
+    kind: tension
+    intensity: [0, 60]
+    studies: ['05']
+    styles: [mushoku-tensei, frieren]
+    cast: [a, b]
+    slots:
+      light: a bright opening behind them
+    shots:
+    - size: wide
+      angle: eye-level
+      camera: 'locked: {a} and {b}'
+      dur: 2.5
+      type: hold
+      action: '{a} and {b} face each other in near-black silhouette against {light}; neither moves'
+      blocking:
+        a: '{a_side} third'
+        b: opposite third
+    - size: extreme-close
+      angle: profile
+      camera: 'locked: {b}''s eye'
+      dur: 2.0
+      type: hold
+      action: '{b}''s eye, catching a sliver of the light, unblinking'
+  watcher-over-shoulder:
+    name: Watcher over the shoulder
+    kind: tension
+    intensity: [30, 100]
+    studies: ['03', '04']
+    styles: [frieren, mushoku-tensei]
+    cast: [watcher]
+    slots:
+      threat: the attack
+    shots:
+    - size: wide
+      angle: over-shoulder
+      camera: 'locked: {threat}'
+      dur: 2.0
+      type: simple
+      action: 'over {watcher}''s shoulder, back to us in the foreground: {threat} comes toward them across the whole frame'
+      blocking:
+        watcher: foreground, back to us, on the {watcher_side}
+  cover-and-breath:
+    name: Cover and breath
+    kind: tension
+    intensity: [20, 80]
+    studies: ['05']
+    styles: [mushoku-tensei, frieren]
+    cast: [hero]
+    slots:
+      cover: a low stone wall
+    shots:
+    - size: medium
+      angle: three-quarter
+      camera: 'drift: {hero}'
+      dur: 2.0
+      type: pause
+      action: '{hero} drops behind {cover}, back against it, chest heaving, listening; then tightens the grip and rises back into the
+        fight'
+      blocking:
+        hero: '{hero_side} third, crouched behind the cover'
+  slice-and-eye:
+    name: Slice and eye
+    kind: reaction
+    intensity: [40, 100]
+    studies: [08]
+    styles: [frieren, jjk, demon-slayer]
+    cast: [attacker, big]
+    needs: alternate a strike and the opponent's eye; each eye a little wider
+    shots:
+    - size: wide
+      angle: low
+      camera: 'follow: {attacker}'
+      dur: 1.5
+      type: simple
+      action: '{attacker} cuts across {big}''s arm in a flash'
+      blocking:
+        attacker: a small figure darting past the arm
+        big: filling the {big_side} of frame
+    - size: extreme-close
+      angle: front
+      camera: 'locked: {big}''s eye'
+      dur: 0.75
+      type: insert
+      action: '{big}''s eye, widening'
+    - size: wide
+      angle: high
+      camera: 'follow: {attacker}'
+      dur: 1.5
+      type: simple
+      action: '{attacker} cuts across {big}''s leg'
+      blocking:
+        attacker: a small figure darting past the leg
+        big: filling the {big_side} of frame
+    - size: extreme-close
+      angle: front
+      camera: 'locked: {big}''s eye'
+      dur: 0.75
+      type: insert
+      action: '{big}''s eye, wider still'
+  dismantle:
+    name: Dismantle
+    kind: finish
+    intensity: [50, 100]
+    studies: [08]
+    styles: [frieren, jjk]
+    cast: [attacker, big]
+    shots:
+    - size: wide
+      angle: low
+      camera: 'follow: {attacker}'
+      dur: 2.0
+      type: simple
+      action: '{attacker} strikes {big}''s reaching arm, then its leg; {big} loses its reach, then its footing, and drops to one knee'
+      blocking:
+        attacker: darting from the {attacker_side} under the reach
+        big: centre, towering, sinking
+    - size: full
+      angle: high
+      camera: 'ride-in: {attacker}'
+      dur: 2.0
+      type: exchange
+      anticipation: '{attacker} rises above the kneeling {big}'
+      impact: the finishing blow
+      reaction: '{big} topples forward and falls, crashing into the dirt, dust rolling out'
+      follow_through: '{attacker} lands lightly and turns away as dust rolls over the fallen {big}'
+      blocking:
+        attacker: above {big}, striking down
+        big: centre, kneeling, then falling
+  fish-eye-lunge:
+    name: Fish-eye lunge
+    kind: transition
+    intensity: [40, 100]
+    studies: ['07']
+    styles: [jjk]
+    cast: [lunger]
+    shots:
+    - size: close
+      angle: front
+      camera: 'crash-in: {lunger}'
+      dur: 0.75
+      type: insert
+      action: '{lunger} lunges straight at the lens, hand reaching; the frame bends round as if seen through a fish-eye'
+  spectator-cut:
+    name: Spectator cut
+    kind: reaction
+    intensity: [0, 100]
+    studies: ['05', '04']
+    styles: [mushoku-tensei, frieren]
+    slots:
+      watchers: the onlookers
+    shots:
+    - size: medium
+      angle: eye-level
+      camera: 'locked: {watchers}'
+      dur: 1.0
+      type: insert
+      action: '{watchers} react at once: a sharp intake of breath, eyes widening'
+      cutaway: true
+  style-break:
+    name: Style break for the decisive moment
+    kind: transition
+    intensity: [50, 100]
+    studies: ['05', '06']
+    styles: [mushoku-tensei, demon-slayer]
+    cast: [a]
+    slots:
+      colour: rings of coloured light
+    needs: one per scene at most; it marks the decisive technique
+    shots:
+    - size: full
+      angle: front
+      camera: 'locked: {a}'
+      dur: 1.0
+      type: insert
+      action: the background vanishes into {colour}; {a} becomes a flat black silhouette against it for one beat
+  ally-montage:
+    name: Ally montage
+    kind: reaction
+    intensity: [60, 100]
+    studies: ['06']
+    styles: [demon-slayer]
+    cast: [one, two]
+    needs: each face on its own plain colour field with speed lines
+    shots:
+    - size: close
+      angle: front
+      camera: 'crash-in: {one}'
+      dur: 0.75
+      type: insert
+      action: '{one}''s face, straining, on a plain field of their own colour with speed lines'
+    - size: close
+      angle: three-quarter
+      camera: 'crash-in: {two}'
+      dur: 0.75
+      type: insert
+      action: '{two}''s face, straining, on a plain field of their own colour with speed lines'
+  blade-pass:
+    name: Blade pass
+    kind: reaction
+    intensity: [40, 100]
+    studies: ['04']
+    styles: [frieren, mushoku-tensei, demon-slayer]
+    cast: [calm]
+    slots:
+      weapon: a blade
+    shots:
+    - size: close
+      angle: profile
+      camera: 'locked: {calm}'
+      dur: 1.5
+      type: simple
+      action: '{weapon} sweeps past a finger''s width from {calm}''s face; {calm} does not blink'
+  final-tableau:
+    name: Final tableau
+    kind: finish
+    intensity: [0, 100]
+    studies: ['04', 08]
+    styles: [frieren, mushoku-tensei, jjk, demon-slayer]
+    slots:
+      who_won: the victor standing over the fallen
+    shots:
+    - size: extreme-wide
+      angle: eye-level
+      camera: 'locked: the whole scene'
+      dur: 2.5
+      type: hold
+      action: 'a still wide composition: {who_won}; dust settling, nothing else moving'
+      cutaway: true

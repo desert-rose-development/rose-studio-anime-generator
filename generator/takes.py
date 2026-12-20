@@ -20,7 +20,78 @@ ROOT = Path(__file__).resolve().parent.parent
 BLOCKS = yaml.safe_load((ROOT / "rules" / "blocks.yaml").read_text())
 CAMERA = yaml.safe_load((ROOT / "rules" / "camera.yaml").read_text())
 FX = yaml.safe_load((ROOT / "rules" / "effects.yaml").read_text())
+SETPIECES = yaml.safe_load((ROOT / "rules" / "setpieces.yaml").read_text())["setpieces"]
+PATTERNS = yaml.safe_load((ROOT / "rules" / "patterns.yaml").read_text())["patterns"]
+PROFILES = yaml.safe_load((ROOT / "rules" / "style_profiles.yaml").read_text())["profiles"]
+SP_KEYS = ("setpiece", "slots", "sides", "variant", "overrides")
 _BASE = {"blocks": copy.deepcopy(BLOCKS), "camera": copy.deepcopy(CAMERA)}
+
+
+class _Slots(dict):
+    def __missing__(self, k):
+        raise KeyError(k)
+
+
+def _fill(v, slots):
+    if isinstance(v, str):
+        return v.format_map(slots)
+    if isinstance(v, dict):
+        return {k: _fill(x, slots) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_fill(x, slots) for x in v]
+    return v
+
+
+def expand_setpiece(entry, chars, name, where):
+    """Turn one `setpiece:` shot entry into normal shots. Returns (shots, fx, errors)."""
+    sid = entry.get("setpiece")
+    sp = SETPIECES.get(sid)
+    if not sp:
+        return [], [], [f"{where}: unknown set piece '{sid}' (see animegen.py setpieces)"]
+    variant = entry.get("variant", "v1")
+    shots = sp.get("shots") if variant == "v1" else ((sp.get("variants") or {}).get(variant) or {}).get("shots")
+    if not shots:
+        return [], [], [f"{where}: set piece '{sid}' has no variant '{variant}'"]
+    given = dict(entry.get("slots") or {})
+    cast = sp.get("cast", [])
+    errs = [f"{where}: set piece '{sid}' needs slot '{c}' (a character key)" for c in cast if c not in given]
+    errs += [f"{where}: slot '{c}' of set piece '{sid}' names '{given[c]}', which is not a character" for c in cast if c in given and given[c] not in chars]
+    if errs:
+        return [], [], errs
+    sides = dict(entry.get("sides") or {})
+    first = sides.get(cast[0], "left") if cast else "left"
+    other = "right" if first == "left" else "left"
+    slots = _Slots({k: str(v) for k, v in (sp.get("slots") or {}).items()})
+    for c in cast:
+        slots[c] = name(given[c])
+        slots[c + "_side"] = sides.get(c, first if c == cast[0] else other)
+    for k, v in given.items():
+        if k not in cast:
+            slots[k] = str(v)
+    out = []
+    try:
+        for i, sh in enumerate(shots, 1):
+            x = _fill(copy.deepcopy(sh), slots)
+            if x.get("blocking"):
+                x["blocking"] = {given.get(k, k): v for k, v in x["blocking"].items()}
+            x.update((entry.get("overrides") or {}).get(i, {}))
+            x["from_setpiece"] = f"{sid}.{variant}"
+            x["setpiece_shot"] = i
+            x.setdefault("label", f"{sp['name']} {i}/{len(shots)}")
+            out.append(x)
+    except KeyError as e:
+        return [], [], [f"{where}: set piece '{sid}' needs slot {e} (or the template has a typo)"]
+    return out, list(sp.get("fx", [])), []
+
+
+def active_patterns(sc):
+    p = sc.scene.get("patterns")
+    if p in (None, "none", []):
+        return []
+    if p == "style":
+        look = (sc.scene.get("presets") or {}).get("action") or (sc.scene.get("presets") or {}).get("look")
+        return list((PROFILES.get(look) or {}).get("patterns", []))
+    return list(p)
 CHAR_NOTES = {}
 
 
@@ -100,6 +171,21 @@ class Scene:
                 c["face"] = (str(c.get("face", "")).rstrip(". ") + ". " + note).strip(". ") if c.get("face") else note
         self.panels = ((d.get("sheet") or {}).get("panels")) or []
         self.takes = d.get("takes") or []
+        self.sp_errors = []
+        for ti, take in enumerate(self.takes):
+            for pi, part in enumerate(take.get("parts", [])):
+                if not any(isinstance(x, dict) and x.get("setpiece") for x in part.get("shots", [])):
+                    continue
+                new = []
+                for si, sh in enumerate(part.get("shots", []), 1):
+                    if isinstance(sh, dict) and sh.get("setpiece"):
+                        got, fx, errs = expand_setpiece(sh, self.chars, self.name, f"take {ti + 1} part {part.get('id', pi + 1)} shot {si}")
+                        self.sp_errors += errs
+                        new += got
+                        part["fx"] = list(dict.fromkeys(list(part.get("fx", [])) + fx))
+                    else:
+                        new.append(sh)
+                part["shots"] = new
         self.presets = self.scene.get("presets") or {}
         self.active = None  # the panels of the take being built
 
@@ -228,7 +314,7 @@ def all_part_text(part):
     out += [str(ff.get("text", "")), str(ff.get("meaning", ""))]
     out += [str(x) for x in part.get("sound", []) + part.get("rules", []) + part.get("order_of_events", [])]
     for s in part.get("shots", []):
-        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label")]
+        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label", "from_setpiece", "setpiece_shot", "cutaway")]
         if s.get("voice"):
             out.append(str(s["voice"].get("how", "")))
     return [x for x in out if x and x != "None"]
@@ -358,6 +444,12 @@ def take_prompt(sc, ti, rules):
     if action:
         rules_list = list(sc.block("fight_staging")) + list(sc.scene.get("fight_rules", []))
         out.append("HOW THE FIGHT IS STAGED: " + " ".join(f"{i}. {r.format(sides=side_txt)}" for i, r in enumerate(rules_list, 1)))
+    pats = [PATTERNS[k] for k in active_patterns(sc) if k in PATTERNS]
+    regs = {p.get("register", "action") for p in parts}
+    pats = [x for x in pats if x.get("register") == "all" or x.get("register") in regs][:rules.get("max_patterns", 8)]
+    if pats:
+        out.append("FIGHT GRAMMAR (how the action reads, from the anime this film is reminiscent of): "
+                   + " ".join(f"{i}. {x['rule']}" for i, x in enumerate(pats, 1)))
     hits = any(s.get("type") in rules["hit_types"] for p in parts for s in p.get("shots", []))
     if hits:
         out.append("FORCE AND WEIGHT (every attack and every block): " + " ".join(f"{i}. {r}" for i, r in enumerate(sc.block("force"), 1)))
@@ -622,6 +714,19 @@ def lint(sc, rules):
         r.err("yaml", f"empty value at {n}: usually an unquoted comma inside {{...}}; quote the text")
     if r.errors:
         return r
+    for e in sc.sp_errors:
+        r.err("setpiece", e)
+    pv = sc.scene.get("patterns")
+    if isinstance(pv, list):
+        for k in pv:
+            if k not in PATTERNS:
+                r.err("scene.patterns", f"unknown pattern '{k}' (see animegen.py patterns)")
+    if isinstance(pv, list) and len(pv) > rules.get('max_patterns', 8):
+        r.warn("scene.patterns", f"{len(pv)} patterns; only the first {rules.get('max_patterns', 8)} go into the prompt")
+    elif pv == "style":
+        look = (sc.scene.get("presets") or {}).get("action") or (sc.scene.get("presets") or {}).get("look")
+        if look not in PROFILES:
+            r.warn("scene.patterns", f"'style' but there is no style profile for '{look}' in rules/style_profiles.yaml")
     s0 = sc.scene
     for k in ("id", "title", "format", "presets", "sides"):
         if k not in s0:
@@ -812,7 +917,7 @@ def lint(sc, rules):
                     ck_ = str(s["camera"]).partition(":")[0].strip().lower()
                     if ":" in str(s["camera"]) and ck_ not in CAMERA["moves"]:
                         r.warn(sw, f"camera '{ck_}' isn't in the move library: {', '.join(CAMERA['moves'])}")
-                if reg == "action" and len(here) >= 2 and not s.get("blocking"):
+                if reg == "action" and len(here) >= 2 and not s.get("blocking") and not s.get("cutaway") and s.get("type") != "insert" and s.get("size") not in ("close", "extreme-close", "insert"):
                     r.warn(sw, "no blocking: say where each body is (third, depth, facing, distance, stance)")
                 prev_shot = s
                 bt = s.get("type", "simple")
@@ -825,7 +930,7 @@ def lint(sc, rules):
                     r.err(sw, f"{dd:g}s is under the {mn:g}s minimum for a '{bt}' shot; the model will rush it")
                 if not (s.get("framing") or s.get("size")):
                     r.err(sw, "no framing (size, angle, degrees off the line, which third)")
-                elif s["framing"] == prev_framing:
+                elif s.get("framing") and s["framing"] == prev_framing:
                     r.warn(sw, "same framing as the shot before; never the same angle twice in a row")
                 prev_framing = s.get("framing")
                 if bt in rules["hit_types"]:
@@ -1000,3 +1105,28 @@ def plan_md(sc, rep, rules, tuning_text):
           "3. Log every reviewed take: `animegen.py log spec.yaml --take N [--part P --shot S] --verdict rushed|ok|slow|failed`.", "",
           "## Tuning in effect", "", "```", tuning_text, "```", "", "## Checks", "", "```", rep.text(), "```", ""]
     return "\n".join(L)
+
+
+def manifest(sc, ti, rules, prompt=""):
+    """What went into a take: set pieces and variants with their times, patterns, wording changes. Reviews score these."""
+    take = sc.takes[ti]
+    t = float(take.get("sheet_handle", rules["sheet_handle"]))
+    items, cur = [], None
+    for pi, part in enumerate(take.get("parts", [])):
+        for si, s in enumerate(part.get("shots", []), 1):
+            d = float(s.get("dur", 0))
+            sp = s.get("from_setpiece")
+            if sp and cur and cur["id"] == sp and cur["part"] == part.get("id", pi + 1) and s.get("setpiece_shot", 1) > 1:
+                cur["end"] = round(t + d, 2)
+                cur["shots"].append(si)
+            elif sp:
+                cur = {"id": sp, "part": part.get("id", pi + 1), "start": round(t, 2), "end": round(t + d, 2), "shots": [si]}
+                items.append(cur)
+            else:
+                cur = None
+            t += d
+    pats = active_patterns(sc)[:rules.get("max_patterns", 8)]
+    if prompt and "FIGHT GRAMMAR" not in prompt:
+        pats = []
+    return {"take": take.get("id", ti + 1), "setpieces": items, "patterns": pats,
+            "hand_written_shots": sum(1 for p in take.get("parts", []) for s in p.get("shots", []) if not s.get("from_setpiece"))}
