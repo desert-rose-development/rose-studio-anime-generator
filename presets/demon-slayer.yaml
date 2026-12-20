@@ -77,3 +77,5 @@ action:
 compositing: 'heavy: layered haze, drifting embers and particles in front of and behind the action, strong depth
   of field, glowing effects that light the fighters like real light sources, light wrap at the edges of figures.'
 acting_style: film
+# One line for the beats layout (2026-12-20).
+art_style: 'exactly the style of the panels. Crisp outlines, two-tone cel shading with deep blacks and sharp highlights, detailed painted environments with layered haze and embers; techniques trail elemental effects drawn like ukiyo-e woodblock prints that light the fighters. Reminiscent of Demon Slayer. No glossy 3D rendering.'
