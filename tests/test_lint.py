@@ -280,6 +280,13 @@ for sid, sp in T.SETPIECES.items():
 ok = not bad
 fails += not ok
 print(("PASS" if ok else "FAIL") + f" every set piece passes the beats checks (one action, who acts, impact, load)" + ("" if ok else f": {bad}"))
+ex_b = T.Scene(ROOT / "examples/bog-and-tilly/episodes/ep01/weight-test/spec.yaml")
+rb = T.lint(ex_b, RULES)
+errs_b = [m for lvl, w, m in rb.items if lvl == "ERROR" and "not found" not in m]
+pbx = T.take_prompt(ex_b, 0, RULES)
+ok = not errs_b and "Shot 4" in pbx and "Single-frame white impact flash." in pbx and "PANEL" not in pbx
+fails += not ok
+print(("PASS" if ok else "FAIL") + " beats example lints clean (bar missing images) and builds" + ("" if ok else f": {errs_b[:3]}"))
 check("beats layout needs an action per sub-beat", lambda d: (_beats(d), d["takes"][0]["parts"][0]["shots"][0].pop("action")), "has none")
 contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))
 ok = not any("minimum" in m for lvl, w, m in T.lint(contact, RULES).items if lvl == "ERROR")

@@ -22,7 +22,7 @@ Scenes use the **long-take method** (reference/kling-prompts.md): each take is o
 | `reference/` | Tool knowledge: lessons.md (what real generations taught us), the take method, Kling modes, storyboard frames |
 | `generator/` | `animegen.py` (CLI), `takes.py` (scenes), `story.py` (season and episode), `tuning.py`, `stitch.py` (edit assembly) |
 | `skills/` | anime-season, anime-episode, anime-scene, anime-scene-edit |
-| `examples/` | A sample season, episode 1, and the Plateau Ambush scene (test fixture; real stories go in project repos) |
+| `examples/` | A sample season, episode 1, the Plateau Ambush scene (old long layout, test fixture) and `weight-test` (the beats format); real stories go in project repos |
 
 ## Commands
 ```

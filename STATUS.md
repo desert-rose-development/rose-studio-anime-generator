@@ -30,7 +30,14 @@ Read this first in a new chat. It is the short version of a long night of tests 
 13. **Style comes from pictures.** A generated keyframe once pulled the look away from Frieren; the sheet's setting panel carries the look.
 14. **Work with the person**: ask what they picture before proposing beats, send a plain beat outline for approval before building, ask once when a note could mean two things, test small (6-13 s) before full takes.
 
+## Done since (2026-12-20, later)
+- Logged fixes now reach beats prompts as a "Keep in mind" line; character notes go into the character locks.
+- The scene skill is rewritten around the beats format (ask, outline, sub-beats, the menu).
+- All set pieces are one-action sub-beats with a stylized impact on every hit; a test runs every one through the beats checks.
+- Every preset has an `art_style` line; unstudied styles have a marked direction paragraph.
+- `examples/.../weight-test` is the beats-format example, covered by the tests.
+
 ## Next jobs
-- Rewrite the 42 set pieces (`rules/setpieces.yaml`) into sub-beat form.
-- Rewrite the plateau ambush takes in the beats layout.
-- Keep the build checks that still help (one action per beat, named actor, direction of travel, impact per hit, flash frames used) and cut long-layout blocks nobody misses.
+- Rewrite the plateau ambush takes in the beats format, from a beat outline the person approves.
+- Study the unstudied styles (avatar, castlevania, dandadan, mob-psycho-100) before trusting their directions.
+- Cut long-layout blocks and checks that the beats format no longer needs, once a few more beats takes are reviewed.
