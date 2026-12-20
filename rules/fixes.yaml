@@ -91,6 +91,18 @@ issues:
   flight-unphysical:
     why: a thrown body flew in a straight line without dropping, too slowly for that (test weight-flurry, the kick)
     extra: {constraints: "Thrown bodies obey gravity: they arc and drop, tumble, bounce and skid unless moving so fast they blur."}
+  reaction-late:
+    why: a reaction got its own beat but started after the action had finished (Bog leaping back from a swing that was already over)
+    advice: cut on the action. The reaction beat starts while the blow is still moving ("mid-swing, Bog leaps back as the blade passes"), or the dodge stays in the blow's own beat.
+  blade-vanish:
+    why: blades disappeared for a frame or two during fast swings instead of smearing
+    extra: {constraints: "Fast swings are drawn as long curved smears along their arc; blades never vanish."}
+  direction-flip:
+    why: a thrown body travelled the opposite way after the cut (kicked one way, tumbling the other), or flipped again at the impact
+    advice: a thrown body travels away from whoever hit it, on the same screen side in every shot; never film the flight from a camera across the line ('behind' flips it)
+  style-lost:
+    why: both fighters fought the same way; the fighting styles on the cards didn't show in the beats
+    advice: write each fighter's style into the verbs of every beat (the big one heaves, hacks, lumbers; the small one slips, darts, deflects), never neutral words like "clash" or "trade blows"
   scale-jump:
     why: one hit was far bigger than every other hit in the same fight; the escalation jumped instead of climbing
     advice: raise the earlier hits (more pushback, more of the place reacting) or bring the big one down so the fight climbs in steps
@@ -113,11 +125,11 @@ issues:
 # suggest averages them and points the weakest at the issues that usually cause it.
 scores:
   faces: [faces-morph, wrong-character]
-  bodies: [flight-unphysical, extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
-  positioning: [positions-reset, duplicate-character, scenery-pop, insert-mismatch, hiding-impossible, geography-broken, sides-flipped]
+  bodies: [style-lost, flight-unphysical, extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
+  positioning: [direction-flip, reaction-late, positions-reset, duplicate-character, scenery-pop, insert-mismatch, hiding-impossible, geography-broken, sides-flipped]
   weight: [scale-jump, weak-impact, static, dead-freeze]
   timing: [rushed, skipped, sheet-shown]
   camera: [weak-cut, camera-dead]
   composition: [flat-composition, duplicate-character]
   style: [style-drift, white-streaks, black-blobs]
-  effects: [effect-amplified]
+  effects: [blade-vanish, effect-amplified]

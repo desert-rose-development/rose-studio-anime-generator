@@ -30,6 +30,13 @@ Lessons from the plateau review (2026-12-19). The linter checks what it can; the
 11. **Hits are fast.** A blow landing is a `type: contact` shot of 0.3-0.6 s. Holds go on faces, threat and consequences, not on blows. One action per shot.
 12. **Damage scales with power.** At 70+ use `damage: stylized` and give fighters wounds that carry forward.
 
+- **Cut on the action.** When a reaction gets its own beat, it starts while the blow is still moving ("mid-swing, Bog leaps back as the blade passes"), never after it has finished. Otherwise keep the dodge inside the blow's beat.
+- **Thrown bodies keep their direction.** They fly away from whoever hit them, on the same screen side in every shot, and the camera never films the flight from across the line.
+- **Styles live in the verbs.** Write each fighter's style into every beat (the big one heaves, hacks, lumbers; the small one slips, darts, deflects). Never write "clash", "block" or "trade blows" for a fighter who doesn't meet blows head-on.
+- **Props have a grip and stay one shape:** say how each weapon is held (forward or reverse grip) and how long it is.
+- **Wounds come from blows we see,** and show on the cloth or skin where the blow landed.
+- **The beats fill the clip.** If the beats are shorter than the generation, Kling invents its own shots to fill the rest.
+
 ## Working with the person
 Planning is collaborative. The person has their own ideas and knows when one is bad; your job is to draw those ideas out, add options and craft, and build what you agree on together. Never plan a scene alone and present it as done.
 - **Ask before proposing.** Before suggesting any beats, ask what the scene is for and what they already picture: the moment they want to see, who wins, what should feel cool, any shot they have in mind, what to test. Offer choices where they help, but leave room for their own answer.

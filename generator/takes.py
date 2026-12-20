@@ -1195,6 +1195,17 @@ def lint(sc, rules):
                     names += [str(sc.chars[ck].get("name", "")).lower() for ck in sc.chars]
                     if not any(n and n in first for n in names):
                         r.warn(sw, "the beat's first clause doesn't name who acts: say who does what, then what it does")
+                bl_ = s.get("blocking") or {}
+                for ck_ in bl_:
+                    fs_ = str(sc.chars.get(ck_, {}).get("fighting_style", "")).lower()
+                    if "head-on" in fs_ and "never" in fs_ and re.search(r"\bclash|\bblocks?\b|\btrade", act, re.I):
+                        r.warn(sw, f"{sc.name(ck_)} never meets a blow head-on, but this beat says clash/block/trade: say how they deflect or slip it (test v4: the dagger blocked the sword)")
+                    side_ = next((k for k, v in (s0.get("sides") or {}).items() if sc.name(ck_).lower().replace("the ", "") in str(v).lower()), None)
+                    trav_ = str(bl_[ck_]).lower()
+                    if re.search(r"thrown|blasted|launched|tumbl|flies|flying", act + " " + trav_, re.I) and side_:
+                        wrong_ = "left to right" if side_ == "left" else "right to left"
+                        if wrong_ in trav_:
+                            r.err(sw, f"{sc.name(ck_)} fights from the {side_} and is thrown, but travels {wrong_}: thrown bodies fly away from whoever hit them (test v4: the kick and the flight went opposite ways)")
                 w_ = s.get("wound")
                 if w_:
                     if w_.get("who") not in here:
