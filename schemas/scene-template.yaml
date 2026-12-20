@@ -80,12 +80,15 @@ takes:
         wounds: {}                 # char_id: damage gained in this part (carried forward automatically)
         positions: ""
         first_frame: {storyboard: sb-opening, text: "", meaning: ""}
-        shots:
-          - {dur: 2, type: simple, label: "", size: wide, angle: low, framing: "", action: "", camera: "follow: subject",
-             blocking: {char_id: "left third, midground, facing right, two body lengths from X, crouched"}}
-          # hits: {dur: 2.5, type: exchange, framing: "", anticipation: "", impact: "", reaction: "", follow_through: "", camera: ""}
+        shots:                     # sub-beats: one cut, one action each (beats layout)
+          - {dur: 0.8, shot: "Low side view, wide lens", size: wide, angle: profile, camera: "track: char_id",
+             action: "Who acts and their one move, written vividly; its physical consequence (air on cloth, feet gouging the dirt)",
+             blocking: {char_id: "left third, crouched"}}
+          # a hit: {dur: 0.5, type: contact, strike: horizontal-sweep, hit_size: medium, shot: "Hard cut, low angle",
+          #         action: "the attacker's move and where it lands; its stylized impact (a ring of dust snapping out)", flash: false}
+          # a cut on the action: action: "mid-swing, X springs back as the blade passes; ..."
+          # the same shot carrying on: continues: true
           # voice: {who: char_id, how: "quiet, flat", line: "..."}
-          # wound: {who: char_id, where: "upper chest", shows: "the linen undershirt", post: ["paint the wound", "blood spray on the impact frame"]}
         lighting: ""
         sound: []
         rules: []                  # musts and nevers for this part

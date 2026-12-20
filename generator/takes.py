@@ -173,6 +173,7 @@ def active_patterns(sc):
         return list((PROFILES.get(look) or {}).get("patterns", []))
     return list(p)
 CHAR_NOTES = {}
+TUNING_EXTRAS = {}   # block -> sentence from logged fixes; the beats layout writes them as one "Keep in mind" line
 
 
 def apply_tuning(rules):
@@ -190,6 +191,7 @@ def apply_tuning(rules):
             BLOCKS[b] = cur.rstrip() + " " + line
     CAMERA.update(rules.get("camera") or {})
     CHAR_NOTES.clear(); CHAR_NOTES.update(rules.get("character_notes") or {})
+    TUNING_EXTRAS.clear(); TUNING_EXTRAS.update(rules.get("block_extra") or {})
 
 
 def camera_text(sc, cam):
@@ -1527,8 +1529,9 @@ def beats_prompt(sc, ti, rules):
     lock = ["Character lock:"]
     for ck in present:
         c = sc.chars[ck]
+        note = CHAR_NOTES.get(ck)
         if c.get("lock"):
-            lock.append(f"- {cap(c.get('name', ck))}: {sent(c['lock'])}")
+            lock.append(f"- {cap(c.get('name', ck))}: {sent(c['lock'])}" + (f" {sent(note)}" if note else ""))
             continue
         bits = [str(x).rstrip(".") for x in (c.get("identity"), c.get("height")) if x]
         line = f"- {cap(c.get('name', ck))}: " + "; ".join(bits) + "."
@@ -1538,6 +1541,10 @@ def beats_prompt(sc, ti, rules):
     for pr in sc.scene.get("props", []) or []:
         lock.append(f"- {cap(sent(pr))}")
     out.append("\n".join(lock))
+    extras = [x for x in dict.fromkeys(str(v).strip() for v in TUNING_EXTRAS.values()) if x]
+    extras += [str(x).strip() for x in (sc.scene.get("keep_in_mind") or [])]
+    if extras:
+        out.append("Keep in mind: " + " ".join(sent(x) for x in extras))
     t = 0.0
     sounds = []
     for pi, p in enumerate(take.get("parts", []), 1):

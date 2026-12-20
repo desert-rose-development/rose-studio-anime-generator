@@ -259,6 +259,14 @@ ok = all(k in pb for k in ("REFERENCE SHEET.", "Panel Map:", "Art style (never c
     and "PANEL " not in pb and "FORCE AND WEIGHT" not in pb and len(pb) < 12000
 fails += not ok
 print(("PASS" if ok else "FAIL") + f" beats layout: prefix, panel map by position, direction, locks, timed sub-beats ({len(pb)} chars)")
+import copy as _c2
+_r2 = _c2.deepcopy(RULES); _r2["block_extra"] = {"constraints": "Scenery is fixed: rocks never move."}
+T.apply_tuning(_r2)
+pk = T.take_prompt(scene(_beats), 0, _r2)
+T.apply_tuning(RULES)
+ok = "Keep in mind: Scenery is fixed: rocks never move." in pk
+fails += not ok
+print(("PASS" if ok else "FAIL") + " logged fixes reach beats prompts (Keep in mind line)")
 check("beats layout needs an action per sub-beat", lambda d: (_beats(d), d["takes"][0]["parts"][0]["shots"][0].pop("action")), "has none")
 contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))
 ok = not any("minimum" in m for lvl, w, m in T.lint(contact, RULES).items if lvl == "ERROR")
