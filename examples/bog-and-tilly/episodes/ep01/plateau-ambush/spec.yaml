@@ -1,4 +1,5 @@
 scene:
+  one_action: false   # written before the one-action-per-beat rule; rewrite to turn it on
   id: plateau-ambush
   title: Plateau Ambush
   logline: Ambushed on a high plateau, Bog holds off three mercenaries until nervous Tilly finds her nerve and breathes white-blue spirit-dragon

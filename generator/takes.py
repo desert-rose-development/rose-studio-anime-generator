@@ -1174,15 +1174,27 @@ def lint(sc, rules):
                                 r.warn(sw, f"{sc.name(ov)} was {pb!r} a cut ago; putting the camera over their shoulder now moves them (test v2: the same man appeared twice)")
                 if bt in rules["hit_types"]:
                     miss = [f for f in rules["hit_fields"] if not s.get(f)]
-                    if miss:
-                        r.err(sw, f"a '{bt}' shot needs weight: missing {miss}")
-                    elif not any(re.search(r"\b" + w + r"\b", s["reaction"].lower()) for w in rules["force_words"]):
+                    one_beat = s.get("action") and len(miss) == len(rules["hit_fields"])
+                    if not one_beat and len(miss) < len(rules["hit_fields"]) - 1:
+                        r.warn(sw, "this hit packs several actions into one shot (load, impact, reaction, follow-through); write it as one beat (`action:`) and give a real reaction its own beat")
+                    if miss and not one_beat:
+                        r.err(sw, f"a '{bt}' shot needs either one `action:` (one beat) or all of {rules['hit_fields']}: missing {miss}")
+                    elif not one_beat and not any(re.search(r"\b" + w + r"\b", s["reaction"].lower()) for w in rules["force_words"]):
                         r.warn(sw, "the reaction doesn't move anyone (pushed, skids, thrown, buckles...): the hit will stop dead")
                     hit_txt = " ".join(str(s.get(f, "")) for f in rules["hit_fields"] + ["action"]).lower()
                     if not any(re.search(r"\b" + w + r"\b", hit_txt) for w in rules.get("place_words", [])):
                         r.warn(sw, "the place doesn't react to this hit (gravel, dust, grass, stones...): it will feel small")
                     if first_hit is None:
                         first_hit = film_so_far + sum(float(x.get("dur", 0)) for x in p["shots"][:si])
+                act = str(s.get("action", ""))
+                if act and bt not in ("hold", "pause", "insert"):
+                    if act.count(";") > 1 or re.search(r"\bthen\b", act, re.I):
+                        (r.err if s0.get("one_action", True) else r.warn)(sw, "one action per beat: this shot chains several ('then' or more than one ';'); split it into beats")
+                    first = re.split(r"[;,:]", act, 1)[0].lower()
+                    names = [ck.lower() for ck in sc.chars] + [sc.name(ck).lower().replace("the ", "") for ck in sc.chars]
+                    names += [str(sc.chars[ck].get("name", "")).lower() for ck in sc.chars]
+                    if not any(n and n in first for n in names):
+                        r.warn(sw, "the beat's first clause doesn't name who acts: say who does what, then what it does")
                 w_ = s.get("wound")
                 if w_:
                     if w_.get("who") not in here:

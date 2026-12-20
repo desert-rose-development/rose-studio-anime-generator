@@ -20,7 +20,7 @@ for i, p in enumerate(spec["sheet"]["panels"]):   # placeholder images so the fi
 fails = 0
 
 
-def scene(mutate=None):
+def scene(mutate=None):   # the example predates one-action beats; it opts out (one_action: false)
     d = copy.deepcopy(spec)
     if mutate:
         mutate(d)
@@ -43,9 +43,9 @@ check("example has no errors", None, "")
 check("banned word", lambda d: P(d, 0, 0)["shots"][0].update(action="motion blur everywhere"), "banned")
 check("flash without allow", lambda d: P(d, 0, 0)["shots"][1].update(flash=True), "allow: [flash_frames]")
 check("smear without allow", lambda d: (d["scene"].update(allow=[]), P(d, 0, 0)["shots"][0].update(action="a smear on the swing")), "needs scene.allow")
-check("hit without a reaction", lambda d: P(d, 0, 0)["shots"][1].pop("reaction"), "needs weight")
+check("hit without a reaction", lambda d: P(d, 0, 0)["shots"][1].pop("reaction"), "missing ['reaction']")
 check("block that stops dead", lambda d: P(d, 0, 0)["shots"][1].update(reaction="Bog holds firm"), "stop dead", "WARN")
-check("rushed shot", lambda d: P(d, 1, 1)["shots"][0].update(dur=1.5), "minimum")
+check("rushed shot", lambda d: P(d, 1, 1)["shots"][0].update(dur=0.2), "minimum")
 check("character acts but isn't in the part", lambda d: P(d, 1, 2)["shots"][0].update(action="Bog nods"), "isn't in in_frame")
 check("action in a storyboard frame", lambda d: next(p for p in d["sheet"]["panels"] if p.get("make"))["make"].update(staging="Bog swings his dagger"), "static positioning")
 check("unknown signature device", lambda d: P(d, 0, 0).update(devices=["nope", "pov-framing"]), "unknown")

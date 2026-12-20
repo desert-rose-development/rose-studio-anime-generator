@@ -59,16 +59,16 @@ keyframe:
   fresh_budget: 4      # fresh generations per scene before the linter warns
 
 # Minimum seconds per beat type (from the time budget).
-beat_minimums:
-  contact: 0.3    # one blow landing, cut hard: clash cuts run 0.25-0.5 s in the Frieren melee study, 0.5-1 s in Mushoku
-  simple: 1.5      # a step, a look, a line
-  exchange: 2.0    # an exchange of blows
-  swap: 2.5        # a swap or teleport
-  forming: 3.0     # something forming: a spell, a creature
-  release: 2.5     # a big release
-  hold: 2.0        # the final hold
-  insert: 0.5      # a detail insert
-  pause: 1.5       # a held beat
+beat_minimums:    # one action per beat (2026-12-20): the old 1.5-3 s minimums made every shot fill up with extra actions
+  contact: 0.3    # one blow landing, cut hard: clash cuts run 0.25-0.5 s in the Frieren melee study
+  simple: 0.5     # one action: a leap, a duck, a look
+  exchange: 0.4
+  swap: 1.0
+  forming: 1.5    # something forming: a spell, a creature
+  release: 0.5
+  hold: 1.0
+  insert: 0.3
+  pause: 1.0
 sheet_handle: 1.0  # seconds for the sheet before the cut (test 1: ~3 s with weak wording; test 2: 0.25 s with the current sheet block)
 tail: 0.5          # extra seconds at the end of every clip, for trimming
 rhythm:
@@ -93,6 +93,7 @@ strike_types:
   thrust: "a straight thrust: the weapon drawn straight back, then driven point first"
   backhand: "a backhand swing from the far side of the body"
   pommel-strike: "a short strike with the hilt or pommel"
+  flurry: "a flurry of quick strikes from both sides, too fast to follow one by one"
   parry: "a parry: the defender's blade meets and turns the attacker's"
   punch: "a straight punch"
   kick: "a kick"
