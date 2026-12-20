@@ -12,7 +12,7 @@ damage:
     stylized: >-
       DAMAGE, drawn the way TV anime draws it: torn and slashed cloth, dents in armour, dirt, scrapes and bruises,
       and blood drawn as flat, clean shapes of dark red with one shadow tone: a thin line from a cut, drops flicked
-      from a blade, a small spatter on the ground. Wounds are suggested, never anatomical; no gore.
+      from a blade, a small spatter on the ground. Wounds are suggested, never anatomical or graphic.
   creature_levels:
     none: >-
       CREATURE DAMAGE: {name} is not human: {nature}. Blows stagger and throw it but leave no wounds; it is beaten,
