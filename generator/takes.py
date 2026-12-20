@@ -117,7 +117,7 @@ def character_card(sc, ck, speaks=False):
     if c.get("age"):
         bits.append(sent(cap(str(c["age"]))))
     for label, key in (("Height", "height"), ("Body", "body"), ("Face", "face"), ("Colours", "colors"),
-                       ("Recognisable at any distance by", "identity"), ("Moves", "physicality"), ("Fights", "fighting_style")):
+                       ("Recognisable at any distance by", "identity"), ("Moves", "physicality"), ("Fights", "fighting_style"), ("Takes pain", "pain")):
         if c.get(key):
             bits.append(f"{label}: {sent(str(c[key]))}")
     wear = [f"{g['garment']}" + (f" ({g['material']})" if g.get("material") else (f" ({g['moves']})" if g.get("moves") else ""))
@@ -852,8 +852,9 @@ def story_checks(sc, rules, r):
                 if not (W.search(t) or W.search(before)):
                     r.err(sw, "a big blow with no load: write it (weight back, weapon cocked; it can be quick) in this shot or the one before (test v2: a chop came from nowhere)")
             if "cut_words" in rules and x.get("type") in rules["hit_types"] and re.search(rules["cut_words"], str(x.get("impact", "")), re.I) \
-                    and not re.search(rules["pain_words"], str(x.get("reaction", "")) + " " + str(x.get("follow_through", "")), re.I):
-                r.err(sw, "someone is cut here but nobody feels it: the reaction needs a flinch, a hiss, a glance at the wound, a stumble (test weight-flurry: cuts drew no reaction)")
+                    and not re.search(rules["pain_words"], str(x.get("reaction", "")) + " " + str(x.get("follow_through", "")), re.I) \
+                    and not any(sc.chars.get(k, {}).get("pain") for k in (x.get("blocking") or {})):
+                r.err(sw, "someone is cut here but nobody feels it: the reaction needs a flinch, a hiss, a glance at the wound, a stumble, or give the character a `pain:` line if they shrug cuts off (test weight-flurry: cuts drew no reaction)")
             if D.search(t) and not L.search(t):
                 r.err(sw, "something dodges or misses here but the shot doesn't say where the blow ends up (into the ground, past a face, through a boulder)")
             if S.search(t):
