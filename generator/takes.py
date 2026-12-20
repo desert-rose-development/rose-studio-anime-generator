@@ -877,6 +877,10 @@ def story_checks(sc, rules, r):
                 r.err(sw, "something dodges or misses here but the shot doesn't say where the blow ends up (into the ground, past a face, through a boulder)")
             if S.search(t):
                 slow.append(sw)
+        allow_ = scene_allow(sc, rules)
+        big_ = [x for _, _, x in shots if x.get("type") in rules["hit_types"] and (x.get("hit_size") == "big" or x.get("type") == "release")]
+        if big_ and ("flash_frames" in allow_ or "impact_frames" in allow_) and not any(x.get("flash") or x.get("impact_frame") for _, _, x in shots):
+            r.warn(tw, "flash or impact frames are allowed for this style but no shot uses one: mark the biggest blow with `flash: true` or `impact_frame: true`, or they never appear")
         cap = rules.get("max_slowmo_per_take", 1)
         if len(slow) > cap and not take.get("earned_slowmo"):
             r.err(tw, f"{len(slow)} slow-motion moments ({', '.join(slow)}); each has to be earned: keep {cap}, or say why in the take's `earned_slowmo:`")
