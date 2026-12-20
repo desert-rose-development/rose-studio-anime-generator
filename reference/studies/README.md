@@ -13,6 +13,6 @@ They are the evidence behind rules/setpieces.yaml, rules/patterns.yaml and rules
 | 06 | [Demon Slayer sword techniques](06-demon-slayer.md) | show |
 | 07 | [JJK hand-to-hand](07-jjk-hand-to-hand.md) | show |
 | 08 | [Attack on Titan scale and traversal](08-aot-scale-traversal.md) | show |
+| 09 | [Air and force in three AI fight clips](09-kling-air-and-force.md) | AI (Kling-class) |
 
 To add a study: make contact sheets (`animegen.py contact-sheet`), write the beats and devices here, then add or update set pieces, patterns and the style profile, with the study number in `studies`.
-| 09 | Air and force in three AI fight clips (sword duel in rain, city brawl, night-city summons) | visible moving air, clash rings, thrashing cloth, bursts of whole-frame motion, ride-along flights |
