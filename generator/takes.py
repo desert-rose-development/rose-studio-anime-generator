@@ -1212,7 +1212,7 @@ def lint(sc, rules):
                     first = re.split(r";", act, 1)[0].lower()
                     names = [ck.lower() for ck in sc.chars] + [sc.name(ck).lower().replace("the ", "") for ck in sc.chars]
                     names += [str(sc.chars[ck].get("name", "")).lower() for ck in sc.chars]
-                    if not any(n and n in first for n in names):
+                    if not any(n and n in first for n in names) and not s.get("cutaway"):
                         r.warn(sw, "the beat's first clause doesn't name who acts: say who does what, then what it does")
                 bl_ = s.get("blocking") or {}
                 for ck_ in bl_:

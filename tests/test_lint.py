@@ -267,6 +267,19 @@ T.apply_tuning(RULES)
 ok = "Keep in mind: Scenery is fixed: rocks never move." in pk
 fails += not ok
 print(("PASS" if ok else "FAIL") + " logged fixes reach beats prompts (Keep in mind line)")
+bad = {}
+for sid, sp in T.SETPIECES.items():
+    def _m(d, sid=sid, sp=sp):
+        d["scene"]["layout"] = "beats"; d["scene"]["one_action"] = True
+        d["takes"][0]["parts"][0]["shots"] = [{"setpiece": sid, "why": "test", "slots": {c: CAST[i] for i, c in enumerate(sp.get("cast", []))}}]
+    rr = T.lint(scene(_m), RULES)
+    hit = [m for lvl, w, m in rr.items if (w.startswith("take 1 part 1 shot") or w == "setpiece")
+           and any(x in m for x in ("one action", "who acts", "stylized impact", "has none", "framing", "no load", "blow ends up"))]
+    if hit:
+        bad[sid] = hit[:2]
+ok = not bad
+fails += not ok
+print(("PASS" if ok else "FAIL") + f" every set piece passes the beats checks (one action, who acts, impact, load)" + ("" if ok else f": {bad}"))
 check("beats layout needs an action per sub-beat", lambda d: (_beats(d), d["takes"][0]["parts"][0]["shots"][0].pop("action")), "has none")
 contact = scene(lambda d: d["takes"][0]["parts"][0]["shots"][1].update(type="contact", dur=0.4))
 ok = not any("minimum" in m for lvl, w, m in T.lint(contact, RULES).items if lvl == "ERROR")

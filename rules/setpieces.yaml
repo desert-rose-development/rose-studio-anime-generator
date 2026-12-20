@@ -33,29 +33,34 @@ setpieces:
       angle: profile
       camera: 'jolt: {attacker} and {target}'
       dur: 2.0
-      type: exchange
-      anticipation: '{attacker} steps in low and fast'
-      impact: 'a flurry of three blows: {target} blocks the first with a forearm, slips the second, and the third lands, dust jumping
-        from the clothes'
-      reaction: '{target}''s guard is knocked wide open'
+      type: contact
       blocking:
         attacker: '{attacker_side} third, facing the other, driving forward'
         target: opposite third, facing {attacker}, giving ground
-      follow_through: '{attacker} keeps pressing forward, feet scraping the ground, giving no room'
-      strike: diagonal-cut
+      strike: flurry
+      action: '{attacker} drives in low and fast with a flurry too quick to follow, blow after blow; {target} slips and parries, a spray
+        of sparks and dust jumping at every contact, until the last blow knocks {target}''s guard wide open'
+      hit_size: small
     - size: wide
       angle: low
-      camera: 'follow: {target}'
-      dur: 2.5
-      type: release
-      anticipation: '{attacker} plants the back foot, hauls the weapon back past the shoulder and twists the hips'
-      impact: one full-body blow to {target}'s chest
-      reaction: '{target} is thrown back along the ground three body lengths, heels ploughing a trench, dust and stones spraying'
-      follow_through: '{attacker} stays in the finished pose, arm extended, chest heaving'
-      blocking:
+      camera: 'jolt: {attacker}'
+      dur: 0.6
+      type: contact
+      blocking: &id001
         attacker: '{attacker_side} third, finishing the blow'
         target: skidding away toward the far edge of frame
       strike: horizontal-sweep
+      action: '{attacker} plants the back foot, hauls the weapon back past the shoulder and heaves one full-body blow into {target}''s
+        chest; a ring of dust snaps outward from the contact'
+      hit_size: big
+    - size: full
+      angle: profile
+      blocking: *id001
+      type: simple
+      action: mid-blow, {target} is blasted back along the ground three body lengths, heels ploughing a trench, dust and stones spraying
+      dur: 1.2
+      shot: Hard cut on the impact, low side view
+      camera: 'follow: {target}'
   block-and-counter:
     name: Block and counter
     kind: defence
@@ -71,24 +76,23 @@ setpieces:
       camera: 'jolt: the meeting arms'
       dur: 1.5
       type: simple
-      action: '{attacker}''s strike meets {defender}''s raised forearm; the arm gives a hand''s width under the force, then holds; {defender}''s
-        other hand snaps shut on {attacker}''s wrist'
+      action: '{defender} catches {attacker}''s strike on a raised forearm; the arm gives a hand''s width under the force and holds,
+        a puff of dust jumping from the sleeve, as {defender}''s other hand snaps shut on {attacker}''s wrist'
       blocking:
         attacker: '{attacker_side} of frame, arm extended'
         defender: opposite side, forearm up, catching the wrist
     - size: full
       angle: profile
       camera: 'jolt: {attacker}'
-      dur: 2.0
-      type: exchange
-      anticipation: '{defender} pulls the caught arm and turns the hips'
-      impact: a counter strike into {attacker}'s ribs
-      reaction: '{attacker} folds around the blow and staggers two steps back, heels scraping the dirt'
+      dur: 0.8
+      type: contact
       blocking:
         attacker: '{attacker_side} third, doubled over'
         defender: opposite third, in the finished counter
-      follow_through: '{defender} lets go of the wrist and settles back into guard, dust curling at the feet'
       strike: pommel-strike
+      action: '{defender} yanks the caught arm, turns the hips and drives a counter into {attacker}''s ribs; a puff of dust bursts from
+        the clothes and {attacker} folds round the blow, staggering two steps back, heels scraping the dirt'
+      hit_size: medium
   footwork-into-strike:
     name: Footwork into strike
     kind: strike
@@ -108,16 +112,15 @@ setpieces:
     - size: full
       angle: three-quarter
       camera: 'ride-in: {attacker}'
-      dur: 2.0
-      type: exchange
-      anticipation: the weight from that planted foot rises through the hips
-      impact: '{attacker}''s strike lands on {target}'
-      reaction: '{target} is knocked back a full body length'
+      dur: 0.8
+      type: contact
       blocking:
         attacker: '{attacker_side} third, driving forward'
         target: opposite third, knocked back
-      follow_through: '{attacker} rides the momentum a step past, then plants again, gravel scattering'
       strike: diagonal-cut
+      action: riding the weight up from that planted foot, {attacker} strikes {target}; a ring of grit snaps outward and {target} is
+        knocked back a full body length while {attacker}'s momentum carries a step past
+      hit_size: medium
   clinch-and-break:
     name: Clinch and break
     kind: exchange
@@ -138,17 +141,24 @@ setpieces:
         b: opposite half, pressed against {a}
     - size: wide
       angle: eye-level
-      camera: 'pull-out: {b}'
-      dur: 2.5
-      type: release
-      anticipation: '{a} sets the feet and cocks the arm back'
-      impact: a short-range blow at contact distance
-      reaction: '{b} is thrown out of the hold and rolls away across the ground'
-      blocking:
+      camera: 'jolt: {a}'
+      dur: 0.5
+      type: contact
+      blocking: &id002
         a: '{a_side} third, rooted'
         b: flying away toward the far side
-      follow_through: '{a} stays rooted in the finished pose, dust drifting off the shoulders'
       strike: shove
+      action: '{a} sets the feet, cocks the arm and drives a short blow into {b} at contact distance; a burst of air throws dust out
+        in a ring'
+      hit_size: big
+    - size: full
+      angle: profile
+      blocking: *id002
+      type: simple
+      action: mid-blow, {b} is thrown out of the hold and tumbles away across the ground, dust spraying
+      dur: 1.0
+      shot: Hard cut, side view
+      camera: 'follow: {b}'
   x-block:
     name: X-block
     kind: defence
@@ -164,17 +174,16 @@ setpieces:
     - size: full
       angle: low
       camera: 'jolt: the crossed guard'
-      dur: 2.0
-      type: exchange
-      anticipation: '{attacker} brings {weapon} down with the whole body'
-      impact: it slams into {defender}'s guard, {guard} in an X; sparks burst outward
-      reaction: '{defender} is driven down, knees bending, feet sinking into the ground, the guard shaking but holding'
+      dur: 1.0
+      type: contact
       blocking:
         attacker: above and on the {attacker_side}, bearing down
         defender: opposite side, crouched under the guard
-      follow_through: both hold the strain for a beat, then {defender} heaves the weapon aside and springs back, ground cracked under
-        the feet
       strike: overhead-chop
+      action: with {weapon} raised high, {attacker} brings it down with the whole body into {defender}'s guard, {guard} crossed in an
+        X; sparks burst outward in a star and {defender} is driven down, knees bending, feet sinking into the ground, the guard shaking
+        but holding
+      hit_size: big
   hilt-and-streak:
     name: Hilt and streak
     kind: strike
@@ -206,17 +215,15 @@ setpieces:
     - size: wide
       angle: three-quarter
       camera: 'whip: {target}'
-      dur: 2.5
-      type: release
-      anticipation: nothing moves for a heartbeat
-      impact: '{attacker} becomes a single streak of {colour} light across the frame, ending behind {target}'
-      reaction: 'a beat later the blow registers: {target} reels, a line of {colour} light where the strike passed, the ground split
-        along its path'
+      dur: 1.0
+      type: contact
       blocking:
         attacker: now on the {target_side} side, back turned, in the finished pose
         target: centre, reeling
-      follow_through: '{attacker} rises slowly from the finished pose and lets the weapon fall to the side; dust settles'
       strike: horizontal-sweep
+      action: '{attacker} becomes a single streak of {colour} light across the frame, ending behind {target}; a beat later the ground
+        splits along its path in a burst of dust and {target} reels, a line of {colour} light where the strike passed'
+      hit_size: big
   pass-through-strike:
     name: Pass-through strike
     kind: strike
@@ -268,16 +275,15 @@ setpieces:
     - size: wide
       angle: high
       camera: 'jolt: {target}'
-      dur: 2.5
-      type: release
-      anticipation: the held pose snaps
-      impact: the blow lands on {target} as a pillar of {colour} light from sky to ground
-      reaction: '{target} is driven into the ground as it splits outward in a ring; debris hangs in the air'
+      dur: 1.0
+      type: contact
       blocking:
         attacker: above {target}, finishing the strike
         target: centre, struck
-      follow_through: '{attacker} lands in a crouch at the edge of the broken ground, weapon buried in the earth'
       strike: overhead-chop
+      action: the held pose snaps and {attacker}'s blow lands on {target} as a pillar of {colour} light from sky to ground; {target}
+        is driven into the ground as it splits outward in a ring, debris hanging in the air
+      hit_size: big
   signature-hit:
     name: Signature hit
     kind: strike
@@ -291,17 +297,25 @@ setpieces:
     shots:
     - size: medium-close
       angle: three-quarter
-      camera: 'crash-in: the fist'
-      dur: 2.0
-      type: exchange
-      anticipation: '{attacker}''s fist draws back'
-      impact: on contact the whole frame flips to {colour} for an instant, crackling lines of force bursting from the point of impact
-      reaction: the colours snap back; {target} folds and is hurled away across the ground
-      blocking:
+      camera: 'jolt: {attacker}'
+      dur: 0.5
+      type: contact
+      blocking: &id003
         attacker: '{attacker_side} third'
         target: opposite third, flying away
-      follow_through: '{attacker} stays in the extended pose, the ground cracked in a ring under the planted foot'
       strike: punch
+      action: '{attacker} cocks a fist back and drives it into {target}; on contact the whole frame flips to {colour} for an instant,
+        crackling lines of force bursting from the point of impact'
+      hit_size: big
+    - size: wide
+      angle: profile
+      blocking: *id003
+      type: simple
+      action: mid-blow, the colours snap back and {target} folds and is hurled away across the ground; the ground cracks in a ring under
+        {attacker}'s planted foot
+      dur: 1.0
+      shot: Hard cut, wide side view
+      camera: 'follow: {target}'
   big-swing-dodge:
     name: The bigger foe's huge swing
     kind: scale
@@ -329,8 +343,8 @@ setpieces:
       camera: 'low-sweep: {small}'
       dur: 1.5
       type: simple
-      action: the swing snaps across the whole frame in an instant; {small} drops and slides flat beneath it, the limb passing a hand's
-        width overhead
+      action: '{big}''s swing snaps across the whole frame in an instant; {small} drops and slides flat beneath it, the limb passing
+        a hand''s width overhead'
       blocking:
         big: only the sweeping limb, filling the top of frame
         small: sliding under it, low in frame
@@ -339,8 +353,8 @@ setpieces:
       camera: 'pull-out: the damage'
       dur: 2.0
       type: simple
-      action: the missed swing tears through {what_breaks}; a long trench and a wall of dust rise where it passed, {small} a tiny figure
-        just beyond it
+      action: '{big}''s missed swing tears through {what_breaks}; a long trench and a wall of dust rise where it passed, {small} a tiny
+        figure just beyond it'
       cutaway: true
   power-block:
     name: Power block
@@ -356,16 +370,15 @@ setpieces:
     - size: full
       angle: three-quarter
       camera: 'jolt: {defender}'
-      dur: 2.0
-      type: exchange
-      anticipation: '{attacker} charges in at full speed'
-      impact: '{shape} snaps up around {defender} and {attacker} slams into it'
-      reaction: the barrier flexes inward, then throws {attacker} back off it, tumbling across the ground
+      dur: 1.0
+      type: contact
       blocking:
         defender: '{defender_side} third, inside the barrier, still'
         attacker: opposite side, thrown off
-      follow_through: the barrier fades; {defender} has not moved a step, dust rolling away on both sides
       strike: shove
+      action: '{attacker} charges in at full speed, shoulder cocked, and slams into {shape}, which snaps up around {defender}; the barrier
+        flexes inward with a ring of light and throws {attacker} back off it, tumbling across the ground'
+      hit_size: big
   barrier-holds:
     name: Barrier holds
     kind: defence
@@ -457,18 +470,16 @@ setpieces:
     - size: wide
       angle: profile
       camera: 'jolt: the clash'
-      dur: 2.5
-      type: release
-      anticipation: '{a} and {b} each draw back, gathering their techniques, then launch them at once'
-      impact: '{a}''s {a_colour} force and {b}''s {b_colour} force collide in the centre; the frame splits down the middle, one half
-        {a_colour}, one half {b_colour}'
-      reaction: the line between the colours shudders; {b} is pushed back, feet ploughing the dirt, stones lifting off the ground between
-        them
+      dur: 1.2
+      type: contact
       blocking:
         a: '{a_side} third'
         b: opposite third
-      follow_through: both strain to hold their ground, feet sliding back through the dirt
       strike: spell
+      action: '{a} and {b} draw back and launch their techniques at once; {a}''s {a_colour} force and {b}''s {b_colour} force collide
+        in the centre in a shockwave and the frame splits down the middle, one half {a_colour}, one half {b_colour}, stones lifting
+        off the ground between them as both feet slide back through the dirt'
+      hit_size: big
   spirit-beast-technique:
     name: Spirit-beast technique
     kind: power
@@ -494,16 +505,15 @@ setpieces:
     - size: wide
       angle: three-quarter
       camera: 'ride-in: the beast of light'
-      dur: 2.5
-      type: release
-      anticipation: the beast of light rears back
-      impact: it surges forward and strikes {target}
-      reaction: '{colour} light floods the frame; {target} is thrown back through the dust'
+      dur: 1.0
+      type: contact
       blocking:
         caster: '{caster_side} third, arms forward'
         target: far side, thrown back
-      follow_through: the beast of light dissolves into drifting sparks; {caster} lowers both arms
       strike: spell
+      action: '{caster}''s beast of light rears back and surges into {target}; {colour} light floods the frame and {target} is thrown
+        back through a burst of dust'
+      hit_size: big
   immovable-target:
     name: Immovable target
     kind: scale
@@ -515,17 +525,24 @@ setpieces:
     shots:
     - size: medium
       angle: behind
-      camera: 'ride-in: {attacker}'
-      dur: 2.0
-      type: exchange
-      anticipation: '{attacker} charges with everything'
-      impact: the full-power blow lands square on {wall}'s chest, dust blasting off the clothes
-      reaction: '{wall} does not move at all; only ripples run through the clothes. Then {attacker} is the one thrown back'
-      blocking:
+      camera: 'jolt: {attacker}'
+      dur: 0.8
+      type: contact
+      blocking: &id004
         attacker: foreground, back to us
         wall: centre, facing us, still
-      follow_through: '{attacker} tumbles and skids across the ground; {wall} lowers one hand, unhurried'
       strike: punch
+      action: '{attacker} charges with everything, rears back and lands a full-power blow square on {wall}''s chest; dust blasts off
+        the clothes in a ring, but {wall} does not move at all, only ripples running through the clothes'
+      hit_size: big
+    - size: wide
+      angle: profile
+      blocking: *id004
+      type: simple
+      action: '{attacker} is the one thrown back, tumbling and skidding across the ground; {wall} lowers one hand, unhurried'
+      dur: 1.0
+      shot: Hard cut, wide
+      camera: 'follow: {attacker}'
   consequence-wide:
     name: Consequence wide
     kind: reaction
@@ -563,16 +580,15 @@ setpieces:
     - size: extreme-wide
       angle: overhead
       camera: 'locked: the ground'
-      dur: 2.5
-      type: release
-      anticipation: '{target} looks up; far above, the weapon or fists of {attacker} are raised overhead for the drop'
-      impact: '{attacker} hits the ground at {target}''s position'
-      reaction: 'seen from directly above: rings of ground tear outward from the impact, one after another, and {target} is thrown clear'
+      dur: 1.0
+      type: contact
       blocking:
         attacker: centre of the rings
         target: centre, then thrown clear
-      follow_through: '{attacker} rises from the centre of the crater as dust and stones rain down'
       strike: overhead-chop
+      action: '{attacker} drops from high above, weapon raised overhead, and hits the ground at {target}''s position; seen from directly
+        above, rings of ground tear outward one after another and {target} is thrown clear'
+      hit_size: big
   crater-slam:
     name: Crater slam
     kind: strike
@@ -584,16 +600,15 @@ setpieces:
     - size: full
       angle: high
       camera: 'jolt: {target}'
-      dur: 2.0
-      type: exchange
-      anticipation: '{attacker} seizes {target}'
-      impact: and slams {target} down into the ground
-      reaction: '{target} is driven into the ground, which caves into a crater around the body; dust rises and slowly settles'
+      dur: 0.8
+      type: contact
       blocking:
         attacker: standing over the crater
         target: at the bottom of the crater
-      follow_through: '{attacker} straightens, rocks and dust still sliding into the crater'
       strike: shove
+      action: '{attacker} seizes {target}, hauls {target} up and slams {target} down into the ground, which caves into a crater around
+        the body in a ring of dust and rock'
+      hit_size: big
   distance-chain:
     name: Distance chain
     kind: scale
@@ -617,7 +632,7 @@ setpieces:
       camera: 'follow: {target}'
       dur: 1.5
       type: simple
-      action: and on through {second}, punching a clean hole, still flying
+      action: '{target} smashes on through {second}, punching a clean hole, still flying'
       cutaway: true
   slash-through-architecture:
     name: Slash through architecture
@@ -726,16 +741,15 @@ setpieces:
     - size: full
       angle: worms-eye
       camera: 'ride-in: {striker}'
-      dur: 2.5
-      type: release
-      anticipation: '{striker} turns in the air at the top of the arc and raises the weapon overhead'
-      impact: and comes down on {target} with the whole body
-      reaction: '{target} is driven flat into the ground, dirt bursting outward'
+      dur: 0.8
+      type: contact
       blocking:
         striker: coming down from above
         target: below, struck
-      follow_through: '{striker} lands beside {target} in a crouch, the ground cracking; {carrier} is already running in'
       strike: overhead-chop
+      action: '{striker} turns at the top of the arc, raises the weapon overhead and comes down on {target} with the whole body; {target}
+        is driven flat into the ground, dirt bursting outward in a ring'
+      hit_size: big
   swap-and-strike:
     name: Swap and strike
     kind: teamwork
@@ -907,23 +921,23 @@ setpieces:
       camera: 'follow: {attacker}'
       dur: 2.0
       type: simple
-      action: '{attacker} strikes {big}''s reaching arm, then its leg; {big} loses its reach, then its footing, and drops to one knee'
+      action: '{attacker} cuts {big}''s reaching arm and its leg in two quick strikes, a spray of dust at each; {big} loses its reach
+        and its footing and drops to one knee'
       blocking:
         attacker: darting from the {attacker_side} under the reach
         big: centre, towering, sinking
     - size: full
       angle: high
       camera: 'ride-in: {attacker}'
-      dur: 2.0
-      type: exchange
-      anticipation: '{attacker} rises above the kneeling {big}'
-      impact: the finishing blow
-      reaction: '{big} topples forward and falls, crashing into the dirt, dust rolling out'
-      follow_through: '{attacker} lands lightly and turns away as dust rolls over the fallen {big}'
+      dur: 1.0
+      type: contact
       blocking:
         attacker: above {big}, striking down
         big: centre, kneeling, then falling
       strike: overhead-chop
+      action: '{attacker} rises above the kneeling {big}, raises the weapon and brings down the finishing blow; a ring of dust snaps
+        outward and {big} topples forward, crashing into the dirt'
+      hit_size: big
   fish-eye-lunge:
     name: Fish-eye lunge
     kind: transition
@@ -1023,7 +1037,8 @@ setpieces:
       camera: 'locked: {target}''s face'
       dur: 1.5
       type: simple
-      action: 'time slows to a crawl: the edge of {attacker}''s {weapon} slides past a finger''s width from {target}''s eye, a few strands of hair parting around it, {target}''s pupil tracking it'
+      action: 'time slows to a crawl: the edge of {attacker}''s {weapon} slides past a finger''s width from {target}''s eye, a few strands
+        of hair parting around it, {target}''s pupil tracking it'
     - size: medium
       angle: profile
       camera: 'whip: back to full speed'
@@ -1034,7 +1049,7 @@ setpieces:
     name: Clash ring
     kind: clash
     intensity: [60, 100]
-    studies: ['09']
+    studies: [09]
     styles: [frieren, jjk, demon-slayer, kling-power-fight]
     cast: [a, b]
     slots:
@@ -1048,15 +1063,13 @@ setpieces:
       type: contact
       strike: horizontal-sweep
       hit_size: medium
-      anticipation: '{a} and {b} both cock their weapons and swing at once'
-      impact: '{weapon_a} and {weapon_b} meet between them'
-      reaction: 'a ring of dust and grit blasts outward along the ground from the clash, grass flattening in a circle; both are pushed back, feet skidding'
-      follow_through: 'cloaks and hair thrash back with the blast'
+      action: '{a} and {b} cock their weapons and swing at once, {weapon_a} meeting {weapon_b} between them; a ring of dust and grit
+        blasts outward along the ground, grass flattening in a circle, both pushed back, feet skidding, cloaks thrashing'
   ride-along-flight:
     name: Ride-along flight
     kind: consequence
     intensity: [60, 100]
-    studies: ['09', '01']
+    studies: [09, '01']
     styles: [jjk, kling-power-fight, frieren]
     cast: [thrown]
     slots:
@@ -1067,7 +1080,8 @@ setpieces:
       camera: 'follow: {thrown}'
       dur: 1.5
       type: simple
-      action: '{thrown} tumbles through the air in a low arc, the camera flying alongside, the ground streaking past below; {thrown} drops, skips off the ground in a spray, and slams into {obstacle}, which bursts into chunks'
+      action: '{thrown} tumbles through the air in a low arc, the camera flying alongside, the ground streaking past below; {thrown}
+        drops, skips off the ground in a spray, and slams into {obstacle}, which bursts into chunks'
   final-tableau:
     name: Final tableau
     kind: finish
