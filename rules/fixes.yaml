@@ -76,19 +76,42 @@ issues:
   smear-blur:
     why: blurry smeared frames on fast moves
     advice: remove smears from the scene's allow list, or keep them only on the single fastest strike.
+  limb-stretch:
+    why: a limb grew or stretched (Tilly's arm growing as her planted hand stayed put)
+    extra: {body: "A hand planted on the ground either stays planted while the body stays put, or lifts first; arms and legs never stretch to keep a hand or foot in place."}
+  weapon-impossible:
+    why: a weapon changed or sat in a position no hand could hold it
+    extra: {constraints: "Every weapon stays the same weapon, held the way a hand can hold it, and moves only in the arc its wind-up sets up."}
+  strike-mismatch:
+    why: a strike didn't follow its wind-up (an overhead wind-up that became a stab)
+    extra: {force: "Every strike follows its own wind-up: an overhead wind-up comes down overhead, a sideways one sweeps sideways, a thrust is drawn straight back first."}
+  duplicate-character:
+    why: the same character appeared twice in one shot (a foreground over-the-shoulder figure and the same man in the midground)
+    advice: an over-the-shoulder shot must be over the shoulder of someone who really stands there in the previous shot; the linter checks that the foreground character isn't also placed elsewhere in the same shot.
+  scenery-pop:
+    why: scenery appeared, grew or moved (a boulder growing out of the ground)
+    extra: {constraints: "Scenery is fixed: rocks, boulders and trees never appear, grow, shrink or move between shots or within them."}
+  insert-mismatch:
+    why: an insert didn't belong to anyone or pointed the wrong way (a foot turning sideways before a straight charge)
+    advice: every insert names whose foot or hand it is and which way it moves, matching the next shot; the footwork set piece now does.
+  flat-composition:
+    why: shots were badly composed (subjects centred and level, no foreground or depth, nothing leading the eye, frames cluttered or empty)
+    extra: {composition: "Every frame is composed: the subject on a third, a clear foreground, midground and background, lines and light that lead the eye to the subject, and empty space on the side the action moves into."}
   camera-dead:
     why: the camera felt locked and lifeless in action
     extra: {camera: "In action the camera is never locked: it follows, leads or pushes in with the motion."}
 
 # Scores: rate a take 1-10 on each, halves allowed (log --score faces=7 --score weight=5.5 ...).
 # positioning: where everyone is and stays (screen sides, distances, nobody moved by a cut).
+# composition: how each frame is arranged (thirds, depth layers, leading lines, balance, space to move into).
 # suggest averages them and points the weakest at the issues that usually cause it.
 scores:
   faces: [faces-morph, wrong-character]
-  bodies: [extra-limbs, static, size-drift, wound-mismatch]
-  positioning: [positions-reset, hiding-impossible, geography-broken, sides-flipped]
+  bodies: [extra-limbs, limb-stretch, weapon-impossible, strike-mismatch, static, size-drift, wound-mismatch]
+  positioning: [positions-reset, duplicate-character, scenery-pop, insert-mismatch, hiding-impossible, geography-broken, sides-flipped]
   weight: [weak-impact, static, dead-freeze]
   timing: [rushed, skipped, sheet-shown]
   camera: [weak-cut, camera-dead]
+  composition: [flat-composition, duplicate-character]
   style: [style-drift, white-streaks, black-blobs]
   effects: [effect-amplified]

@@ -74,6 +74,8 @@ def expand_setpiece(entry, chars, name, where):
             x = _fill(copy.deepcopy(sh), slots)
             if x.get("blocking"):
                 x["blocking"] = {given.get(k, k): v for k, v in x["blocking"].items()}
+            if x.get("over"):
+                x["over"] = given.get(x["over"], x["over"])
             x.update((entry.get("overrides") or {}).get(i, {}))
             if x.pop("skip", False):
                 continue
@@ -180,6 +182,8 @@ def framing_text(s):
         bits.append(s["size"].replace("-", " ") + " shot")
     if s.get("angle"):
         bits.append(s["angle"].replace("-", " ") + " angle")
+    if s.get("_over"):
+        bits.append(f"looking past {s['_over']}, the foreground figure with their back to us, who appears nowhere else in this shot")
     if s.get("framing"):
         bits.append(s["framing"].rstrip("."))
     return ", ".join(bits)
@@ -330,6 +334,8 @@ def shot_text(sc, s, rules):
     if s.get("action"):
         bits.append(s["action"].strip().rstrip("."))
     hit = s.get("type") in rules["hit_types"]
+    if hit and s.get("strike") in rules.get("strike_types", {}):
+        bits.append("THE STRIKE: " + rules["strike_types"][s["strike"]])
     for f in rules["hit_fields"]:
         if s.get(f):
             bits.append(s[f].strip().rstrip("."))
@@ -369,7 +375,7 @@ def all_part_text(part):
     out += [str(ff.get("text", "")), str(ff.get("meaning", ""))]
     out += [str(x) for x in part.get("sound", []) + part.get("rules", []) + part.get("order_of_events", [])]
     for s in part.get("shots", []):
-        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label", "from_setpiece", "setpiece_shot", "cutaway", "_trick", "trick", "hit_size")]
+        out += [str(v) for k, v in s.items() if k not in ("dur", "type", "voice", "label", "from_setpiece", "setpiece_shot", "cutaway", "_trick", "trick", "hit_size", "_over", "over", "strike")]
         if s.get("voice"):
             out.append(str(s["voice"].get("how", "")))
     return [x for x in out if x and x != "None"]
@@ -395,10 +401,12 @@ def states(sc):
 
 
 # ---------------------------------------------------------------- prompt
-def assign_tricks(take, rules):
+def assign_tricks(take, rules, sc=None):
     """How each hit sells its weight: its own `trick:`, else by its `size:` (small, medium, big; default medium)."""
     for p in take.get("parts", []):
         for s in p.get("shots", []):
+            if sc is not None and s.get("over"):
+                s["_over"] = sc.name(s["over"])
             if s.get("type") in rules["hit_types"]:
                 s["_trick"] = s.get("trick") or "size:" + s.get("size_of_hit", s.get("hit_size", "medium"))
 
@@ -406,7 +414,7 @@ def assign_tricks(take, rules):
 def take_prompt(sc, ti, rules):
     sc.use_take(ti)
     take = sc.takes[ti]
-    assign_tricks(take, rules)
+    assign_tricks(take, rules, sc)
     parts = take.get("parts", [])
     look = sc.look()
     regs = {p.get("register", "action") for p in parts}
@@ -1045,6 +1053,23 @@ def lint(sc, rules):
                 elif s.get("framing") and s["framing"] == prev_framing:
                     r.warn(sw, "same framing as the shot before; never the same angle twice in a row")
                 prev_framing = s.get("framing")
+                if bt in rules["hit_types"]:
+                    if s.get("strike") not in rules.get("strike_types", {}):
+                        r.err(sw, f"a hit needs its strike named (strike: one of {', '.join(rules.get('strike_types', {}))}) so the blow matches its wind-up")
+                if s.get("angle") in rules.get("pov_angles", []):
+                    ov = s.get("over")
+                    if not ov:
+                        r.err(sw, f"a {s['angle']} shot must name whose shoulder or eyes it looks through (over: a character key)")
+                    elif ov not in sc.chars:
+                        r.err(sw, f"over: '{ov}' is not a character")
+                    else:
+                        bl = str((s.get("blocking") or {}).get(ov, "")).lower()
+                        if bl and "foreground" not in bl:
+                            r.err(sw, f"{sc.name(ov)} is the over-the-shoulder figure, so their blocking must put them in the foreground, back to us (it says: {bl})")
+                        if prev_shot is not None and prev_shot is not s:
+                            pb = str((prev_shot.get("blocking") or {}).get(ov, "")).lower()
+                            if pb and re.search(r"facing (us|the camera)|centre|center|midground|background", pb) and "foreground" not in pb:
+                                r.warn(sw, f"{sc.name(ov)} was {pb!r} a cut ago; putting the camera over their shoulder now moves them (test v2: the same man appeared twice)")
                 if bt in rules["hit_types"]:
                     miss = [f for f in rules["hit_fields"] if not s.get(f)]
                     if miss:

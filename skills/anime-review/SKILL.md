@@ -28,7 +28,7 @@ Reviews are the only link between Kling and the plugin: every take that isn't re
 
 ## 3. Propose, then ask
 Propose your read first, briefly, with timestamps, then ask with a short question card (AskUserQuestion, 2-4 questions at most):
-- Scores 1-10 for faces, bodies, positioning, weight, timing, camera, style, effects: offer your proposal and let them adjust. If they asked to score blind, ask before showing yours.
+- Scores 1-10 for faces, bodies, positioning, weight, timing, camera, composition, style, effects: offer your proposal and let them adjust. If they asked to score blind, ask before showing yours.
 - The set-piece verdicts you're least sure of.
 - Their **thoughts**: what they wanted against what they got, in their words ("the parry should knock Bog off his feet"). These are the richest data: they become new wording variants.
 - Whether the take is approved (verdict `ok`) or needs another try (`failed`, `rushed`, `slow`).

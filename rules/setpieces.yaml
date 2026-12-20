@@ -42,6 +42,7 @@ setpieces:
         attacker: '{attacker_side} third, facing the other, driving forward'
         target: opposite third, facing {attacker}, giving ground
       follow_through: '{attacker} keeps pressing forward, feet scraping the ground, giving no room'
+      strike: diagonal-cut
     - size: wide
       angle: low
       camera: 'follow: {target}'
@@ -54,6 +55,7 @@ setpieces:
       blocking:
         attacker: '{attacker_side} third, finishing the blow'
         target: skidding away toward the far edge of frame
+      strike: horizontal-sweep
   block-and-counter:
     name: Block and counter
     kind: defence
@@ -86,6 +88,7 @@ setpieces:
         attacker: '{attacker_side} third, doubled over'
         defender: opposite third, in the finished counter
       follow_through: '{defender} lets go of the wrist and settles back into guard, dust curling at the feet'
+      strike: pommel-strike
   footwork-into-strike:
     name: Footwork into strike
     kind: strike
@@ -100,7 +103,8 @@ setpieces:
       camera: 'locked: {attacker}''s feet'
       dur: 0.75
       type: insert
-      action: 'ground level: {attacker}''s front foot slams down and pivots, grit spraying from under it'
+      action: 'ground level: {attacker}''s back foot drives off the gravel straight toward {target}, grit spraying behind it; the foot
+        points the way {attacker} is about to run'
     - size: full
       angle: three-quarter
       camera: 'ride-in: {attacker}'
@@ -113,6 +117,7 @@ setpieces:
         attacker: '{attacker_side} third, driving forward'
         target: opposite third, knocked back
       follow_through: '{attacker} rides the momentum a step past, then plants again, gravel scattering'
+      strike: diagonal-cut
   clinch-and-break:
     name: Clinch and break
     kind: exchange
@@ -143,6 +148,7 @@ setpieces:
         a: '{a_side} third, rooted'
         b: flying away toward the far side
       follow_through: '{a} stays rooted in the finished pose, dust drifting off the shoulders'
+      strike: shove
   x-block:
     name: X-block
     kind: defence
@@ -168,6 +174,7 @@ setpieces:
         defender: opposite side, crouched under the guard
       follow_through: both hold the strain for a beat, then {defender} heaves the weapon aside and springs back, ground cracked under
         the feet
+      strike: overhead-chop
   hilt-and-streak:
     name: Hilt and streak
     kind: strike
@@ -209,6 +216,7 @@ setpieces:
         attacker: now on the {target_side} side, back turned, in the finished pose
         target: centre, reeling
       follow_through: '{attacker} rises slowly from the finished pose and lets the weapon fall to the side; dust settles'
+      strike: horizontal-sweep
   pass-through-strike:
     name: Pass-through strike
     kind: strike
@@ -269,6 +277,7 @@ setpieces:
         attacker: above {target}, finishing the strike
         target: centre, struck
       follow_through: '{attacker} lands in a crouch at the edge of the broken ground, weapon buried in the earth'
+      strike: overhead-chop
   signature-hit:
     name: Signature hit
     kind: strike
@@ -292,6 +301,7 @@ setpieces:
         attacker: '{attacker_side} third'
         target: opposite third, flying away
       follow_through: '{attacker} stays in the extended pose, the ground cracked in a ring under the planted foot'
+      strike: punch
   big-swing-dodge:
     name: The bigger foe's huge swing
     kind: scale
@@ -355,6 +365,7 @@ setpieces:
         defender: '{defender_side} third, inside the barrier, still'
         attacker: opposite side, thrown off
       follow_through: the barrier fades; {defender} has not moved a step, dust rolling away on both sides
+      strike: shove
   barrier-holds:
     name: Barrier holds
     kind: defence
@@ -457,6 +468,7 @@ setpieces:
         a: '{a_side} third'
         b: opposite third
       follow_through: both strain to hold their ground, feet sliding back through the dirt
+      strike: spell
   spirit-beast-technique:
     name: Spirit-beast technique
     kind: power
@@ -491,6 +503,7 @@ setpieces:
         caster: '{caster_side} third, arms forward'
         target: far side, thrown back
       follow_through: the beast of light dissolves into drifting sparks; {caster} lowers both arms
+      strike: spell
   immovable-target:
     name: Immovable target
     kind: scale
@@ -512,6 +525,7 @@ setpieces:
         attacker: foreground, back to us
         wall: centre, facing us, still
       follow_through: '{attacker} tumbles and skids across the ground; {wall} lowers one hand, unhurried'
+      strike: punch
   consequence-wide:
     name: Consequence wide
     kind: reaction
@@ -558,6 +572,7 @@ setpieces:
         attacker: centre of the rings
         target: centre, then thrown clear
       follow_through: '{attacker} rises from the centre of the crater as dust and stones rain down'
+      strike: overhead-chop
   crater-slam:
     name: Crater slam
     kind: strike
@@ -578,6 +593,7 @@ setpieces:
         attacker: standing over the crater
         target: at the bottom of the crater
       follow_through: '{attacker} straightens, rocks and dust still sliding into the crater'
+      strike: shove
   distance-chain:
     name: Distance chain
     kind: scale
@@ -719,6 +735,7 @@ setpieces:
         striker: coming down from above
         target: below, struck
       follow_through: '{striker} lands beside {target} in a crouch, the ground cracking; {carrier} is already running in'
+      strike: overhead-chop
   swap-and-strike:
     name: Swap and strike
     kind: teamwork
@@ -810,7 +827,8 @@ setpieces:
     slots:
       threat: the attack
     shots:
-    - size: wide
+    - over: watcher
+      size: wide
       angle: over-shoulder
       camera: 'locked: {threat}'
       dur: 2.0
@@ -905,6 +923,7 @@ setpieces:
       blocking:
         attacker: above {big}, striking down
         big: centre, kneeling, then falling
+      strike: overhead-chop
   fish-eye-lunge:
     name: Fish-eye lunge
     kind: transition

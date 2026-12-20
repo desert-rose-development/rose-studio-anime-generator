@@ -49,7 +49,7 @@ tuning:
 animegen.py log spec.yaml --take 1 --verdict ok --issue faces-morph --score faces=5 --score weight=8 --score positioning=7 --note "Tilly younger in part 3"
 animegen.py log spec.yaml --take 1 --part 3 --shot 2 --verdict rushed --issue rushed
 ```
-   Scores: faces, bodies, positioning, weight, timing, camera, style, effects. Issues and their fixes: `animegen.py issues` (from `rules/fixes.yaml`). Logging also saves the exact prompt and which wording changes were active, so results can be tied to wording.
+   Scores: faces, bodies, positioning, weight, timing, camera, composition, style, effects. Issues and their fixes: `animegen.py issues` (from `rules/fixes.yaml`). Logging also saves the exact prompt and which wording changes were active, so results can be tied to wording.
 3. **Suggest:** `animegen.py suggest` shows score averages (all and last 3), the weakest area, recurring issues and the fixes they call for. Timing needs 3+ samples of a beat type; an issue's fix is suggested once it has come back twice.
 4. **Apply:** `animegen.py suggest --apply` writes the fixes into `anime-project.yaml` and adds each as a `testing` lesson in `tuning/lessons.yaml`.
 5. **Judge the lesson.** After a few more takes, set it to `confirmed` (scores went up) or `rejected` (remove the tuning). Mark lessons that should hold everywhere `scope: generator`.

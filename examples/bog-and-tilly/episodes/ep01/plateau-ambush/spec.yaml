@@ -1,5 +1,3 @@
-# Plateau Ambush: Bog and Tilly ambushed by three mercenaries; Tilly breathes spirit-dragon flame.
-# Take-based: each take is one Kling generation from the numbered sheet, with hard cuts between its parts.
 scene:
   id: plateau-ambush
   title: Plateau Ambush
@@ -311,6 +309,7 @@ takes:
         bog: small on the path in the left third, background, walking toward the left, unaware
         tilly: one body length behind Bog on the path, background, arms full of scrolls
       label: FAST
+      over: bald
     - dur: 2.5
       type: exchange
       framing: side-on and low, 35 degrees off
@@ -326,6 +325,7 @@ takes:
         bog: centre-left, midground, facing right, springing into a low crouch between them
         tilly: left third, one body length behind Bog, facing right, then knocked down onto her back
         bald: right third, facing left, lunging from two body lengths away to one
+      strike: diagonal-cut
     - dur: 1.5
       type: simple
       label: HELD
@@ -415,6 +415,7 @@ takes:
         bald: centre-right, midground, facing left
         ponytail: right of the bald mercenary, midground, two body lengths away
         bearded: left of the bald mercenary, stepping out from the boulder, midground
+      over: bog
     sound:
     - wind
     - Bog's single quiet word
@@ -482,6 +483,7 @@ takes:
         bog: centre-left, foreground, facing right, both hands on the dagger above his head, then down on one knee
         bald: right third, looming, facing left, one body length away, leaning his whole weight on the blade
         tilly: left edge, background, sitting
+      strike: diagonal-cut
     - dur: 1.5
       type: simple
       label: HELD
@@ -493,6 +495,7 @@ takes:
       blocking:
         bog: right foreground, back to us, arms shaking
         tilly: left third, midground, sitting, facing the camera and Bog
+      over: bog
     sound:
     - a rush of boots
     - a heavy clang
@@ -681,6 +684,7 @@ takes:
         bald: centre-right, front, facing left, bracing with sword raised
         ponytail: right third, behind him, facing left
         bearded: left of the bald mercenary, behind him, braced wide
+      strike: diagonal-cut
     - dur: 2
       type: simple
       framing: high and wide over the scorched plateau

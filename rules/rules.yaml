@@ -83,6 +83,22 @@ hitstop_text: "both freeze for three drawings, then the force releases"   # test
 # Weight by hit size, from the studies: most hits are small and quick (flurries), a few are medium, and only the
 # one or two biggest are announced and land with something special. A hit's `size:` (small | medium | big) picks
 # how its weight is sold; a shot's own `trick:` overrides. Freezes are for the biggest hit only, never the default.
+# Every hit names its strike, so the wind-up and the blow match (test v2: an overhand wind-up became a stab).
+strike_types:
+  overhead-chop: "an overhead chop: the weapon raised high behind the head comes straight down"
+  diagonal-cut: "a diagonal cut from high on one side down across the body"
+  horizontal-sweep: "a horizontal sweep at waist height from one side to the other"
+  rising-cut: "a rising cut from low on one side up across the body"
+  thrust: "a straight thrust: the weapon drawn straight back, then driven point first"
+  backhand: "a backhand swing from the far side of the body"
+  pommel-strike: "a short strike with the hilt or pommel"
+  parry: "a parry: the defender's blade meets and turns the attacker's"
+  punch: "a straight punch"
+  kick: "a kick"
+  shove: "a shove with the shoulder or both hands"
+  spell: "a spell released from the hand"
+# Angles that need to know whose shoulder or eyes they look through.
+pov_angles: [over-shoulder, pov]
 hit_sizes:
   small: "a quick, sharp contact; the struck body snaps back a step and the exchange flows straight on"
   medium: "the force throws the struck body back, feet skidding, dust spraying"
